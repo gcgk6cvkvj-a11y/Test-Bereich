@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#101722">
-<title>GleisCampus – Die digitale Lernplattform für die Eisenbahn</title>
+<title>GleisCampus – Die digitale Lernplattform für die Eisenbahn | Modernes UI</title>
 <meta name="apple-mobile-web-app-title" content="GleisCampus">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -727,6 +727,283 @@ body:has(#authPanel:not([hidden])) #sidebar,
 body:has(#authPanel:not([hidden])) #sidebarBackdrop,
 body:has(#authPanel:not([hidden])) #mainNav{display:none!important}
 
+
+
+/* ================================================================
+   GLEISCAMPUS — neues Produkt-UI (v3)
+   Einheitliche Oberflächen, bessere Lesbarkeit und ein echter Kursraum.
+   Bestehende IDs und Interaktionen bleiben erhalten.
+   ================================================================ */
+:root{
+  --bg:#0a1421;
+  --panel:#111f2e;
+  --panel2:#192c40;
+  --text:#f4f8fc;
+  --muted:#9aadc0;
+  --accent:#50b5ff;
+  --green:#41d1a0;
+  --red:#ff7584;
+  --orange:#ffbd66;
+  --border:#2a4056;
+  --gc-line:rgba(144,177,205,.16);
+  --gc-surface:rgba(18,34,50,.92);
+  --gc-surface-raised:#172a3d;
+  --gc-shadow:0 18px 42px rgba(0,0,0,.20);
+}
+html{scroll-behavior:smooth}
+body{
+  min-height:100vh;
+  padding:18px 28px 34px 302px!important;
+  background:
+    radial-gradient(ellipse at 76% -14%,rgba(54,151,226,.17),transparent 40%),
+    radial-gradient(ellipse at 12% 18%,rgba(38,105,154,.09),transparent 34%),
+    #0a1421;
+  color:var(--text);
+  font-size:15px;
+  line-height:1.55;
+}
+header,main{width:100%;max-width:1440px;margin-left:auto;margin-right:auto}
+header{
+  min-height:66px;
+  padding:8px 0 17px;
+  margin-bottom:22px;
+  border-bottom:1px solid var(--gc-line);
+}
+#appMain{width:100%;min-width:0;max-width:1440px;margin:0 auto}
+.page{width:100%;min-width:0}
+.page[hidden]{display:none!important}
+#sidebar{
+  width:276px;max-width:276px;padding:22px 16px 18px;
+  background:linear-gradient(180deg,#0d1a28 0%,#0b1724 100%);
+  border-right:1px solid rgba(123,163,195,.17);
+  box-shadow:12px 0 38px rgba(0,0,0,.16);
+}
+.gc-sidebar-brand{padding:4px 8px 20px;margin-bottom:8px;border-bottom:1px solid var(--gc-line)}
+.gc-sidebar-brand-mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#193c58,#12283a);border:1px solid #3b6686;box-shadow:0 8px 20px rgba(0,0,0,.2);font-weight:900}
+.gc-sidebar-brand-copy strong{font-size:17px;letter-spacing:-.3px}
+.gc-sidebar-brand-copy small{font-size:10px;line-height:1.35;color:#8098ad}
+.gc-nav-group{margin:8px 0 17px}
+.gc-nav-heading{padding:0 11px;margin:0 0 7px;color:#6f899f;font-size:10px;letter-spacing:1.25px;font-weight:800}
+.sidebar-link{
+  min-height:43px;margin:3px 0;padding:10px 12px!important;
+  border:1px solid transparent!important;border-radius:11px!important;
+  background:transparent!important;color:#a8bacb!important;
+  font-size:13px!important;font-weight:600!important;
+  transition:background .16s ease,color .16s ease,border-color .16s ease;
+}
+.sidebar-link:hover{background:rgba(71,139,191,.09)!important;color:#edf6ff!important}
+.sidebar-link.active{background:linear-gradient(90deg,rgba(63,164,235,.18),rgba(63,164,235,.07))!important;border-color:rgba(80,181,255,.22)!important;color:#75c5ff!important;box-shadow:inset 3px 0 0 #50b5ff}
+.gc-nav-icon{width:23px;height:23px;border-radius:7px;background:rgba(115,151,180,.11);display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+nav#mainNav{background:rgba(9,20,32,.96);border-top:1px solid var(--gc-line);backdrop-filter:blur(18px);box-shadow:0 -10px 30px rgba(0,0,0,.22)}
+nav#mainNav button{color:#8fa4b8;font-size:11px;padding:8px 3px}
+nav#mainNav button.active{background:rgba(80,181,255,.12);color:#72c3ff;box-shadow:inset 0 2px 0 #50b5ff}
+.panel{
+  background:linear-gradient(145deg,rgba(20,37,54,.96),rgba(15,29,44,.96));
+  border:1px solid rgba(111,151,183,.2);
+  border-radius:19px;
+  padding:clamp(17px,2.1vw,25px);
+  margin-bottom:17px;
+  box-shadow:0 12px 30px rgba(0,0,0,.13);
+}
+.page>.panel{width:100%;max-width:1200px;margin:0 auto 18px}
+h1,h2,h3,h4{color:#f5f8fc;letter-spacing:-.025em}
+h1{font-size:clamp(26px,3vw,36px);line-height:1.14;font-weight:760}
+h2{font-size:clamp(20px,2vw,25px);line-height:1.25;font-weight:730}
+h3{font-size:16px;line-height:1.35;font-weight:700}
+p{line-height:1.62}
+small,.muted{color:var(--muted)}
+hr{border:0;border-top:1px solid var(--gc-line);margin:22px 0}
+button,input,select,textarea{font:inherit;border-radius:11px}
+button{
+  min-height:40px;padding:9px 14px;
+  border:1px solid rgba(122,159,189,.25);
+  background:#1b3045;color:#eaf3fb;
+  font-size:13px;font-weight:650;letter-spacing:.005em;
+  box-shadow:0 2px 5px rgba(0,0,0,.08);
+  transition:background .16s ease,border-color .16s ease,transform .16s ease,box-shadow .16s ease;
+}
+button:hover:not(:disabled){background:#243e57;border-color:rgba(105,177,226,.5);box-shadow:0 7px 17px rgba(0,0,0,.16);transform:translateY(-1px)}
+button:active{transform:translateY(0) scale(.99)}
+button.primary{background:linear-gradient(135deg,#62c0ff,#389ce9);border-color:#57b5f4;color:#071827;box-shadow:0 5px 16px rgba(48,148,220,.18)}
+button.primary:hover:not(:disabled){background:linear-gradient(135deg,#82ceff,#4aa9f2)}
+button.good{background:rgba(36,149,111,.18);border-color:rgba(65,209,160,.35);color:#83e7c2}
+button.danger{background:rgba(189,69,87,.12);border-color:rgba(255,117,132,.28);color:#ff9ba6;box-shadow:none}
+button.danger:hover:not(:disabled){background:rgba(189,69,87,.22);border-color:rgba(255,117,132,.5)}
+input,select,textarea{
+  background:#0e1c2a;color:var(--text);border:1px solid rgba(112,151,182,.24);
+  padding:11px 13px;margin:7px 0 14px;min-height:42px;box-shadow:inset 0 1px 2px rgba(0,0,0,.12)
+}
+input:focus,select:focus,textarea:focus{border-color:rgba(80,181,255,.8);outline:3px solid rgba(80,181,255,.11)}
+label{color:#b4c3d1;font-size:13px;font-weight:600}
+textarea{min-height:110px}
+.actions{gap:8px;align-items:center}
+.actions button{flex:0 0 auto;min-width:0}
+.signal-card,.tutorial-step,.answer,.stat,.bulk-toolbar,.category-picker,.rule-filter{
+  background:rgba(10,24,37,.55);border:1px solid rgba(111,151,183,.18);border-radius:14px
+}
+.signal-card{padding:15px;margin:10px 0}
+.signal-card h3{margin:0 0 7px}
+.signal-card p{color:#b8c8d6}
+.signal-card .actions button{min-height:36px;font-size:12px}
+.stat-grid{gap:13px}
+.stat{padding:18px}
+.stat strong{font-size:28px;color:#6fc4ff}
+.ticket-compact,.admin-ticket-section,.admin-ticket-card,.admin-ticket-category{background:rgba(10,24,37,.5)!important;border-color:rgba(111,151,183,.18)!important;border-radius:13px!important}
+#notice:empty{display:none!important}
+#notice:not(:empty){position:sticky;top:10px;z-index:1500;width:fit-content;max-width:min(100%,680px);margin:0 auto 14px;padding:7px 13px;border-radius:10px;background:rgba(13,52,48,.94);border:1px solid rgba(65,209,160,.35);box-shadow:0 8px 24px rgba(0,0,0,.2)}
+
+/* Kursraum */
+#courseDetail{max-width:1280px;margin:0 auto}
+.gc-course-shell{width:100%;display:flex;flex-direction:column;gap:18px;min-width:0}
+.gc-course-topline{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.gc-course-topline .gc-back-link{min-height:36px;padding:7px 11px;background:transparent;border-color:rgba(119,158,188,.18);box-shadow:none;color:#b3c7d8}
+.gc-course-context{display:inline-flex;align-items:center;gap:8px;color:#7f9bb2;font-weight:800;font-size:10px;letter-spacing:1.4px}
+.gc-live-dot{width:7px;height:7px;border-radius:50%;background:#48d2a3;box-shadow:0 0 0 4px rgba(72,210,163,.1)}
+.gc-course-hero{
+  position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:24px;
+  min-height:170px;padding:clamp(22px,3vw,34px);
+  border:1px solid rgba(87,159,207,.26);border-radius:22px;
+  background:radial-gradient(ellipse at 85% 30%,rgba(59,157,221,.2),transparent 34%),linear-gradient(120deg,#172e43,#122235 68%,#132a3e);
+  box-shadow:var(--gc-shadow)
+}
+.gc-course-hero:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(90deg,#50b5ff,rgba(80,181,255,0) 78%)}
+.gc-course-hero-copy{position:relative;z-index:1;min-width:0}
+.gc-page-kicker,.gc-section-eyebrow{display:block;color:#78bde9;font-size:10px;font-weight:850;letter-spacing:1.6px;text-transform:uppercase}
+.gc-page-kicker span{color:#4f7898;padding:0 4px}
+.gc-course-hero h1{margin:9px 0 7px;font-size:clamp(28px,4vw,42px);overflow-wrap:anywhere}
+.gc-course-trainer{margin:0;color:#a4bbcf;font-size:13px}
+.gc-course-hero-mark{width:104px;height:104px;flex:0 0 104px;display:grid;place-items:center;position:relative;border-radius:24px;border:1px solid rgba(118,190,237,.25);background:linear-gradient(145deg,rgba(65,157,216,.2),rgba(14,32,49,.55));color:#9edbff}
+.gc-course-hero-mark span{font-size:19px;font-weight:900;letter-spacing:-1px}
+.gc-course-hero-mark i{position:absolute;right:13px;bottom:10px;font-style:normal;font-size:16px;color:#61c2ff}
+.gc-course-toolbar,.gc-course-admin,.gc-course-section{
+  min-width:0;border:1px solid rgba(111,151,183,.2);border-radius:18px;
+  background:linear-gradient(145deg,rgba(19,36,53,.94),rgba(14,29,44,.94));
+  padding:20px;box-shadow:0 12px 28px rgba(0,0,0,.11)
+}
+.gc-course-toolbar[hidden],.gc-course-admin[hidden],#gcPresentationsSection[hidden]{display:none!important}
+.gc-course-toolbar{display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap}
+.gc-course-toolbar-heading{display:flex;flex-direction:column;gap:5px;flex:0 0 150px}
+.gc-course-toolbar-heading strong{font-size:16px;color:#f3f8fc}
+.gc-course-toolbar-actions{display:flex;flex:1;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.gc-tool-button{display:inline-flex;align-items:center;gap:8px;min-height:39px;padding:8px 12px;font-size:12px;background:#1a3045;border-color:rgba(117,159,191,.22);box-shadow:none}
+.gc-tool-button>span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:rgba(111,181,228,.12);color:#7ac8ff;font-size:15px}
+.gc-tool-primary{background:rgba(61,155,216,.16);border-color:rgba(80,181,255,.35);color:#9bd8ff}
+.gc-tool-primary:hover:not(:disabled){background:rgba(61,155,216,.25)}
+.gc-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px}
+.gc-section-heading h2{margin:4px 0 0;font-size:19px}
+.gc-section-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:0 0 38px;background:rgba(77,169,224,.12);border:1px solid rgba(80,181,255,.18);color:#83cdff;font-size:17px}
+.gc-section-description{margin:0 0 16px;color:#8fa6ba;font-size:12px;line-height:1.55}
+.gc-course-admin{background:linear-gradient(145deg,rgba(43,39,32,.55),rgba(18,33,46,.95));border-color:rgba(245,174,88,.23)}
+.gc-admin-mark{font-size:10px;font-weight:850;letter-spacing:1px;color:#ffd18d;background:rgba(245,174,88,.1);border:1px solid rgba(245,174,88,.24);padding:5px 9px;border-radius:999px}
+.gc-admin-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.gc-setting-row{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid rgba(125,155,177,.18);border-radius:12px;background:rgba(9,23,35,.4);min-width:0}
+.gc-setting-row input{width:18px;height:18px;flex:0 0 18px;margin:1px 0 0;accent-color:var(--accent)}
+.gc-setting-row span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.gc-setting-row b{font-size:12px;color:#e7f0f7}
+.gc-setting-row small{font-size:11px;font-weight:450;line-height:1.4}
+.gc-admin-save{min-width:190px}
+.gc-admin-managed-list{margin-top:16px;padding-top:14px;border-top:1px solid var(--gc-line)}
+.gc-course-content-grid,.gc-course-extras-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.gc-course-presentations{width:100%}
+.gc-course-resource{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 0;border-top:1px solid var(--gc-line)}
+.gc-course-resource:first-child{border-top:0;padding-top:2px}
+.gc-resource-main{min-width:0;flex:1}
+.gc-resource-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.gc-resource-type{display:inline-flex;align-items:center;padding:3px 7px;border-radius:6px;font-size:9px;font-weight:850;letter-spacing:.8px}
+.gc-resource-type.is-material{color:#8fd0ff;background:rgba(80,181,255,.11)}
+.gc-resource-type.is-homework{color:#9fe6ca;background:rgba(65,209,160,.1)}
+.gc-resource-due{font-size:11px;color:#d9b783}
+.gc-course-resource h3{margin:0 0 4px;font-size:14px;overflow-wrap:anywhere}
+.gc-course-resource p{margin:0;color:#9eb2c4;font-size:12px;overflow-wrap:anywhere}
+.gc-course-resource .gc-resource-empty{color:#71889b;font-style:italic}
+.gc-resource-actions{display:flex;align-items:center;gap:7px;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end}
+.gc-small-action{min-height:34px;padding:7px 10px;font-size:11px;border-radius:9px;white-space:nowrap}
+.gc-icon-action{width:33px;min-width:33px;height:33px;min-height:33px;padding:0;border-radius:9px;font-size:18px;line-height:1}
+.gc-course-list{display:flex;flex-direction:column;gap:0;min-width:0}
+.gc-empty-state{margin:0;padding:14px;border:1px dashed rgba(113,153,184,.22);border-radius:11px;color:#849caf;font-size:12px}
+.gc-course-extras-grid{margin-top:0}
+.gc-course-extra-section{min-width:0}
+.gc-course-extra-wide{grid-column:1/-1}
+.gc-course-person{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--gc-line);min-width:0}
+.gc-course-person:first-child{border-top:0;padding-top:0}
+.gc-person-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#244965,#193349);border:1px solid rgba(94,172,221,.22);color:#a7dcff;font-size:12px;font-weight:850}
+.gc-person-name{flex:1;min-width:0;overflow-wrap:anywhere;color:#d9e5ee;font-size:12px}
+.gc-person-actions{display:flex;align-items:center;gap:7px}
+.gc-course-file-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--gc-line)}
+.gc-course-file-row:first-child{border-top:0;padding-top:0}
+.gc-file-icon{width:35px;height:35px;display:grid;place-items:center;flex:0 0 35px;border-radius:10px;background:rgba(77,169,224,.12);color:#86cfff}
+.gc-file-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.gc-file-copy b{font-size:12px;overflow-wrap:anywhere}
+.gc-file-copy small{font-size:10px;overflow-wrap:anywhere}
+.gc-file-copy p{margin:3px 0 0;font-size:11px;color:#9eb2c4}
+.gc-presentation-upload{display:grid;grid-template-columns:1fr 1.5fr auto;align-items:end;gap:12px;padding:15px;margin:12px 0;border-radius:13px;background:rgba(8,21,34,.5);border:1px solid var(--gc-line)}
+.gc-presentation-upload label{min-width:0}
+.gc-presentation-upload input{margin-bottom:0}
+.gc-presentation-upload button{min-height:42px;white-space:nowrap}
+.gc-presentation-item{background:rgba(9,22,34,.5);border-color:var(--gc-line);border-radius:12px;padding:13px}
+.gc-presentations .gc-presentation-item{margin:9px 0}
+#baExtras{min-width:0}
+#baSignals .signal-card,#baPopups .signal-card{background:rgba(9,22,34,.46);border-color:var(--gc-line);margin:8px 0;padding:13px}
+#baSignals .signal-card h3,#baPopups .signal-card h3{font-size:13px}
+#baSignals .signal-image{height:170px}
+#baChat form,#baChatForm{margin-top:12px}
+#baChat textarea{min-height:78px}
+#adminCourseManageList .signal-card{background:rgba(9,22,34,.5)}
+
+/* Oberflächen für weitere Seiten: einheitliche Abstände und weniger verschachtelte Karten */
+.gc-hub-shell{max-width:1120px!important;margin:0 auto!important;padding:clamp(20px,3vw,34px)!important}
+.gc-hub-grid{gap:14px!important}
+.gc-hub-card{border:1px solid rgba(111,151,183,.22)!important;border-radius:17px!important;background:linear-gradient(145deg,#19344a,#14283a)!important;box-shadow:0 10px 25px rgba(0,0,0,.12)!important}
+.gc-hub-card:hover{border-color:rgba(80,181,255,.52)!important;transform:translateY(-2px)}
+.gc-back-link{color:#9ecff0!important}
+.category-picker,.rule-filter,.bulk-toolbar{padding:15px!important}
+.category-option,.rule-filter-option{background:rgba(22,42,61,.8)!important;border-color:var(--gc-line)!important;border-radius:10px!important}
+.filter-box{background:rgba(11,26,40,.55)!important;border-color:var(--gc-line)!important;border-radius:11px!important}
+.ticket-search-wrap{background:rgba(10,24,37,.65)!important;border-color:var(--gc-line)!important}
+.support-ticket{border:1px solid var(--gc-line);border-radius:13px;background:rgba(10,24,37,.45)}
+.tutorial-step{padding:17px}
+
+@media(min-width:1000px){
+  header{min-height:0;padding:0 0 8px;margin-bottom:14px;border-bottom:0;justify-content:flex-end}
+  header .header-left{display:none!important}
+  body{padding:20px 34px 32px 304px!important}
+  header,main{max-width:1440px}
+}
+@media(max-width:999px){
+  body{padding:14px 18px 94px!important}
+  header,main{max-width:100%;width:100%}
+  #sidebar{width:290px;max-width:86vw}
+}
+@media(max-width:760px){
+  body{padding:10px 11px calc(88px + env(safe-area-inset-bottom,0px))!important}
+  header{padding:7px 0 13px;margin-bottom:15px}
+  .panel{padding:15px;border-radius:16px}
+  .gc-course-shell{gap:12px}
+  .gc-course-hero{min-height:145px;padding:19px;border-radius:17px}
+  .gc-course-hero-mark{width:66px;height:66px;flex-basis:66px;border-radius:17px}
+  .gc-course-hero-mark span{font-size:15px}
+  .gc-course-toolbar{align-items:flex-start;padding:15px}
+  .gc-course-toolbar-heading{flex-basis:100%}
+  .gc-course-toolbar-actions{justify-content:flex-start}
+  .gc-course-content-grid,.gc-course-extras-grid{grid-template-columns:1fr;gap:12px}
+  .gc-course-extra-wide{grid-column:auto}
+  .gc-admin-options{grid-template-columns:1fr}
+  .gc-presentation-upload{grid-template-columns:1fr;gap:8px}
+  .gc-course-section,.gc-course-admin{padding:15px;border-radius:15px}
+  .gc-course-resource{align-items:flex-start;flex-direction:column;gap:10px}
+  .gc-resource-actions{justify-content:flex-start;width:100%}
+  .gc-course-resource .gc-resource-actions button{flex:0 0 auto}
+  .gc-course-topline{align-items:center}
+}
+@media(max-width:420px){
+  .gc-course-hero-mark{display:none}
+  .gc-course-toolbar-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .gc-tool-button{justify-content:flex-start;padding:8px 9px;font-size:11px}
+  .gc-course-topline .gc-back-link{font-size:11px}
+  .gc-course-context{font-size:9px}
+  .gc-course-section,.gc-course-admin{padding:13px}
+}
+
 </style>
 </head>
 
@@ -1163,50 +1440,86 @@ body:has(#authPanel:not([hidden])) #mainNav{display:none!important}
   </div>
 </section>
 
-<!-- EINZELNER KURS ANSICHT -->
-<section id="courseDetail" class="page" hidden>
-  <div class="panel">
-    <button type="button" id="backToCourses" style="margin-bottom:12px;">← Zurück zu Kursen</button>
-    <h2 id="courseDetailTitle">Kurs</h2>
-    <p class="muted" id="courseDetailTrainer"></p>
-
-    <div id="trainerCourseControls" hidden style="margin-bottom:14px;">
-      <button type="button" class="primary" id="courseAddCoTrainerBtn">＋ Co-Trainer einladen</button>
-       <button type="button" class="primary" id="courseAddMemberBtn">＋ Schüler hinzufügen</button>
-      <button type="button" class="primary" id="courseAddMaterialBtn">📄 Aufgabe / Dokument hochladen</button>
-      <button type="button" class="primary" id="courseAddHomeworkBtn">📋 Hausaufgabe aufgeben</button>
-      <button type="button" class="primary" id="coursePopupBtn">📢 Popup an Kurs senden</button>
+<!-- EINZELNER KURS: neu strukturierter Kursraum; bestehende IDs bleiben erhalten. -->
+<section id="courseDetail" class="page gc-course-page" hidden>
+  <div class="gc-course-shell">
+    <div class="gc-course-topline">
+      <button type="button" id="backToCourses" class="gc-back-link"><span aria-hidden="true">←</span> Alle Kurse</button>
+      <span class="gc-course-context"><span class="gc-live-dot"></span> KURSRAUM</span>
     </div>
 
-    <div id="adminCourseManagement" class="panel" hidden>
-      <h3>🛡️ Admin: Kursverwaltung</h3>
+    <section class="gc-course-hero">
+      <div class="gc-course-hero-copy">
+        <div class="gc-page-kicker">GLEISCAMPUS <span>／</span> KURSBEREICH</div>
+        <h1 id="courseDetailTitle">Kurs</h1>
+        <p id="courseDetailTrainer" class="gc-course-trainer"></p>
+      </div>
+      <div class="gc-course-hero-mark" aria-hidden="true"><span>GC</span><i>▤</i></div>
+    </section>
+
+    <section id="trainerCourseControls" class="gc-course-toolbar" hidden aria-label="Trainerwerkzeuge">
+      <div class="gc-course-toolbar-heading">
+        <span class="gc-section-eyebrow">KURSSTEUERUNG</span>
+        <strong>Trainerwerkzeuge</strong>
+      </div>
+      <div class="gc-course-toolbar-actions">
+        <button type="button" id="courseAddCoTrainerBtn" class="gc-tool-button"><span>＋</span> Co-Trainer einladen</button>
+        <button type="button" id="courseAddMemberBtn" class="gc-tool-button"><span>♙</span> Schüler hinzufügen</button>
+        <button type="button" id="courseAddMaterialBtn" class="gc-tool-button gc-tool-primary"><span>↑</span> Material hochladen</button>
+        <button type="button" id="courseAddHomeworkBtn" class="gc-tool-button"><span>▤</span> Hausaufgabe aufgeben</button>
+        <button type="button" id="coursePopupBtn" class="gc-tool-button"><span>↗</span> Mitteilung senden</button>
+      </div>
+    </section>
+
+    <section id="adminCourseManagement" class="gc-course-admin" hidden>
+      <div class="gc-section-heading">
+        <div><span class="gc-section-eyebrow">ADMINISTRATION</span><h2>Kurseinstellungen</h2></div>
+        <span class="gc-admin-mark">ADMIN</span>
+      </div>
       <p class="muted">Funktionen und Upload-Rechte für diesen Kurs getrennt steuern.</p>
-      <label class="filter-box"><input type="checkbox" id="adminEnablePresentations"> Präsentationsfunktion für diesen Kurs freischalten</label>
-      <label class="filter-box"><input type="checkbox" id="adminLockPresentations"> Präsentations-Uploads sperren</label>
-      <label class="filter-box"><input type="checkbox" id="adminLockFiles"> Normale Datei-Uploads sperren</label>
-      <button type="button" class="primary" id="adminSaveCourseLocks" style="width:100%">Kurseinstellungen speichern</button>
-      <div id="adminCourseManageList" style="margin-top:14px"><p class="muted">Lade Kursinhalte …</p></div>
-    </div>
+      <div class="gc-admin-options">
+        <label class="gc-setting-row"><input type="checkbox" id="adminEnablePresentations"><span><b>Präsentationsfunktion</b><small>Für diesen Kurs freischalten</small></span></label>
+        <label class="gc-setting-row"><input type="checkbox" id="adminLockPresentations"><span><b>Präsentations-Uploads</b><small>Uploads in diesem Kurs sperren</small></span></label>
+        <label class="gc-setting-row"><input type="checkbox" id="adminLockFiles"><span><b>Datei-Uploads</b><small>Normale Datei-Uploads sperren</small></span></label>
+      </div>
+      <button type="button" class="primary gc-admin-save" id="adminSaveCourseLocks">Einstellungen speichern</button>
+      <div id="adminCourseManageList" class="gc-admin-managed-list"><p class="muted">Lade Kursinhalte …</p></div>
+    </section>
 
-    <hr>
-    <section class="gc-presentations panel" id="gcPresentationsSection" aria-label="Kurspräsentationen" hidden>
-      <h3>🖥️ Interaktive Kurspräsentationen</h3>
-      <p class="muted">Im Kurs öffnen oder für die Offline-Nutzung auf diesem Gerät vormerken. Es werden nur eigenständige HTML-Webpräsentationen unterstützt (noch keine automatische PowerPoint-Umwandlung).</p>
-      <div id="gcPresentationTrainer" hidden>
+    <section class="gc-course-section gc-course-presentations" id="gcPresentationsSection" aria-label="Kurspräsentationen" hidden>
+      <div class="gc-section-heading">
+        <div><span class="gc-section-eyebrow">UNTERRICHTSMATERIAL</span><h2>Interaktive Präsentationen</h2></div>
+        <span class="gc-section-icon">▣</span>
+      </div>
+      <p class="gc-section-description">Präsentationen direkt im Kurs öffnen oder für die Offline-Nutzung auf diesem Gerät vormerken. Unterstützt werden eigenständige HTML-Webpräsentationen.</p>
+      <div id="gcPresentationTrainer" class="gc-presentation-upload" hidden>
         <label>Titel <input id="gcPresentationTitle" maxlength="140" placeholder="z. B. Signalbuch – Grundlagen"></label>
-        <label>Interaktive HTML-Präsentation (eine vollständige .html-Datei, maximal 10 MB) <input id="gcPresentationFile" type="file" accept=".html,text/html"></label>
+        <label>HTML-Präsentation (maximal 10 MB) <input id="gcPresentationFile" type="file" accept=".html,text/html"></label>
         <button class="primary" id="gcPresentationUpload" type="button">Präsentation hochladen</button>
       </div>
       <p id="gcPresentationUsage" class="muted"></p>
-      <div id="gcPresentationList"><p class="muted">Lade Präsentationen …</p></div>
+      <div id="gcPresentationList" class="gc-course-list"><p class="muted">Lade Präsentationen …</p></div>
     </section>
-    <hr>
-    <h3>📚 Lernmaterialien & Aufgaben</h3>
-    <div id="courseMaterialsList"><p class="muted">Keine Materialien vorhanden.</p></div>
 
-    <hr>
-    <h3>📋 Hausaufgaben</h3>
-    <div id="courseHomeworkList"><p class="muted">Keine Hausaufgaben aufgegeben.</p></div>
+    <div class="gc-course-content-grid">
+      <section class="gc-course-section">
+        <div class="gc-section-heading">
+          <div><span class="gc-section-eyebrow">KURSMATERIAL</span><h2>Lernmaterialien</h2></div>
+          <span class="gc-section-icon">▤</span>
+        </div>
+        <p class="gc-section-description">Dokumente und weitere Lerninhalte für diesen Kurs.</p>
+        <div id="courseMaterialsList" class="gc-course-list"><p class="muted">Keine Materialien vorhanden.</p></div>
+      </section>
+
+      <section class="gc-course-section">
+        <div class="gc-section-heading">
+          <div><span class="gc-section-eyebrow">ÜBEN &amp; ANWENDEN</span><h2>Hausaufgaben</h2></div>
+          <span class="gc-section-icon">✓</span>
+        </div>
+        <p class="gc-section-description">Aufgaben, Abgabefristen und deine Einreichungen.</p>
+        <div id="courseHomeworkList" class="gc-course-list"><p class="muted">Keine Hausaufgaben aufgegeben.</p></div>
+      </section>
+    </div>
   </div>
 </section>
 
@@ -2429,7 +2742,13 @@ async function loadCourseMaterials(courseId,isTrainer){
   try{
     const {data,error}=await _supabase.from("course_materials").select("*").eq("course_id",courseId).order("created_at",{ascending:false});
     if(error)throw error;
-    const card=m=>`<div class="signal-card"><h3>${esc(m.title)}</h3><p>${esc(m.description||"")}</p>${m.due_date?`<small>Frist: ${new Date(m.due_date).toLocaleString("de-DE")}</small>`:""}<div class="actions">${m.storage_path||m.file_data?`<button class="btn-course-file" data-id="${esc(m.id)}">📎 Datei öffnen</button>`:""}${m.is_homework&&!isTrainer?`<button class="primary btn-submit-hw" data-id="${esc(m.id)}">Hausaufgabe abgeben</button>`:""}${m.is_homework&&isTrainer?`<button class="btn-review-hw" data-id="${esc(m.id)}">Abgaben ansehen</button>`:""}${isTrainer?`<button class="danger btn-delete-material" data-id="${esc(m.id)}">Entfernen</button>`:""}</div></div>`;
+    const card=m=>`<article class="gc-course-resource">
+      <div class="gc-resource-main">
+        <div class="gc-resource-meta"><span class="gc-resource-type ${m.is_homework?"is-homework":"is-material"}">${m.is_homework?"HAUSAUFGABE":"LERNMATERIAL"}</span>${m.due_date?`<span class="gc-resource-due">Frist: ${new Date(m.due_date).toLocaleString("de-DE")}</span>`:""}</div>
+        <h3>${esc(m.title)}</h3>${m.description?`<p>${esc(m.description)}</p>`:`<p class="gc-resource-empty">Keine weitere Beschreibung</p>`}
+      </div>
+      <div class="gc-resource-actions">${m.storage_path||m.file_data?`<button class="btn-course-file gc-small-action" data-id="${esc(m.id)}">↗ Datei öffnen</button>`:""}${m.is_homework&&!isTrainer?`<button class="primary btn-submit-hw gc-small-action" data-id="${esc(m.id)}">Abgabe einreichen</button>`:""}${m.is_homework&&isTrainer?`<button class="btn-review-hw gc-small-action" data-id="${esc(m.id)}">Abgaben ansehen</button>`:""}${isTrainer?`<button class="danger btn-delete-material gc-icon-action" aria-label="Material entfernen" title="Entfernen" data-id="${esc(m.id)}">×</button>`:""}</div>
+    </article>`;
     mc.innerHTML=(data||[]).filter(m=>!m.is_homework).map(card).join("")||"<p class='muted'>Keine Materialien.</p>";
     hc.innerHTML=(data||[]).filter(m=>m.is_homework).map(card).join("")||"<p class='muted'>Keine Hausaufgaben.</p>";
     window.baMaterials=new Map((data||[]).map(m=>[m.id,m]));
@@ -2462,7 +2781,7 @@ async function baOpenFile(row){
 async function baLoadMembers(){
  const {data,error}=await _supabase.from("course_members").select("*").eq("course_id",activeCourseId);if(error)throw error;
  const box=$("baMembers");if(!box)return;
- box.innerHTML=(data||[]).map(m=>`<div class="signal-card">${esc(m.user_email)} ${baCourse?.trainer?`<button class="danger btn-remove-member" data-id="${esc(m.id)}">Entfernen</button><button class="btn-open-chat" data-email="${esc(m.user_email)}">💬 Chat</button>`:""}</div>`).join("")||"<p class='muted'>Keine Schüler eingetragen.</p>";
+ box.innerHTML=(data||[]).map(m=>`<div class="gc-course-person"><span class="gc-person-avatar">${esc(String(m.user_email||"?").slice(0,1).toUpperCase())}</span><span class="gc-person-name">${esc(m.user_email)}</span>${baCourse?.trainer?`<div class="gc-person-actions"><button class="btn-open-chat gc-small-action" data-email="${esc(m.user_email)}">Chat öffnen</button><button class="danger btn-remove-member gc-icon-action" aria-label="Teilnehmer entfernen" title="Entfernen" data-id="${esc(m.id)}">×</button></div>`:""}</div>`).join("")||"<p class='gc-empty-state'>Noch keine Schüler eingetragen.</p>";
 }
 async function baUploadCourseImage(file,courseId){
  if(file.size>10*1024*1024)throw Error("Bild darf höchstens 10 MB groß sein.");
@@ -2475,18 +2794,24 @@ async function baLoadCoTrainers(courseId){
  const el=$("baCoTrainers");if(!el)return;
  const {data,error}=await _supabase.from("course_co_trainers").select("trainer_email").eq("course_id",courseId);
  el.innerHTML=error?`<p class="muted">${esc(error.message)} – TEST-SQL ausführen.</p>`:
-   (data||[]).map(x=>`<div class="signal-card">${esc(x.trainer_email)}${window.baCourseOwner?` <button class="danger btn-remove-cotrainer" data-email="${esc(x.trainer_email)}">Entfernen</button>`:""}</div>`).join("")||'<p class="muted">Noch keine Co-Trainer eingeladen.</p>';
+   (data||[]).map(x=>`<div class="gc-course-person"><span class="gc-person-avatar">${esc(String(x.trainer_email||"?").slice(0,1).toUpperCase())}</span><span class="gc-person-name">${esc(x.trainer_email)}</span>${window.baCourseOwner?`<button class="danger gc-icon-action btn-remove-cotrainer" aria-label="Co-Trainer entfernen" title="Entfernen" data-email="${esc(x.trainer_email)}">×</button>`:""}</div>`).join("")||'<p class="gc-empty-state">Noch keine Co-Trainer eingeladen.</p>';
 }
 async function baLoadTrainerFiles(courseId){
  const el=$("baTrainerFiles");if(!el)return;
  const {data,error}=await _supabase.from("course_trainer_files").select("*").eq("course_id",courseId).order("created_at",{ascending:false});
  el.innerHTML=error?`<p class="muted">${esc(error.message)} – TEST-SQL ausführen.</p>`:
- (data||[]).map(x=>`<div class="signal-card"><b>${esc(x.original_filename)}</b><p>${esc(x.sender_email)} → ${esc(x.recipient_email)}</p>${x.message?`<p>${esc(x.message)}</p>`:""}<button class="btn-trainer-file" data-path="${esc(x.storage_path)}">📎 Öffnen</button></div>`).join("")||'<p class="muted">Noch keine Dateien ausgetauscht.</p>';
+ (data||[]).map(x=>`<article class="gc-course-file-row"><span class="gc-file-icon">↗</span><div class="gc-file-copy"><b>${esc(x.original_filename)}</b><small>${esc(x.sender_email)} → ${esc(x.recipient_email)}</small>${x.message?`<p>${esc(x.message)}</p>`:""}</div><button class="gc-small-action btn-trainer-file" data-path="${esc(x.storage_path)}">Öffnen</button></article>`).join("")||'<p class="gc-empty-state">Noch keine Dateien ausgetauscht.</p>';
 }
 async function baCourseExtras(courseId,isTrainer){
 
  baCourse={trainer:isTrainer};const old=$("baExtras");if(old)old.remove();
- const wrap=document.createElement("div");wrap.id="baExtras";wrap.innerHTML=`<div class="panel"><h3>👨‍🏫 Kurs-Trainer</h3><div id="baCoTrainers"></div></div><div class="panel"><h3>📎 Trainer-Dateiaustausch</h3><div id="baTrainerFiles"></div>${isTrainer?'<button id="baSendTrainerFile" class="primary">Datei an Trainer senden</button>':''}</div><div class="panel"><h3>👥 Kursteilnehmer</h3><div id="baMembers"></div></div><div class="panel"><h3>🚦 Kurssignale</h3>${isTrainer?'<button id="baAddSignal" class="primary">＋ Kurssignal</button>':''}<div id="baSignals"></div></div><div class="panel"><h3>📢 Kursmitteilungen</h3><div id="baPopups"></div></div><div class="panel"><h3>💬 Privater Kurschat</h3><div id="baChat"></div></div>`;
+ const wrap=document.createElement("div");wrap.id="baExtras";wrap.className="gc-course-extras-grid";wrap.innerHTML=`
+  <section class="gc-course-section gc-course-extra-section"><div class="gc-section-heading"><div><span class="gc-section-eyebrow">KURSORGANISATION</span><h2>Co-Trainer</h2></div><span class="gc-section-icon">♙</span></div><div id="baCoTrainers" class="gc-course-list"></div></section>
+  <section class="gc-course-section gc-course-extra-section"><div class="gc-section-heading"><div><span class="gc-section-eyebrow">ZUSAMMENARBEIT</span><h2>Trainer-Dateiaustausch</h2></div><span class="gc-section-icon">↔</span></div><div id="baTrainerFiles" class="gc-course-list"></div>${isTrainer?'<button id="baSendTrainerFile" class="gc-tool-button gc-tool-primary">↑ Datei an Trainer senden</button>':''}</section>
+  <section class="gc-course-section gc-course-extra-section gc-course-extra-wide"><div class="gc-section-heading"><div><span class="gc-section-eyebrow">KURSÜBERSICHT</span><h2>Kursteilnehmer</h2></div><span class="gc-section-icon">♧</span></div><div id="baMembers" class="gc-course-list"></div></section>
+  <section class="gc-course-section gc-course-extra-section"><div class="gc-section-heading"><div><span class="gc-section-eyebrow">LERNINHALTE</span><h2>Kurssignale</h2></div><span class="gc-section-icon">⌁</span></div>${isTrainer?'<button id="baAddSignal" class="gc-tool-button gc-tool-primary">＋ Kurssignal hinzufügen</button>':''}<div id="baSignals" class="gc-course-list"></div></section>
+  <section class="gc-course-section gc-course-extra-section"><div class="gc-section-heading"><div><span class="gc-section-eyebrow">INFORMATIONEN</span><h2>Kursmitteilungen</h2></div><span class="gc-section-icon">◉</span></div><div id="baPopups" class="gc-course-list"></div></section>
+  <section class="gc-course-section gc-course-extra-section gc-course-extra-wide"><div class="gc-section-heading"><div><span class="gc-section-eyebrow">DIREKTER KONTAKT</span><h2>Privater Kurschat</h2></div><span class="gc-section-icon">☏</span></div><div id="baChat" class="gc-course-list"></div></section>`;
  $("courseDetail").appendChild(wrap);
  await baLoadMembers();
  await baLoadCoTrainers(courseId);
