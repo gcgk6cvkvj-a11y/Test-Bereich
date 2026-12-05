@@ -61,6 +61,7 @@ class N {
     this.disabled = false;
     this.children = [];
     this.events = Object.create(null);
+    this.dataset = Object.create(null);
     this.attributes = Object.create(null);
   }
   setAttribute(name,value) { this.attributes[name] = value; }
@@ -155,6 +156,7 @@ await check("School/personal route decisions with synthetic, mocked server respo
       AbortController,setTimeout,clearTimeout,console,
       notify:()=>{}, switchAuthView:view=>calls.push(["view",view]),
       gcAuthMessage:(id,text,fail)=>calls.push(["message",fail]),
+      gcSetProgressOwner:id=>calls.push(["progress-owner",id]),
       initUserSession:async()=>{calls.push(["legacy"]);},
       location:{replace:href=>calls.push(["link",href])},
       _supabase:{rpc:name=>{
@@ -197,6 +199,7 @@ await check("Learner results render with synthetic responses; trainer overview i
   $("learningHub").hidden = false;
   await api.gcLoadUnreadHomeworkFeedback();
   assert.equal($("gcUnreadFeedback").hidden,false);
+  assert.equal($("gcUnreadError").hidden,true,"Unread feedback entered the UI error path");
   assert.equal($("gcUnreadCount").textContent,"1");
   assert.equal($("gcUnreadList").children[0].children[0].children[0].textContent,title);
   assert.equal($("gcUnreadFeedback").attributes["aria-busy"],"false");
