@@ -186,7 +186,7 @@ await check("Learner results render with synthetic responses; trainer overview i
   const $ = nodes(), calls = [];
   const title = "Synthetische Aufgabe <A>";
   const api = load(app, ["gcClearUnreadHomeworkFeedback","gcLoadUnreadHomeworkFeedback","gcCanShowTrainerReview","gcLoadTrainerReviewQueue"], {
-    $, gcUnreadRequest:0,gcUnreadPage:1,gcTrainerReviewRequest:0,gcTrainerReviewPage:1,currentUser:authUser,userRole:"user",
+    $, gcUnreadRequest:0,gcUnreadPage:1,gcNextRun:null,gcNextSource:()=>null,gcTrainerReviewRequest:0,gcTrainerReviewPage:1,currentUser:authUser,userRole:"user",
     gcFeedbackId:/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i,
     gcClearTrainerReviewQueue:()=>calls.push("clear-trainer"),
     document:{createElement:()=>new N()},
@@ -298,6 +298,79 @@ await check("iPhone/Android hint, no repeat, and no hint in recovery or standalo
   assert.equal(android.hint.hidden,false);
   assert.equal(android.android.hidden,false);
   assert.equal(android.ios.hidden,true);
+});
+
+await check("Next learning step: strict scoped evidence, priorities, and stale responses", () => {
+  const valid = {
+    open:{id:fixtureIds.work,course_id:fixtureIds.course,title:"A: offen",course_name:"Testkurs",due_date:null,state:"open"},
+    overdue:{id:fixtureIds.work,course_id:fixtureIds.course,title:"B: überfällig",course_name:"Testkurs",due_date:null,state:"overdue"},
+    revision:{id:fixtureIds.work,course_id:fixtureIds.course,title:"C: Überarbeitung",course_name:"Testkurs",due_date:null,state:"revision"},
+    feedback:{submission_id:fixtureIds.submission,material_id:fixtureIds.work,course_id:fixtureIds.course,title:"D: Feedback",course_name:"Testkurs"}
+  };
+  const makeTasks = (...keys) => ({
+    open:keys.filter(key=>key==="open").length,
+    overdue:keys.filter(key=>key==="overdue").length,
+    revision:keys.filter(key=>key==="revision").length,
+    items:keys.map(key=>valid[key])
+  });
+  const noFeedback = {total:0,items:[]};
+  const someFeedback = {total:1,items:[valid.feedback]};
+  const $ = nodes();
+  const api = load(app, ["gcNextIsCurrent","gcNextRender","gcNextStop","gcNextSource","gcNextState","gcNextResult"], {
+    $, gcNextRun:null,currentUser:authUser,gcHomeworkDeadline:()=>"Frist",
+    gcFeedbackId:/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
+  });
+  $("learningHub").hidden=false;
+  function fresh() {
+    const run = {owner:authUser.id,tasks:{state:"pending"},feedback:{state:"pending"},tokens:{tasks:0,feedback:0},choice:null};
+    api.gcNextRun=run;
+    api.gcNextRender(run);
+    return run;
+  }
+  function apply(run, source, payload) {
+    const token=api.gcNextSource(run,source);
+    api.gcNextResult(run,source,token,payload);
+  }
+  for(const [keys,feedback,winner] of [
+    [["revision","overdue","open"],someFeedback,"revision"],
+    [["overdue","open"],someFeedback,"overdue"],
+    [["open"],someFeedback,"feedback"],
+    [["open"],noFeedback,"open"],
+    [[],noFeedback,null]
+  ]) {
+    const run=fresh();
+    apply(run,"tasks",makeTasks(...keys));
+    assert.equal($("gcNextCandidate").hidden,true,"Source pending: do not show advice");
+    assert.equal($("gcNextRetry").hidden,true);
+    apply(run,"feedback",feedback);
+    assert.equal(run.choice?.item.title ?? null,winner ? valid[winner].title : null);
+    assert.equal($("gcNextCandidate").hidden,!winner);
+    assert.equal($("gcNextRetry").hidden,true);
+    assert.equal($("gcNextLearning").attributes["aria-busy"],"false");
+    assert.equal($("gcNextItem").textContent,winner ? valid[winner].title : "");
+  }
+  for(const [tasks,feedback] of [
+    [{...makeTasks("open"),revision:2},noFeedback],
+    [makeTasks("open"),{...someFeedback,total:0}],
+    [makeTasks("open","revision"),someFeedback],
+    [makeTasks("open"),{total:1,items:[{...valid.feedback,submission_id:"invalid-id"}]}]
+  ]) {
+    const run=fresh();
+    apply(run,"tasks",tasks);
+    apply(run,"feedback",feedback);
+    assert.equal($("gcNextRetry").hidden,false);
+    assert.equal($("gcNextCandidate").hidden,true);
+    assert.equal(run.choice,null);
+  }
+  const run=fresh(), older = api.gcNextSource(run,"tasks");
+  const newer = api.gcNextSource(run,"tasks");
+  api.gcNextResult(run,"tasks",newer,makeTasks("open"));
+  api.gcNextResult(run,"tasks",older,makeTasks("revision"));
+  apply(run,"feedback",noFeedback);
+  assert.equal(run.choice?.item.title,valid.open.title,"Outdated response displaced the new one");
+  api.gcNextStop();
+  assert.equal($("gcNextLearning").hidden,true);
+  assert.equal(api.gcNextRun,null);
 });
 
 const failures = results.filter(result=>!result.passed).length;
