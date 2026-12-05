@@ -217,12 +217,15 @@ await check("Opening a feedback card marks only the visible saved revision and f
   $("courseDetail").hidden = false;
   $("courseHomeworkList").querySelector = () => ({querySelector:()=>feedback});
   const api = load(app, ["gcOpenUnreadFeedback","gcCourseRequestIsCurrent","baFeedbackRecord"], {
-    $, currentUser:authUser, activeCourseId:fixtureIds.course, gcCourseOpenGeneration:1,
+    $, currentUser:authUser, activeCourseId:fixtureIds.course, gcCourseOpenGeneration:1, gcUnreadPage:1,
     gcFeedbackId:/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i,
     baHomeworkState:{courseId:fixtureIds.course,submissions:new Map([[fixtureIds.work,{
       id:fixtureIds.submission,review_feedback:{gc_learner_revision:fixtureIds.revision}
     }]])},
-    openCourse:async()=>{}, notify:()=>{},
+    openCourse:async (course, context)=>{
+      assert.equal(course,fixtureIds.course);
+      if(context) assert.equal(context.overview,"feedback");
+    }, notify:()=>{},
     _supabase:{rpc:async (name,args)=>{calls.push([name,args.p_submission_id,args.p_feedback_revision]);return {data:true};}}
   });
   await api.gcOpenUnreadFeedback(item,button,authUser.id);
@@ -257,7 +260,9 @@ await check("Installable app shell, compact viewport and valid local icons", () 
   assert.equal(m.display,"standalone");
   assert(m.icons.some(item => item.sizes==="192x192" && item.type==="image/png"));
   assert.deepEqual([...icon.subarray(0,8)], [137,80,78,71,13,10,26,10]);
-  assert.match(app, /<meta\s+name="viewport"[^>]*width=device-width/);
+  const viewport = app.match(/<meta\s+name="viewport"[^>]*width=device-width[^>]*>/);
+  assert(viewport, "Missing responsive viewport");
+  assert.doesNotMatch(viewport[0], /user-scalable\s*=\s*(?:no|0)|maximum-scale\s*=\s*1(?:\.0+)?\b/i, "Mobile zoom disabled");
   assert.match(app,/@media\s*\(\s*max-width\s*:\s*520px/);
   assert(cssBlob.length>0);
 });
