@@ -25,4 +25,11 @@ python tools/qa-night/rendered_login.py \
 
 Der Browser erhält die HTML-Datei und einen simulierten Login direkt im Speicher. Reale Anfragen werden blockiert. Der Test prüft ungültige E-Mail, Enter-Anmeldung, persönliche Aufgabenübersicht, Installationshinweis und horizontales Überlaufen. Die mobile Ansicht ist Chromium mit iPhone-13-Geräteparametern, kein Test auf einem echten iPhone.
 
+Optionale Offline-Prüfungen im selben Browserlauf:
+
+- `--include-recovery`: Ablauf des Passwortlinks mit simuliertem Login, Fokus auf dem Formular, abweichende Wiederholung, Speichern, expliziter Abbruch, abgelaufener Link und identische Anzeige bei bekannten und unbekannten Testadressen.
+- `--include-recommendations`: Reihenfolge von Überarbeitungen, überfälligen Aufgaben, Feedback und offenen Aufgaben; leere Liste, noch laufende Anfrage, fehlerhafte Statusdaten und erfolgreicher Wiederholungsversuch; außerdem Fokus und Rückkehr nach einer Aufgabe bzw. nach dem Feedback.
+
+Für einen eindeutigen Nachweis kann die Test-HTML zusätzlich mit `--expected-sha <Git-Blob-SHA>` bestätigt werden.
+
 **Nicht abgedeckt:** echte Konten und E-Mails, die Server-Berechtigungen in Supabase, reale Geräte, oder eine Live-Freigabe. Die simulierten Prüfungen sind eine Ergänzung, kein Ersatz für diese Prüfungen.
