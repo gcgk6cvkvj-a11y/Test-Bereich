@@ -33,3 +33,9 @@ Optionale Offline-Prüfungen im selben Browserlauf:
 Für einen eindeutigen Nachweis kann die Test-HTML zusätzlich mit `--expected-sha <Git-Blob-SHA>` bestätigt werden.
 
 **Nicht abgedeckt:** echte Konten und E-Mails, die Server-Berechtigungen in Supabase, reale Geräte, oder eine Live-Freigabe. Die simulierten Prüfungen sind eine Ergänzung, kein Ersatz für diese Prüfungen.
+
+
+## Ausbilder-Übersicht: Kurs- und Statusfilter
+
+- Browser (offline): `python tools/qa-night/rendered_trainer_queue.py --html ... --assets ... --browser ... --expected-sha ...` mit denselben Dateien wie oben. Prüft Seitenwechsel, Rückkehr zur vorherigen Abgabe, Kurs-/Statuskombinationen, leere Trefferliste, Wiederholen bei einem simulierten Fehler und saubere Filter beim Kontowechsel. Lernenden wird keine Ausbilder-Abfrage gesendet.
+- Datenbank (isoliert): `node tools/qa-night/trainer_queue_sql.mjs supabase/migrations/20261205231426_add_filtered_homework_review_queue.sql /pfad/zu/node_modules/@electric-sql/pglite/dist/index.js`. Die geprüfte PGlite-Version war `0.3.14`. Dieser Lauf führt die eingecheckte Migration in einer frischen PostgreSQL-Instanz im Arbeitsspeicher mit **fiktiven** Kursen und Konten aus. Er prüft die SQL-Funktion und ihre Rollenfreigaben, nicht die produktive Supabase-Anmeldung.
