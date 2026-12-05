@@ -917,6 +917,13 @@ textarea{min-height:110px}
 .gc-homework-status.is-submitted{color:#c1e4ff;background:#18384e;border-color:#416580}
 .gc-homework-status.is-done{color:#b9f1d6;background:#1a3b33;border-color:#417a67}
 .gc-homework-status.is-revise{color:#ffe0a6;background:#493420;border-color:#9c7242}
+.gc-homework-audience{margin:12px 0;padding:12px;border:1px solid #405369;border-radius:12px}
+.gc-homework-audience legend{padding:0 6px;font-weight:700}
+.gc-homework-audience label.gc-homework-option{display:flex;align-items:center;gap:9px;min-height:36px;margin:0;padding:3px 4px;overflow-wrap:anywhere}
+.gc-homework-audience input[type=radio],.gc-homework-audience input[type=checkbox]{width:1.15rem;min-width:1.15rem;height:1.15rem;flex:none;margin:0;padding:0;accent-color:#58acff}
+.gc-homework-roster{max-height:200px;overflow:auto;margin-top:8px;padding:4px 7px;background:#172534;border-radius:8px}
+.gc-homework-audience .muted{margin:6px 0;font-size:12px}
+.gc-homework-status.is-audience{color:#d8d1ff;background:#2c2d4f;border-color:#56517c}
 .gc-course-resource h3{margin:0 0 4px;font-size:14px;overflow-wrap:anywhere}
 .gc-course-resource p{margin:0;color:#9eb2c4;font-size:12px;overflow-wrap:anywhere}
 .gc-course-resource .gc-resource-empty{color:#71889b;font-style:italic}
@@ -3017,6 +3024,14 @@ async function loadCourseMaterials(courseId,isTrainer){
     if(error)throw error;
     const materials=data||[];
     const homework=materials.filter(m=>m.is_homework);
+    const selectedCounts=new Map();
+    let selectedCountsAvailable=true;
+    if(isTrainer&&homework.some(m=>m.homework_scope==="selected")){
+      const {data:assigned,error:assignmentError}=await _supabase.from("course_homework_assignees")
+        .select("material_id").eq("course_id",courseId);
+      if(assignmentError)selectedCountsAvailable=false;
+      else for(const entry of assigned||[])selectedCounts.set(entry.material_id,(selectedCounts.get(entry.material_id)||0)+1);
+    }
     const submissions=new Map();
     let statusAvailable=true;
     if(!isTrainer&&homework.length){
@@ -3038,10 +3053,13 @@ async function loadCourseMaterials(courseId,isTrainer){
       const statusBadge=learnerHomework?(state
         ? `<span class="gc-homework-status is-${state.tone}">Abgabestatus: ${state.label}</span>`
         : `<span class="gc-homework-status is-open">Abgabestatus konnte nicht geladen werden</span>`):"";
+      const selectedCount=selectedCounts.get(m.id)||0;
+      const audience=m.is_homework&&m.homework_scope==="selected"
+        ? `<span class="gc-homework-status is-audience">${isTrainer?(selectedCountsAvailable?`Einzelzuweisung · ${selectedCount} ${selectedCount===1?"Azubi":"Azubis"}`:"Einzelzuweisung"):"Dir zugewiesen"}</span>`:"";
       const learnerAction=state&&(!own||state.canRevise)?`<button type="button" class="primary btn-submit-hw gc-small-action" data-id="${esc(m.id)}">${own?"Erneut einreichen":"Abgabe einreichen"}</button>`:"";
       return `<article class="gc-course-resource">
       <div class="gc-resource-main">
-        <div class="gc-resource-meta"><span class="gc-resource-type ${m.is_homework?"is-homework":"is-material"}">${m.is_homework?"HAUSAUFGABE":"LERNMATERIAL"}</span>${m.due_date?`<span class="gc-resource-due">Frist: ${new Date(m.due_date).toLocaleString("de-DE")}</span>`:""}${statusBadge}</div>
+        <div class="gc-resource-meta"><span class="gc-resource-type ${m.is_homework?"is-homework":"is-material"}">${m.is_homework?"HAUSAUFGABE":"LERNMATERIAL"}</span>${m.due_date?`<span class="gc-resource-due">Frist: ${new Date(m.due_date).toLocaleString("de-DE")}</span>`:""}${statusBadge}${audience}</div>
         <h3>${esc(m.title)}</h3>${m.description?`<p>${esc(m.description)}</p>`:`<p class="gc-resource-empty">Keine weitere Beschreibung</p>`}
       </div>
       <div class="gc-resource-actions">${m.storage_path||m.file_data?`<button class="btn-course-file gc-small-action" data-id="${esc(m.id)}">↗ Datei öffnen</button>`:""}${learnerAction}${m.is_homework&&isTrainer?`<button class="btn-review-hw gc-small-action" data-id="${esc(m.id)}">Abgaben ansehen</button>`:""}${isTrainer?`<button class="danger btn-delete-material gc-icon-action" aria-label="Material entfernen" title="Entfernen" data-id="${esc(m.id)}">×</button>`:""}</div>
@@ -3070,6 +3088,67 @@ async function baUpload(file,courseId,section,materialId){
  const path=section==="materials"?`${courseId}/materials/${crypto.randomUUID()}_${clean}`:`${courseId}/submissions/${currentUser.id}/${materialId}/${crypto.randomUUID()}_${clean}`;
  const {error}=await _supabase.storage.from(BA_BUCKET).upload(path,file,{upsert:false});if(error)throw error;
  return {storage_path:path,original_filename:file.name,content_type:file.type||"application/octet-stream"};
+}
+async function baOpenHomeworkEditor(courseId){
+  const {data:members,error:membersError}=await _supabase.from("course_members").select("user_email").eq("course_id",courseId).order("user_email");
+  if(activeCourseId!==courseId)return;
+  const roster=[...new Set((membersError?[]:members||[]).map(row=>String(row.user_email||"").trim().toLowerCase()).filter(Boolean))];
+  const allowed=new Set(roster);
+  const rosterHint=membersError?"Die Teilnehmerliste konnte nicht geladen werden. Eine Aufgabe für den ganzen Kurs ist weiterhin möglich.":
+    roster.length?"Nur ausgewählte Kursteilnehmer sehen diese Aufgabe und ihre Dateien.":"Füge zuerst Azubis zum Kurs hinzu, um Aufgaben einzeln zuzuweisen.";
+  const fields='<label>Titel<input name="title" maxlength="160" required></label>'+
+    '<label>Beschreibung<textarea name="description"></textarea></label>'+baField("due","Abgabefrist (optional)","datetime-local",false)+
+    '<label>Datei (optional, max. 15 MB)<input name="file" type="file"></label>'+
+    `<fieldset class="gc-homework-audience" aria-describedby="baHomeworkAudienceHint"><legend>Zuweisung</legend>
+      <label class="gc-homework-option"><input type="radio" name="homeworkScope" value="course" checked> Ganzer Kurs</label>
+      <label class="gc-homework-option"><input type="radio" name="homeworkScope" value="selected" ${roster.length?"":"disabled"}> Einzelne Azubis</label>
+      <p class="muted" id="baHomeworkAudienceHint">${esc(rosterHint)}</p>
+      <div class="gc-homework-roster" role="group" aria-label="Azubis auswählen" hidden>
+        ${roster.map(email=>`<label class="gc-homework-option"><input type="checkbox" name="homeworkAssignee" value="${esc(email)}" disabled><span>${esc(email)}</span></label>`).join("")}
+      </div></fieldset>`;
+  baDialog("Hausaufgabe erstellen",fields,async f=>{
+    if(activeCourseId!==courseId)throw Error("Bitte öffne den Kurs erneut.");
+    const title=String(f.get("title")||"").trim();
+    if(!title)throw Error("Bitte gib einen Titel ein.");
+    const scope=f.get("homeworkScope");
+    const selected=scope==="selected"?f.getAll("homeworkAssignee").map(String):[];
+    if(scope==="selected"&&(!selected.length||selected.some(email=>!allowed.has(email)))){
+      throw Error("Bitte wähle mindestens einen Azubi aus diesem Kurs aus.");
+    }
+    const materialId=crypto.randomUUID();
+    const file=f.get("file");
+    const due=f.get("due");
+    const dueDate=due?new Date(due).toISOString():null;
+    let attachment=null;
+    if(file?.size){
+      if(file.size>15*1024*1024)throw Error("Datei ist größer als 15 MB.");
+      const path=`${courseId}/homework/${materialId}/${crypto.randomUUID()}_${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
+      const {error:uploadError}=await _supabase.storage.from(BA_BUCKET).upload(path,file,{upsert:false});
+      if(uploadError)throw uploadError;
+      attachment={path,name:file.name,type:file.type||"application/octet-stream"};
+    }
+    const {error}=await _supabase.rpc("ba_create_course_homework",{
+      p_course_id:courseId,p_material_id:materialId,p_title:title,p_description:String(f.get("description")||""),
+      p_due_date:dueDate,p_scope:scope,p_assignees:selected,p_storage_path:attachment?.path??null,
+      p_original_filename:attachment?.name??null,p_content_type:attachment?.type??null
+    });
+    if(error){
+      if(attachment){
+        const {data:existing,error:checkError}=await _supabase.from("course_materials").select("id").eq("id",materialId).maybeSingle();
+        if(!checkError&&existing?.id===materialId)return;
+        if(!checkError&&!existing)await _supabase.storage.from(BA_BUCKET).remove([attachment.path]);
+      }
+      throw error;
+    }
+  });
+  const form=$("baModalForm");
+  const box=form?.querySelector(".gc-homework-roster");
+  if(!box)return;
+  form.querySelectorAll('input[name="homeworkScope"]').forEach(input=>input.addEventListener("change",()=>{
+    const showing=form.querySelector('input[name="homeworkScope"]:checked')?.value==="selected";
+    box.hidden=!showing;
+    box.querySelectorAll("input").forEach(cb=>{cb.disabled=!showing;});
+  }));
 }
 async function baOpenFile(row){
  if(row.storage_path){const {data,error}=await _supabase.storage.from(BA_BUCKET).createSignedUrl(row.storage_path,90);if(error)throw error;window.open(data.signedUrl,"_blank","noopener");}
@@ -3172,11 +3251,11 @@ document.addEventListener("click",async e=>{
  }
  if(b.classList.contains("btn-trainer-file")){await baOpenFile({storage_path:b.dataset.path});}
  if(b.id==="courseAddMemberBtn")baDialog("Schüler hinzufügen",baField("email","E-Mail-Adresse","email"),async f=>{const {error}=await _supabase.from("course_members").insert({course_id:activeCourseId,user_email:String(f.get("email")).trim().toLowerCase()});if(error)throw error;});
- if(b.id==="courseAddMaterialBtn"||b.id==="courseAddHomeworkBtn"){
-  const homework=b.id==="courseAddHomeworkBtn";
-  baDialog(homework?"Hausaufgabe erstellen":"Lernmaterial hinzufügen",baField("title","Titel")+'<label>Beschreibung<textarea name="description"></textarea></label>'+(homework?baField("due","Abgabefrist (optional)","datetime-local",false):"")+'<label>Datei (optional, max. 15 MB)<input name="file" type="file"></label>',async f=>{
+ if(b.id==="courseAddHomeworkBtn")await baOpenHomeworkEditor(activeCourseId);
+ if(b.id==="courseAddMaterialBtn"){
+  baDialog("Lernmaterial hinzufügen",baField("title","Titel")+'<label>Beschreibung<textarea name="description"></textarea></label><label>Datei (optional, max. 15 MB)<input name="file" type="file"></label>',async f=>{
    const file=f.get("file"),upload=file?.size?await baUpload(file,activeCourseId,"materials"):{};
-   const {error}=await _supabase.from("course_materials").insert({course_id:activeCourseId,title:f.get("title"),description:f.get("description"),is_homework:homework,due_date:f.get("due")?new Date(f.get("due")).toISOString():null,...upload});if(error)throw error;
+   const {error}=await _supabase.from("course_materials").insert({course_id:activeCourseId,title:f.get("title"),description:f.get("description"),is_homework:false,due_date:null,...upload});if(error)throw error;
   });
  }
  if(b.id==="coursePopupBtn")baDialog("Kursmitteilung senden",baField("title","Titel")+'<label>Nachricht<textarea name="message" required></textarea></label>',async f=>{const {error}=await _supabase.from("course_popups").insert({course_id:activeCourseId,title:f.get("title"),message:f.get("message")});if(error)throw error;});
