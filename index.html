@@ -9,8 +9,11 @@
 <meta name="apple-mobile-web-app-title" content="GleisCampus">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=gc1">
-<link rel="icon" type="image/png" href="./apple-touch-icon.png?v=gc1">
+<link rel="apple-touch-icon" href="./assets/gleiscampus-app-180.png" sizes="180x180">
+<link rel="icon" type="image/png" href="./assets/gleiscampus-app-192.png" sizes="192x192">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./assets/gc-install-hint.css">
+<script src="./assets/gc-install-hint.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0" integrity="sha384-1qxdq7qui0E5OGQx7KlSCCpPydLIt8lgUjqM3jGxWLXq9AIGC661VIvU/NPT6BQP" crossorigin="anonymous"></script>
 
 <style>
@@ -1373,6 +1376,40 @@ textarea{min-height:110px}
 </header>
 
 <div id="notice" aria-live="polite" style="max-width:900px;margin:auto;"></div>
+
+<!-- INSTALLATIONSHINWEIS -->
+<aside id="gcInstallHint" class="gc-install-hint" aria-labelledby="gcInstallHeading" hidden>
+  <div class="gc-install-top">
+    <img class="gc-install-icon" src="./assets/gleiscampus-app-192.png" width="40" height="40" alt="">
+    <div class="gc-install-intro">
+      <h2 id="gcInstallHeading">GleisCampus als App</h2>
+      <p>Direkt über deinen Startbildschirm öffnen.</p>
+    </div>
+    <button id="gcInstallDismiss" type="button" class="gc-install-dismiss" aria-label="Installationshinweis schließen">×</button>
+  </div>
+  <div class="gc-install-options">
+    <button id="gcInstallNative" type="button" class="primary gc-install-native" hidden>App installieren</button>
+    <details id="gcInstallGuide">
+      <summary>So geht’s</summary>
+      <section id="gcInstallIOS" aria-label="Anleitung für iPhone und iPad" hidden>
+        <ol>
+          <li>Öffne diese Seite in <strong>Safari</strong>.</li>
+          <li>Tippe auf <strong>Teilen</strong>. Je nach Safari-Layout findest du es im Menü <strong>Mehr</strong> (…)</li>
+          <li>Wähle <strong>Zu Home-Bildschirm hinzufügen</strong>. Fehlt der Eintrag, schau unter <strong>Aktionen bearbeiten</strong>.</li>
+          <li>Aktiviere <strong>Als Web-App öffnen</strong>, falls der Schalter angezeigt wird. Tippe auf <strong>Hinzufügen</strong>.</li>
+        </ol>
+      </section>
+      <section id="gcInstallAndroid" aria-label="Anleitung für Android" hidden>
+        <ol>
+          <li>Öffne diese Seite in <strong>Chrome</strong>.</li>
+          <li>Tippe auf das <strong>Dreipunkt-Menü</strong> (⋮).</li>
+          <li>Wähle <strong>Installieren und Verknüpfung erstellen</strong> und dann <strong>Installieren</strong>. Je nach Version heißt der Eintrag <strong>App installieren</strong> oder <strong>Zum Startbildschirm hinzufügen</strong>.</li>
+          <li>Bestätige die Installation. Wird nur eine Verknüpfung angeboten, kann sie die Seite wieder im Browser öffnen.</li>
+        </ol>
+      </section>
+    </details>
+  </div>
+</aside>
 
 <!-- AUTHENTIFIZIERUNG -->
 <section id="authPanel" class="panel">
