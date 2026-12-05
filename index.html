@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#101722">
-<title>GleisCampus – Die digitale Lernplattform für die Eisenbahn | Modernes UI</title>
+<title>GleisCampus – Die digitale Lernplattform für die Eisenbahn</title>
 <meta name="apple-mobile-web-app-title" content="GleisCampus">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1002,6 +1002,261 @@ textarea{min-height:110px}
   .gc-course-topline .gc-back-link{font-size:11px}
   .gc-course-context{font-size:9px}
   .gc-course-section,.gc-course-admin{padding:13px}
+}
+
+
+
+/* ==============================================================
+   GLEISCAMPUS GLOBAL DESIGN SYSTEM
+   Gleiche visuelle Sprache für alle Bereiche – nicht nur Kursraum.
+   Bestehende IDs, Datenbindungen und JavaScript-Funktionen bleiben.
+   ============================================================== */
+:root{
+  --gc-surface:rgba(20,36,53,.94);
+  --gc-surface-raised:rgba(25,46,66,.94);
+  --gc-surface-soft:rgba(10,25,39,.62);
+  --gc-line:rgba(116,153,181,.22);
+  --gc-line-strong:rgba(116,153,181,.34);
+  --gc-blue-soft:rgba(72,166,255,.12);
+  --gc-blue-line:rgba(72,166,255,.28);
+  --gc-shadow:0 14px 34px rgba(0,0,0,.16);
+  --gc-radius:19px;
+  --gc-radius-sm:13px;
+}
+
+/* Einheitliche Seitenbreite und ruhiger Seitenrhythmus */
+#appMain{width:100%;min-width:0}
+#appMain>.page:not(#courseDetail){
+  width:100%;max-width:1160px;margin:0 auto 22px;min-width:0;
+}
+#appMain>.page:not(#courseDetail)> .panel,
+#appMain>.page:not(#courseDetail)>details.panel{
+  padding:clamp(19px,2.4vw,29px);
+  margin:0 0 16px;
+  border:1px solid var(--gc-line);
+  border-radius:var(--gc-radius);
+  background:linear-gradient(145deg,rgba(23,42,61,.97),rgba(15,30,46,.97));
+  box-shadow:var(--gc-shadow);
+}
+#appMain>.page:not(#courseDetail)> .panel:last-child{margin-bottom:0}
+
+/* Seitenüberschriften bekommen überall die gleiche Hierarchie */
+#appMain>.page:not(#courseDetail) h2{
+  color:#f3f8fc;font-size:clamp(20px,2vw,25px);line-height:1.2;
+  letter-spacing:-.45px;font-weight:780;margin:0 0 13px;
+}
+#appMain>.page:not(#courseDetail)>.panel>h2,
+#appMain>.page:not(#courseDetail)>.panel>.row h2{
+  padding:0 0 14px;margin:0 0 15px;
+  border-bottom:1px solid rgba(123,159,187,.17);
+}
+#appMain>.page:not(#courseDetail) h3{
+  color:#e7f1f8;font-size:15px;line-height:1.35;font-weight:740;
+  letter-spacing:-.1px;margin:17px 0 9px;
+}
+#appMain>.page:not(#courseDetail) p{line-height:1.58}
+#appMain>.page:not(#courseDetail) .muted,
+#appMain>.page:not(#courseDetail) small{color:#91a7ba}
+#appMain>.page:not(#courseDetail) hr{
+  border:0;border-top:1px solid rgba(123,159,187,.17);margin:19px 0;
+}
+
+/* Karten – einheitliche Oberflächen, tiefere Karten bewusst dezenter */
+#appMain>.page:not(#courseDetail)>.panel .panel,
+#appMain>.page:not(#courseDetail)>.panel details.panel{
+  border-color:rgba(116,153,181,.17);
+  background:rgba(8,22,35,.38);box-shadow:none;
+}
+#appMain>.page:not(#courseDetail) .signal-card,
+#appMain>.page:not(#courseDetail) .tutorial-step,
+#appMain>.page:not(#courseDetail) .stat,
+#appMain>.page:not(#courseDetail) .support-ticket,
+#appMain>.page:not(#courseDetail) .admin-reply-box{
+  border:1px solid rgba(116,153,181,.19);border-radius:14px;
+  background:linear-gradient(145deg,rgba(20,39,57,.86),rgba(12,27,42,.86));
+  box-shadow:0 6px 16px rgba(0,0,0,.08);
+}
+#appMain>.page:not(#courseDetail) .signal-card{padding:16px;margin:10px 0}
+#appMain>.page:not(#courseDetail) .signal-card h3{margin:0 0 7px}
+#appMain>.page:not(#courseDetail) .tutorial-step{padding:17px;margin:10px 0}
+#appMain>.page:not(#courseDetail) .tutorial-step h3{margin:0 0 7px;color:#9bd4ff}
+
+/* Formulare: gleiche Höhe, Abstände und gut sichtbarer Fokus */
+#appMain>.page:not(#courseDetail) label{
+  display:block;color:#a9bac9;font-size:12px;font-weight:720;
+  letter-spacing:.12px;margin:12px 0 5px;
+}
+#appMain>.page:not(#courseDetail) input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+#appMain>.page:not(#courseDetail) select,
+#appMain>.page:not(#courseDetail) textarea{
+  width:100%;min-width:0;min-height:44px;margin:5px 0 13px;
+  padding:11px 13px;border:1px solid rgba(117,154,184,.26);
+  border-radius:12px;background:rgba(7,20,32,.72);color:#eff6fb;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.12);outline:none;
+  transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
+}
+#appMain>.page:not(#courseDetail) textarea{min-height:112px;line-height:1.5}
+#appMain>.page:not(#courseDetail) input::placeholder,
+#appMain>.page:not(#courseDetail) textarea::placeholder{color:#70879a}
+#appMain>.page:not(#courseDetail) input:focus,
+#appMain>.page:not(#courseDetail) select:focus,
+#appMain>.page:not(#courseDetail) textarea:focus{
+  border-color:rgba(72,166,255,.78);background:rgba(9,27,44,.92);
+  box-shadow:0 0 0 3px rgba(72,166,255,.12);
+}
+#appMain>.page:not(#courseDetail) input[type="checkbox"],
+#appMain>.page:not(#courseDetail) input[type="radio"]{
+  accent-color:#48a6ff;cursor:pointer;
+}
+#appMain>.page:not(#courseDetail) input[type="file"]{
+  display:block;max-width:100%;margin:7px 0 13px;color:#aab8c8;font-size:12px;
+}
+
+/* Buttons: klare Priorität statt vieler gleich lauter Schaltflächen */
+#appMain>.page:not(#courseDetail) button{
+  min-height:39px;padding:9px 13px;border-radius:11px;
+  border:1px solid rgba(118,157,189,.25);
+  background:linear-gradient(180deg,rgba(39,64,87,.96),rgba(27,48,68,.96));
+  color:#eaf3fa;font-size:12px;font-weight:730;letter-spacing:.03px;
+  box-shadow:0 3px 8px rgba(0,0,0,.11);
+  transition:transform .15s ease,border-color .15s ease,background .15s ease,box-shadow .15s ease;
+}
+#appMain>.page:not(#courseDetail) button:hover:not(:disabled){
+  border-color:rgba(112,190,244,.55);box-shadow:0 6px 14px rgba(0,0,0,.16);transform:translateY(-1px);
+}
+#appMain>.page:not(#courseDetail) button:active:not(:disabled){transform:translateY(0)}
+#appMain>.page:not(#courseDetail) button.primary{
+  color:#071827;background:linear-gradient(135deg,#65b9ff,#3697ed);
+  border-color:#63b7fb;box-shadow:0 5px 14px rgba(45,145,222,.17);
+}
+#appMain>.page:not(#courseDetail) button.good{
+  color:#dffbf0;background:linear-gradient(135deg,rgba(32,132,98,.94),rgba(24,103,79,.94));
+  border-color:rgba(76,204,157,.35);
+}
+#appMain>.page:not(#courseDetail) button.danger{
+  color:#ffc0c8;background:linear-gradient(180deg,rgba(125,48,65,.56),rgba(87,35,49,.56));
+  border-color:rgba(255,100,116,.27);box-shadow:none;
+}
+#appMain>.page:not(#courseDetail) button:disabled{opacity:.42;transform:none;box-shadow:none}
+#appMain>.page:not(#courseDetail) .actions{
+  display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap;margin:11px 0 2px;
+}
+#appMain>.page:not(#courseDetail) .actions button{flex:0 1 auto;min-width:110px}
+#appMain>.page:not(#courseDetail) .row{gap:10px}
+
+/* Filter, Auswahl und Sammelaktionen */
+#appMain>.page:not(#courseDetail) .category-picker,
+#appMain>.page:not(#courseDetail) .rule-filter,
+#appMain>.page:not(#courseDetail) .bulk-toolbar,
+#appMain>.page:not(#courseDetail) .filter-box,
+#appMain>.page:not(#courseDetail) .ticket-search-wrap{
+  border:1px solid rgba(116,153,181,.2);border-radius:14px;
+  background:rgba(7,21,34,.5);padding:14px;
+}
+#appMain>.page:not(#courseDetail) .category-option,
+#appMain>.page:not(#courseDetail) .rule-filter-option{
+  border:1px solid rgba(116,153,181,.2);border-radius:11px;
+  background:rgba(24,44,63,.76);padding:10px 11px;
+}
+#appMain>.page:not(#courseDetail) .category-picker-header,
+#appMain>.page:not(#courseDetail) .gc-field-heading{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+#appMain>.page:not(#courseDetail) .selection-count{color:#8dccff}
+
+/* Statistik, Fortschritt, Badges und dynamische Listen */
+#appMain>.page:not(#courseDetail) .stat-grid{gap:12px}
+#appMain>.page:not(#courseDetail) .stat{padding:17px;min-width:0}
+#appMain>.page:not(#courseDetail) .stat strong{font-size:clamp(23px,3vw,30px);letter-spacing:-.7px}
+#appMain>.page:not(#courseDetail) .progress{height:9px;background:rgba(5,16,27,.8);border:1px solid rgba(116,153,181,.15)}
+#appMain>.page:not(#courseDetail) .ticket-tag{border-radius:999px;padding:4px 9px}
+#appMain>.page:not(#courseDetail) .gc-progress{border-radius:12px;padding:11px 13px}
+#appMain>.page:not(#courseDetail) .answer,
+#appMain>.page:not(#courseDetail) .solution,
+#appMain>.page:not(#courseDetail) .warning{border-radius:14px;padding:15px}
+
+/* Chat, Postfach und Tickets */
+#appMain>.page:not(#courseDetail) #chatHistory,
+#appMain>.page:not(#courseDetail) #userInboxList,
+#appMain>.page:not(#courseDetail) #sharedSignalsList,
+#appMain>.page:not(#courseDetail) #myStudyGroupsList,
+#appMain>.page:not(#courseDetail) #myCoursesList,
+#appMain>.page:not(#courseDetail) #friendRequestsList{
+  min-width:0;
+}
+#appMain>.page:not(#courseDetail) .admin-ticket-section{
+  overflow:hidden;margin:10px 0;border-radius:14px;
+}
+#appMain>.page:not(#courseDetail) .admin-ticket-section>summary{
+  padding:14px 16px;color:#e8f2f9;font-weight:750;cursor:pointer;
+  background:rgba(22,43,62,.68);list-style:none;
+}
+#appMain>.page:not(#courseDetail) .admin-ticket-section>summary::-webkit-details-marker{display:none}
+#appMain>.page:not(#courseDetail) .admin-ticket-section-content{padding:13px 15px}
+
+/* Verwaltung: Admin-Werkzeuge werden zu einem geordneten Dashboard */
+#manage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+#manage>.panel{min-width:0;margin:0}
+#manage>#adminTrainerOverviewPanel,
+#manage>#adminSupportPanel,
+#manage>.panel:has(#formTitle),
+#manage>.panel:has(#signalList),
+#manage>.panel:has(#importFile){grid-column:1/-1}
+#manage #adminStatsPanel .stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* Karteikarten: Bibliothek im Raster, Editor und Lernmodus über volle Breite */
+#flashcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+#flashcards>.panel{min-width:0;margin:0}
+#flashcards>.gc-fc-library-panel:first-child,
+#flashcards>#fcEditorPanel,
+#flashcards>#fcStudyPanel{grid-column:1/-1}
+#flashcards .signal-card{padding:18px;border-radius:15px}
+#flashcards #fcStudyCard{min-height:190px;display:grid;place-items:center;text-align:center;padding:24px}
+
+/* Tutorial und Impressum wirken wie richtige Inhaltsseiten */
+#tutorial #tutorialContent{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#tutorial #tutorialContent .tutorial-step{margin:0}
+#imprint p{max-width:820px}
+
+/* Tabellen und lange E-Mail-/Dateiangaben */
+#appMain>.page:not(#courseDetail) table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--gc-line);border-radius:13px;overflow:hidden}
+#appMain>.page:not(#courseDetail) th,
+#appMain>.page:not(#courseDetail) td{padding:11px 12px;border-bottom:1px solid rgba(116,153,181,.14);text-align:left;overflow-wrap:anywhere}
+#appMain>.page:not(#courseDetail) th{background:rgba(35,62,85,.72);color:#d9eaf6;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+#appMain>.page:not(#courseDetail) tr:last-child td{border-bottom:0}
+#appMain>.page:not(#courseDetail) img{max-width:100%}
+
+/* Responsive: Raster auf kleinen Displays sauber untereinander */
+@media(max-width:900px){
+  #manage{grid-template-columns:1fr}
+  #manage>#adminTrainerOverviewPanel,
+  #manage>#adminSupportPanel,
+  #manage>.panel:has(#formTitle),
+  #manage>.panel:has(#signalList),
+  #manage>.panel:has(#importFile){grid-column:1}
+  #manage #adminStatsPanel .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #tutorial #tutorialContent{grid-template-columns:1fr}
+}
+@media(max-width:650px){
+  #appMain>.page:not(#courseDetail){margin-bottom:14px}
+  #appMain>.page:not(#courseDetail)> .panel,
+  #appMain>.page:not(#courseDetail)>details.panel{padding:17px;border-radius:16px;margin-bottom:12px}
+  #appMain>.page:not(#courseDetail) h2{font-size:20px}
+  #appMain>.page:not(#courseDetail) h3{font-size:14px}
+  #appMain>.page:not(#courseDetail) .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  #appMain>.page:not(#courseDetail) .actions button{width:100%;min-width:0}
+  #flashcards{grid-template-columns:1fr;gap:12px}
+  #flashcards>.gc-fc-library-panel:first-child,
+  #flashcards>#fcEditorPanel,
+  #flashcards>#fcStudyPanel{grid-column:1}
+  #manage #adminStatsPanel .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #appMain>.page:not(#courseDetail) .row{align-items:stretch}
+  #appMain>.page:not(#courseDetail) table{display:block;overflow-x:auto;white-space:nowrap}
+}
+@media(max-width:390px){
+  #appMain>.page:not(#courseDetail)> .panel{padding:14px}
+  #appMain>.page:not(#courseDetail) .actions{grid-template-columns:1fr}
+  #manage #adminStatsPanel .stat-grid{grid-template-columns:1fr 1fr}
 }
 
 </style>
