@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=gc1">
 <link rel="icon" type="image/png" href="./apple-touch-icon.png?v=gc1">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0" integrity="sha384-1qxdq7qui0E5OGQx7KlSCCpPydLIt8lgUjqM3jGxWLXq9AIGC661VIvU/NPT6BQP" crossorigin="anonymous"></script>
 
 <style>
 :root {
@@ -2128,6 +2128,7 @@ textarea{min-height:110px}
 const SUPABASE_URL="https://ssvlryttjoeywtzzhnrw.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_-8nCQeiNw-LbT2eF8o41rg_wcvq-TVk";
 
+const GC_ACCOUNT_MAIL_ENABLED=true;
 const gcAuthLanding=new URL(location.href);
 const gcAuthFragment=new URLSearchParams(gcAuthLanding.hash.slice(1));
 const gcAuthFlow=gcAuthLanding.searchParams.get("auth");
@@ -2427,11 +2428,12 @@ function gcPasswordError(error){
   return gcAuthError("Das Passwort konnte nicht gespeichert werden. Bitte versuche es erneut.");
 }
 async function gcRequestReset(){
+  if(!GC_ACCOUNT_MAIL_ENABLED)throw gcAuthError("Der E-Mail-Versand ist hier noch nicht eingerichtet.");
   const email=$("forgotEmail").value.trim().toLowerCase();
   const {error}=await _supabase.auth.resetPasswordForEmail(email,{redirectTo:gcAuthRedirect("recovery")});
   if(error && !["user_not_found","email_address_not_authorized"].includes(error.code)){
     if(error.status===429||error.code==="over_email_send_rate_limit")throw gcAuthError("Bitte warte kurz, bevor du einen neuen Link anforderst.");
-    throw gcAuthError("Der Link konnte gerade nicht angefordert werden. Bitte versuche es später erneut.");
+    // Do not distinguish account-specific failures on this public form.
   }
   gcAuthMessage("forgotMessage","Wenn ein Konto zu dieser Adresse existiert, erhältst du einen Link. Schau auch im Spamordner nach.");
 }
@@ -2466,7 +2468,8 @@ async function gcSaveRecovery(){
 }
 function gcOpenAccount(){
   $("accountEmailNow").textContent=currentUser?.email||"";
-  const unavailable=!currentUser?.email;
+  const unavailable=!currentUser?.email||!GC_ACCOUNT_MAIL_ENABLED;
+  $("accountEmailRestricted").textContent=GC_ACCOUNT_MAIL_ENABLED?"Melde dich erneut an, um deine Adresse zu ändern.":"Der Mailversand ist im Test-Bereich noch nicht eingerichtet.";
   $("gcEmailForm").hidden=unavailable;
   $("accountEmailRestricted").hidden=!unavailable;
   gcAuthMessage("accountEmailMessage","");
@@ -2485,6 +2488,7 @@ async function gcChangePassword(){
 }
 async function gcChangeEmail(){
   const user=currentUser;
+  if(!GC_ACCOUNT_MAIL_ENABLED)throw gcAuthError("Der E-Mail-Versand ist hier noch nicht eingerichtet.");
   if(!user?.email)throw gcAuthError("Bitte melde dich erneut an.");
   const email=$("accountNewEmail").value.trim().toLowerCase();
   const password=$("accountEmailPassword").value;
@@ -2536,6 +2540,7 @@ async function initUserSession(){
   $("menuBtn").hidden=false;
   $("logoutBtn").style.display="block";
   $("sidebarUserEmail").textContent="Angemeldet als: "+(currentUser?.email||"");
+  showPage("learningHub");
 
   // Aktivität des angemeldeten Nutzers erfassen
 
@@ -2573,7 +2578,6 @@ async function initUserSession(){
   loadUserInbox();
   loadSharedSignals();
   checkForBroadcasts();
-  showPage("learningHub");
 }
 
 async function checkTrainerStatus(){
@@ -4375,10 +4379,11 @@ async function importSignalData(file){
 
 function initEvents(){
   $("showRegisterBtn").addEventListener("click",()=>switchAuthView("registerView"));
-  $("showForgotBtn").addEventListener("click",()=>{switchAuthView("forgotView");$("forgotEmail").value=$("loginEmail").value;gcAuthMessage("forgotMessage","");$("forgotEmail").focus();});
+  $("showForgotBtn").addEventListener("click",()=>{switchAuthView("forgotView");$("forgotEmail").value=$("loginEmail").value;gcAuthMessage("forgotMessage",GC_ACCOUNT_MAIL_ENABLED?"":"Der Mailversand ist im Test-Bereich noch nicht eingerichtet.");$("sendResetBtn").disabled=!GC_ACCOUNT_MAIL_ENABLED;$("forgotEmail").focus();});
   for(const [form,status,fn] of [["gcForgotForm","forgotMessage",gcRequestReset],["gcRecoveryForm","recoveryMessage",gcSaveRecovery],["gcEmailForm","accountEmailMessage",gcChangeEmail],["gcAccountPasswordForm","accountPasswordMessage",gcChangePassword]]){
     $(form).addEventListener("submit",event=>gcAuthAction(event,status,fn));
   }
+  $("sendResetBtn").disabled=!GC_ACCOUNT_MAIL_ENABLED;
   $("cancelRecoveryBtn").addEventListener("click",async()=>{await handleLogout("Passwortänderung abgebrochen.");$("gcRecoveryForm").reset();});
   $("backToLoginFromReg").addEventListener("click",()=>switchAuthView("loginView"));
   $("backToLoginFromForgot").addEventListener("click",()=>switchAuthView("loginView"));
