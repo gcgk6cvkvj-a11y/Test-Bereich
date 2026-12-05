@@ -1317,6 +1317,19 @@ textarea{min-height:110px}
 .gc-homework-feedback strong{display:block;color:#e3efff;font-size:.88rem}
 .gc-homework-feedback time{display:block;color:#bed3e8;font-size:.75rem;margin-top:3px}
 .gc-homework-feedback p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#f0f6ff}
+
+/* Ausbilder-Übersicht: dieselben Farben und Karten wie im Kursraum. */
+.gc-trainer-review[hidden],.gc-trainer-review [hidden]{display:none!important}
+.gc-trainer-review{margin:18px 0;padding:clamp(14px,2.4vw,22px);border:1px solid #3a526a;border-radius:17px;background:#142638;min-width:0}
+.gc-trainer-review .gc-section-heading{margin:0 0 6px;gap:12px}
+.gc-trainer-review h3{margin:0;font-size:clamp(19px,2.8vw,23px)}
+.gc-trainer-review p{margin:7px 0;overflow-wrap:anywhere}
+.gc-trainer-review .gc-overview-counts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gc-trainer-review .gc-my-homework-list li{padding:12px}
+.gc-trainer-review .gc-overview-task strong,.gc-trainer-review .gc-overview-task small{overflow-wrap:anywhere}
+.gc-trainer-review .gc-overview-task .gc-homework-status{margin:0 6px 5px 0}
+.gc-trainer-review .gc-overview-actions button{min-height:44px}
+.gc-trainer-review :focus-visible{outline:2px solid #89c9ff;outline-offset:3px}
 </style>
 </head>
 
@@ -1813,6 +1826,29 @@ textarea{min-height:110px}
       <button type="button" id="cancelCreateCourse">Abbrechen</button>
     </div>
 
+    <section class="gc-trainer-review" id="gcTrainerReview" aria-labelledby="gcTrainerReviewTitle" hidden>
+      <div class="gc-section-heading">
+        <div><span class="gc-section-eyebrow">HAUSAUFGABEN</span><h3 id="gcTrainerReviewTitle" tabindex="-1">Ausbilder-Übersicht</h3></div>
+        <span class="gc-section-icon" aria-hidden="true">✓</span>
+      </div>
+      <p class="muted">Hier siehst du die Abgaben, die in deinen Kursen noch auf eine Bewertung warten.</p>
+      <p id="gcTrainerReviewNotice" class="muted" role="status"></p>
+      <div id="gcTrainerReviewResults" hidden>
+        <dl class="gc-overview-counts">
+          <div><dt>Zu prüfen</dt><dd id="gcTrainerReviewTotal">0</dd></div>
+          <div><dt>Davon erneut eingereicht</dt><dd id="gcTrainerReviewRevised">0</dd></div>
+        </dl>
+        <ul class="gc-my-homework-list" id="gcTrainerReviewList"></ul>
+        <nav class="gc-overview-actions" id="gcTrainerReviewPages" aria-label="Seiten der Ausbilder-Übersicht" hidden>
+          <button type="button" id="gcTrainerReviewPrev">Zurück</button>
+          <span id="gcTrainerReviewPageLabel" class="muted"></span>
+          <button type="button" id="gcTrainerReviewNext">Weitere Abgaben</button>
+        </nav>
+      </div>
+      <div class="gc-overview-actions">
+        <button type="button" id="gcTrainerReviewRetry" hidden>Erneut versuchen</button>
+      </div>
+    </section>
     <hr>
     <h3>Deine Kurse</h3>
     <div id="myCoursesList"><p class="muted">Lade Kurse...</p></div>
@@ -2484,6 +2520,7 @@ async function handleRegister(){
 
 async function handleLogout(message="Erfolgreich abgemeldet."){
   gcClearHomeworkOverview();
+  gcClearTrainerReviewQueue();
   if(activityInterval){
     clearInterval(activityInterval);
     activityInterval=null;
@@ -2713,6 +2750,7 @@ async function checkTrainerStatus(){
     if(currentUser?.id!==checkedUserId)return;
     userRole=admin?"admin":data?.is_trainer?"trainer":"user";
     renderRoleTutorial();
+    if(!$("courses").hidden)gcLoadTrainerReviewQueue();
     if(admin){
       container.innerHTML=`<span class="ticket-tag" style="background:var(--accent);color:#000;">Administrator</span>`;
       if(trainerBox)trainerBox.hidden=false;
@@ -2733,6 +2771,7 @@ async function checkTrainerStatus(){
     if(currentUser?.id!==checkedUserId)return;
     userRole=admin?"admin":"user";
     renderRoleTutorial();
+    if(!$("courses").hidden)gcLoadTrainerReviewQueue();
   }
 }
 
@@ -3361,6 +3400,102 @@ function gcNavigateHomeworkOverview(page){
 $("gcHomeworkPrev").addEventListener("click",()=>gcNavigateHomeworkOverview(Math.max(1,gcHomeworkPage-1)));
 $("gcHomeworkNext").addEventListener("click",()=>gcNavigateHomeworkOverview(gcHomeworkPage+1));
 $("gcHomeworkRetry").addEventListener("click",()=>gcNavigateHomeworkOverview(gcHomeworkPage));
+
+
+/* AUSbilder-ÜBERSICHT: Rechte und offene Abgaben kommen geprüft vom Server. */
+let gcTrainerReviewRequest=0;
+let gcTrainerReviewPage=1;
+function gcClearTrainerReviewQueue(){
+  ++gcTrainerReviewRequest;
+  gcTrainerReviewPage=1;
+  const panel=$("gcTrainerReview");
+  panel.hidden=true;
+  panel.setAttribute("aria-busy","false");
+  $("gcTrainerReviewList").replaceChildren();
+  $("gcTrainerReviewResults").hidden=true;
+  $("gcTrainerReviewNotice").textContent="";
+}
+function gcCanShowTrainerReview(){
+  return !!currentUser && (userRole==="trainer" || userRole==="admin");
+}
+async function gcLoadTrainerReviewQueue(page=1){
+  if(!gcCanShowTrainerReview()){gcClearTrainerReviewQueue();return;}
+  const userId=currentUser.id, token=++gcTrainerReviewRequest;
+  const panel=$("gcTrainerReview"), notice=$("gcTrainerReviewNotice"), results=$("gcTrainerReviewResults");
+  const list=$("gcTrainerReviewList"), retry=$("gcTrainerReviewRetry");
+  const isCurrent=()=>token===gcTrainerReviewRequest&&currentUser?.id===userId&&gcCanShowTrainerReview();
+  gcTrainerReviewPage=page;
+  panel.hidden=false;panel.setAttribute("aria-busy","true");
+  retry.hidden=true;results.hidden=true;list.replaceChildren();
+  notice.textContent="Abgaben werden geladen …";
+  try{
+    const {data,error}=await _supabase.rpc("gc_homework_review_queue",{p_page:page});
+    if(!isCurrent()) return;
+    if(error||!data||!Array.isArray(data.items))throw Error("Abgaben nicht verfügbar");
+    const total=Number(data.total), revised=Number(data.resubmitted);
+    if(!Number.isSafeInteger(total)||!Number.isSafeInteger(revised)||revised<0||total<revised)throw Error("Ungültige Abgabezahl");
+    const pages=Math.max(1,Math.ceil(total/8));
+    if(page>pages)return gcLoadTrainerReviewQueue(pages);
+    $("gcTrainerReviewTotal").textContent=String(total);
+    $("gcTrainerReviewRevised").textContent=String(revised);
+    notice.textContent=total?total===1?"1 Abgabe wartet auf eine Bewertung.":total+" Abgaben warten auf eine Bewertung.":"Momentan wartet keine Abgabe auf eine Bewertung.";
+    $("gcTrainerReviewPages").hidden=pages===1;
+    $("gcTrainerReviewPrev").disabled=page===1;
+    $("gcTrainerReviewNext").disabled=page>=pages;
+    $("gcTrainerReviewPageLabel").textContent="Seite "+page+" von "+pages;
+    const safeId=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+    const formatter=new Intl.DateTimeFormat("de-DE",{dateStyle:"medium",timeStyle:"short"});
+    for(const item of data.items){
+      if(!safeId.test(item.id)||!safeId.test(item.material_id)||!safeId.test(item.course_id))throw Error("Ungültige Abgabe");
+      const li=document.createElement("li"), group=document.createElement("div"), title=document.createElement("strong"), context=document.createElement("small");
+      group.className="gc-overview-task";title.textContent=item.title;context.textContent=item.course_name+" · "+item.user_email;
+      const label=document.createElement("span");label.className="gc-homework-status "+(item.resubmitted_at?"is-revise":"is-submitted");
+      label.textContent=item.resubmitted_at?"Erneut eingereicht":"Eingereicht";
+      group.append(title,context,label);
+      const stamp=new Date(item.resubmitted_at||item.created_at);
+      if(Number.isFinite(stamp.getTime())){
+        const when=document.createElement("time");when.dateTime=stamp.toISOString();when.textContent=formatter.format(stamp);group.append(when);
+      }
+      const button=document.createElement("button");button.type="button";button.className="primary gc-small-action";
+      button.textContent="Bewerten";button.setAttribute("aria-label","Bewerten: "+item.title+" von "+item.user_email);
+      button.addEventListener("click",async()=>{
+        button.disabled=true;
+        const stillAllowed=()=>currentUser?.id===userId&&gcCanShowTrainerReview()&&activeCourseId===item.course_id&&!$("courseDetail").hidden;
+        try{
+          const {data:canReview,error}=await _supabase.rpc("ba_course_trainer",{cid:item.course_id});
+          if(!isCurrent()||$("courses").hidden)return;
+          if(error||canReview!==true){notify("Die Abgabe ist nicht mehr zur Bewertung verfügbar.");await gcLoadTrainerReviewQueue(page);return;}
+          activeCourseId=item.course_id;
+          window.baSubmissions=new Map();
+          await openCourse(item.course_id);
+          if(!stillAllowed())return;
+          await baReview(item.material_id);
+          if(!stillAllowed())return;
+          const submission=window.baSubmissions?.get(item.id);
+          if(!submission||!["eingereicht","submitted"].includes(submission.status)){
+            notify("Die Abgabe wurde bereits bearbeitet oder ist nicht mehr verfügbar.");return;
+          }
+          baOpenHomeworkReview(submission);
+          $("baModalForm")?.querySelector('select[name="status"]')?.focus();
+        }catch{if(currentUser?.id===userId)notify("Die Abgabe konnte nicht zum Bewerten geöffnet werden.");}
+        finally{button.disabled=false;}
+      });
+      li.append(group,button);list.append(li);
+    }
+    results.hidden=false;
+  }catch{
+    if(!isCurrent())return;
+    notice.textContent="Die offenen Abgaben konnten nicht geladen werden.";
+    retry.hidden=false;
+  }finally{if(isCurrent())panel.setAttribute("aria-busy","false");}
+}
+function gcNavigateTrainerReview(page){
+  $("gcTrainerReviewTitle").focus({preventScroll:true});
+  gcLoadTrainerReviewQueue(page);
+}
+$("gcTrainerReviewPrev").addEventListener("click",()=>gcNavigateTrainerReview(Math.max(1,gcTrainerReviewPage-1)));
+$("gcTrainerReviewNext").addEventListener("click",()=>gcNavigateTrainerReview(gcTrainerReviewPage+1));
+$("gcTrainerReviewRetry").addEventListener("click",()=>gcNavigateTrainerReview(gcTrainerReviewPage));
 
 /* KURSE */
 async function createCourse(){
@@ -4531,7 +4666,8 @@ function showPage(page){
   if(page==="friends")loadFriends();
   if(page==="friendChat"){loadFriends().then(loadFriendChat);}
   if(page==="studyGroups")loadStudyGroups();
-  if(page==="courses")loadCourses();
+  if(page==="courses"){loadCourses();gcLoadTrainerReviewQueue();}
+  else gcClearTrainerReviewQueue();
   if(page==="flashcards")fcLoadAll();
   if(page==="inbox")loadUserInbox(true);
   if(page==="shared")loadSharedSignals();
