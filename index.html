@@ -1367,6 +1367,14 @@ textarea{min-height:110px}
 #examRetryOffer[hidden],#startExamRetry[hidden],#examTimer[hidden]{display:none!important}
 #startExamRetry{min-height:44px}
 </style>
+<style>
+#gcCourseSearch[hidden],#gcCourseSearchClear[hidden],#gcCourseListRetry[hidden]{display:none!important}
+.gc-course-search{margin:.65rem 0}
+.gc-course-search label{font-weight:700}
+.gc-course-search-row{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.gc-course-search-row input[type=search]{flex:1 1 11rem;min-width:0;margin:0}
+#gcCourseSearchClear,#gcCourseListRetry{min-height:44px}
+</style>
 </head>
 
 <body>
@@ -1937,8 +1945,17 @@ textarea{min-height:110px}
       </div>
     </section>
     <hr>
-    <h3>Deine Kurse</h3>
-    <div id="myCoursesList"><p class="muted">Lade Kurse...</p></div>
+    <h3 id="gcCourseListTitle" tabindex="-1">Deine Kurse</h3>
+    <div id="gcCourseSearch" class="gc-course-search" hidden role="search" aria-label="Deine Kurse durchsuchen">
+      <label for="gcCourseQuery">Kursname suchen</label>
+      <div class="gc-course-search-row">
+        <input type="search" id="gcCourseQuery" placeholder="Kursname eingeben" autocomplete="off" maxlength="120">
+        <button type="button" class="gc-small-action" id="gcCourseSearchClear" hidden>Zurücksetzen</button>
+      </div>
+    </div>
+    <p id="gcCourseListStatus" class="muted" role="status">Lade Kurse …</p>
+    <button type="button" class="gc-small-action" id="gcCourseListRetry" hidden>Erneut versuchen</button>
+    <div id="myCoursesList"></div>
   </div>
 </section>
 
@@ -2700,6 +2717,7 @@ function gcRenderSignedOut(message="Erfolgreich abgemeldet."){
   gcClearHomeworkOverview();
   gcClearTrainerReviewQueue(true);
   gcCourseReturn=null;baHomeworkState=null;
+  gcClearCourseScope();
   $("baModal")?.remove();
   if(activityInterval){
     clearInterval(activityInterval);
@@ -4037,24 +4055,73 @@ async function createCourse(){
 }
 
 let gcCourseListRequest=0;
-async function loadCourses(){
-  const container=$("myCoursesList"),userId=currentUser?.id,request=++gcCourseListRequest;
-  if(!userId)return;
-  const isCurrent=()=>request===gcCourseListRequest&&currentUser?.id===userId&&!$("courses").hidden;
-  container.textContent="Lade Kurse …";
-  try{
-    const {data,error}=await _supabase.from("courses").select("*").order("created_at",{ascending:false});
-    if(!isCurrent())return;
-    if(error)throw error;
-    container.innerHTML=(data||[]).map(c=>`<div class="signal-card"><h3>${esc(c.name)}</h3><small>Trainer: ${esc(c.trainer_email)}</small><button type="button" class="primary btn-open-course" data-id="${esc(c.id)}" style="width:100%;margin-top:10px">Kurs öffnen</button></div>`).join("")||"<p class='muted'>Keine Kurse vorhanden.</p>";
-  }catch(err){if(isCurrent())container.textContent="Kurse konnten nicht geladen werden. Öffne die Kursübersicht erneut.";}
+let gcCourseBrowser={owner:null,items:[],ready:false};
+function gcClearCourseScope(){
+  ++gcCourseListRequest;
+  gcCourseBrowser={owner:null,items:[],ready:false};
+  $("gcCourseQuery").value="";
+  $("gcCourseSearch").hidden=true;$("gcCourseSearchClear").hidden=true;
+  $("gcCourseListRetry").hidden=true;$("gcCourseListStatus").textContent="";
+  $("myCoursesList").replaceChildren();$("myCoursesList").removeAttribute("aria-busy");
 }
+function gcNormalizeCourseName(value){
+  return String(value??"").toLocaleLowerCase("de-DE").normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/\s+/g," ").trim();
+}
+function gcRenderCourseSearch(focusCourseId=null){
+  if(!gcCourseBrowser.ready||!currentUser?.id||gcCourseBrowser.owner!==currentUser.id||$("courses").hidden)return;
+  const list=$("myCoursesList"),items=gcCourseBrowser.items;
+  const query=gcNormalizeCourseName($("gcCourseQuery").value),terms=query?query.split(" "):[];
+  const shown=items.filter(c=>terms.every(term=>gcNormalizeCourseName(c.name).includes(term)));
+  $("gcCourseSearch").hidden=items.length<2&&!query;$("gcCourseSearchClear").hidden=!query;
+  $("gcCourseListStatus").textContent=!items.length?"Keine Kurse vorhanden.":query
+    ?(shown.length?shown.length+" von "+items.length+" Kursen":"Kein Kurs passt zu deiner Suche.")
+    :items.length===1?"1 Kurs":items.length+" Kurse";
+  list.innerHTML=shown.map(c=>`<div class="signal-card"><h3>${esc(c.name)}</h3><small>Trainer: ${esc(c.trainer_email)}</small><button type="button" class="primary btn-open-course" data-id="${esc(c.id)}" style="width:100%;margin-top:10px">Kurs öffnen</button></div>`).join("");
+  if(focusCourseId){
+    const button=[...list.querySelectorAll(".btn-open-course")].find(b=>b.dataset.id===focusCourseId);
+    const target=button||(!$("gcCourseSearch").hidden?$("gcCourseQuery"):$("gcCourseListTitle"));
+    target.focus({preventScroll:true});target.scrollIntoView({block:"nearest"});
+  }
+}
+async function loadCourses(focusCourseId=null){
+  const userId=currentUser?.id;
+  if(!userId){gcClearCourseScope();return;}
+  if(gcCourseBrowser.owner!==userId){gcClearCourseScope();gcCourseBrowser.owner=userId;}
+  const request=++gcCourseListRequest;
+  const isCurrent=()=>request===gcCourseListRequest&&currentUser?.id===userId&&!$("courses").hidden;
+  gcCourseBrowser.ready=false;
+  $("myCoursesList").replaceChildren();$("myCoursesList").setAttribute("aria-busy","true");
+  $("gcCourseListRetry").hidden=true;
+  $("gcCourseListStatus").textContent="Lade Kurse …";
+  try{
+    const {data,error}=await _supabase.from("courses").select("id,name,trainer_email").order("created_at",{ascending:false});
+    if(!isCurrent())return;
+    if(error||!Array.isArray(data))throw Error("Kurse nicht verfügbar");
+    gcCourseBrowser.items=data;
+    gcCourseBrowser.ready=true;
+    gcRenderCourseSearch(focusCourseId);
+  }catch{
+    if(!isCurrent())return;
+    gcCourseBrowser.items=[];
+    $("gcCourseSearch").hidden=true;
+    $("gcCourseListStatus").textContent="Deine Kurse konnten nicht geladen werden.";
+    $("gcCourseListRetry").hidden=false;
+    if(focusCourseId)$("gcCourseListRetry").focus();
+  }finally{if(isCurrent())$("myCoursesList").setAttribute("aria-busy","false");}
+}
+$("gcCourseQuery").addEventListener("input",()=>gcRenderCourseSearch());
+$("gcCourseQuery").addEventListener("search",()=>gcRenderCourseSearch());
+$("gcCourseSearchClear").addEventListener("click",()=>{
+  $("gcCourseQuery").value="";gcRenderCourseSearch();$("gcCourseQuery").focus();
+});
+$("gcCourseListRetry").addEventListener("click",()=>loadCourses());
 
 document.addEventListener("click", e=>{
-  const btn=e.target.closest(".btn-open-course");
-  if(btn){
+  const btn=e.target.closest("#myCoursesList .btn-open-course");
+  if(btn&&gcCourseBrowser.owner===currentUser?.id&&gcCourseBrowser.ready){
     activeCourseId=btn.dataset.id;
-    openCourse(activeCourseId);
+    openCourse(activeCourseId,{overview:"courses",overviewId:activeCourseId});
   }
 });
 
@@ -4068,7 +4135,7 @@ function gcFocusOverview(list,itemId,fallback){
 function gcReturnFromCourse(){
   const origin=gcCourseReturn;
   if(!origin||origin.userId!==currentUser?.id)return showPage("courses");
-  return showPage(origin.overview==="review"?"courses":"learningHub",{overviewReturn:origin});
+  return showPage(["review","courses"].includes(origin.overview)?"courses":"learningHub",{overviewReturn:origin});
 }
 function gcSetCourseReturn(courseId,origin){
   if(origin&&currentUser?.id){
@@ -4077,7 +4144,7 @@ function gcSetCourseReturn(courseId,origin){
     gcCourseReturn=null;
   }
   $("gcCourseBackLabel").textContent=gcCourseReturn?.overview==="review"?"Zur Ausbilder-Übersicht":
-   gcCourseReturn?.overview==="feedback"?"Zurück zu neuem Feedback":gcCourseReturn?"Zurück zu meinen Aufgaben":"Alle Kurse";
+   gcCourseReturn?.overview==="feedback"?"Zurück zu neuem Feedback":gcCourseReturn?.overview==="tasks"?"Zurück zu meinen Aufgaben":"Alle Kurse";
 }
 function gcCourseRequestIsCurrent(courseId,userId,generation){
   return generation===gcCourseOpenGeneration&&activeCourseId===courseId&&currentUser?.id===userId&&!!userId&&!$("courseDetail").hidden;
@@ -5312,8 +5379,8 @@ function showPage(page,{overviewReturn=null}={}){
   if(page==="friendChat"){loadFriends().then(loadFriendChat);}
   if(page==="studyGroups")loadStudyGroups();
   if(page==="courses"){
-    loadCourses();
-    gcLoadTrainerReviewQueue(overviewReturn?.overview==="review"?overviewReturn.page:1,overviewReturn?.overviewId||null);
+    loadCourses(overviewReturn?.overview==="courses"?overviewReturn.overviewId:null);
+    gcLoadTrainerReviewQueue(overviewReturn?.overview==="review"?overviewReturn.page:1,overviewReturn?.overview==="review"?overviewReturn.overviewId:null);
   }
   else gcClearTrainerReviewQueue();
   if(page==="flashcards")fcLoadAll();
