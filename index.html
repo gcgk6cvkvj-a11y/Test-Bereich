@@ -3,7 +3,7 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101722">
 <title>GleisCampus – Die digitale Lernplattform für die Eisenbahn</title>
 <meta name="apple-mobile-web-app-title" content="GleisCampus">
@@ -531,6 +531,15 @@ header h1{
   box-shadow:none!important;font-size:12px!important;font-weight:700!important;
 }
 .gc-back-link:hover{background:rgba(72,166,255,.13)!important;border-color:rgba(72,166,255,.42)!important}
+.gc-course-dialog{
+  width:min(540px,calc(100% - 24px));max-width:540px;max-height:calc(100% - 24px);overflow:auto;
+  padding:0;border:0;border-radius:16px;background:transparent;color:inherit
+}
+.gc-course-dialog::backdrop{background:#000b}
+.gc-course-dialog>.panel{width:100%;margin:0;box-sizing:border-box}
+.gc-course-dialog-error{margin:12px 0;padding:10px 12px;border:1px solid currentColor;border-radius:10px}
+.gc-course-dialog-fallback{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:5000;box-shadow:0 0 0 100vmax #000b}
+.gc-course-dialog :focus-visible{outline:2px solid #78c5ff;outline-offset:3px}
 .gc-hub-shell{max-width:980px;margin:0 auto 18px;padding:clamp(18px,3vw,28px)}
 .gc-hub-shell>h2{font-size:clamp(24px,3vw,30px);margin:0 0 6px;letter-spacing:-.03em}
 .gc-hub-shell>p{margin:0 0 23px;font-size:14px}
@@ -1534,7 +1543,7 @@ textarea{min-height:110px}
       <h3 id="gcLearnerHomeworkTitle" tabindex="-1">Meine Aufgaben</h3>
       <p class="muted">Deine offenen Hausaufgaben und angeforderten Überarbeitungen aus deinen Kursen.</p>
       <section id="gcUnreadFeedback" class="gc-unread-feedback" aria-labelledby="gcUnreadTitle" hidden>
-        <h4 id="gcUnreadTitle">Neues Feedback<span class="gc-unread-count" id="gcUnreadCount" hidden></span></h4>
+        <h4 id="gcUnreadTitle" tabindex="-1">Neues Feedback<span class="gc-unread-count" id="gcUnreadCount" hidden></span></h4>
         <ul class="gc-my-homework-list" id="gcUnreadList"></ul>
         <p id="gcUnreadError" class="muted" role="status" hidden></p>
         <button type="button" class="gc-small-action" id="gcUnreadRetry" hidden>Feedback erneut laden</button>
@@ -1891,7 +1900,7 @@ textarea{min-height:110px}
 <section id="courseDetail" class="page gc-course-page" hidden>
   <div class="gc-course-shell">
     <div class="gc-course-topline">
-      <button type="button" id="backToCourses" class="gc-back-link"><span aria-hidden="true">←</span> Alle Kurse</button>
+      <button type="button" id="backToCourses" class="gc-back-link"><span aria-hidden="true">←</span> <span id="gcCourseBackLabel">Alle Kurse</span></button>
       <span class="gc-course-context"><span class="gc-live-dot"></span> KURSRAUM</span>
     </div>
 
@@ -2587,6 +2596,8 @@ function gcRenderSignedOut(message="Erfolgreich abgemeldet."){
   $("gcSchoolAreaLink").hidden=true;
   gcClearHomeworkOverview();
   gcClearTrainerReviewQueue();
+  gcCourseReturn=null;baHomeworkState=null;
+  $("baModal")?.remove();
   if(activityInterval){
     clearInterval(activityInterval);
     activityInterval=null;
@@ -3442,7 +3453,7 @@ async function gcOpenUnreadFeedback(item,button,owner){
   button.disabled=true;
   activeCourseId=item.course_id;
   try{
-    const opening=openCourse(item.course_id);
+    const opening=openCourse(item.course_id,{overview:"feedback",page:gcUnreadPage,overviewId:item.submission_id});
     const generation=gcCourseOpenGeneration;
     await opening;
     if(!gcCourseRequestIsCurrent(item.course_id,owner,generation))return;
@@ -3468,7 +3479,7 @@ async function gcOpenUnreadFeedback(item,button,owner){
   }finally{button.disabled=false;}
 }
 
-async function gcLoadUnreadHomeworkFeedback(page=1,restoreFocus=false){
+async function gcLoadUnreadHomeworkFeedback(page=1,restoreFocus=false,focusItem=null){
   const owner=currentUser?.id;
   gcClearUnreadHomeworkFeedback();
   if(!owner||$("learningHub").hidden)return;
@@ -3482,9 +3493,12 @@ async function gcLoadUnreadHomeworkFeedback(page=1,restoreFocus=false){
     const total=data?.total;
     if(error||!Number.isSafeInteger(total)||total<0||!Array.isArray(data?.items)
       ||data.items.some(x=>![x.submission_id,x.material_id,x.course_id].every(v=>typeof v==="string"&&gcFeedbackId.test(v))))throw Error("Feedback nicht verfügbar");
-    if(!total)return;
+    if(!total){
+      if(focusItem)gcFocusOverview(list,focusItem,$("gcLearnerHomeworkTitle"));
+      return;
+    }
     const pages=Math.ceil(total/6);
-    if(page>pages)return gcLoadUnreadHomeworkFeedback(pages,restoreFocus);
+    if(page>pages)return gcLoadUnreadHomeworkFeedback(pages,restoreFocus,focusItem);
     $("gcUnreadCount").textContent=String(total);
     $("gcUnreadCount").setAttribute("aria-label",total+" ungelesen");
     $("gcUnreadCount").hidden=false;
@@ -3495,6 +3509,7 @@ async function gcLoadUnreadHomeworkFeedback(page=1,restoreFocus=false){
       const button=document.createElement("button");
       button.type="button";button.className="primary gc-small-action";
       button.textContent="Feedback lesen";button.setAttribute("aria-label","Feedback lesen: "+item.title);
+      button.dataset.overviewItem=item.submission_id;
       button.addEventListener("click",()=>gcOpenUnreadFeedback(item,button,owner));
       li.append(group,button);list.append(li);
     }
@@ -3503,13 +3518,14 @@ async function gcLoadUnreadHomeworkFeedback(page=1,restoreFocus=false){
     $("gcUnreadNext").disabled=page>=pages;
     $("gcUnreadPageLabel").textContent="Seite "+page+" von "+pages;
     panel.hidden=false;
-    if(restoreFocus)list.querySelector("button")?.focus({preventScroll:true});
+    if(focusItem)gcFocusOverview(list,focusItem,$("gcUnreadTitle"));
+    else if(restoreFocus)list.querySelector("button")?.focus({preventScroll:true});
   }catch{
     if(!isCurrent())return;
     $("gcUnreadError").textContent="Neues Feedback konnte nicht geladen werden.";
     $("gcUnreadError").hidden=false;$("gcUnreadRetry").hidden=false;
     panel.hidden=false;
-    if(restoreFocus)$("gcUnreadRetry").focus({preventScroll:true});
+    if(restoreFocus||focusItem)$("gcUnreadRetry").focus({preventScroll:true});
   }finally{if(isCurrent())panel.setAttribute("aria-busy","false");}
 }
 $("gcUnreadRetry").addEventListener("click",()=>gcLoadUnreadHomeworkFeedback(gcUnreadPage,true));
@@ -3535,12 +3551,12 @@ function gcHomeworkDeadline(item){
   const date=new Intl.DateTimeFormat("de-DE",{dateStyle:"medium",timeStyle:"short"}).format(due);
   return (item.state==="revision"?"Ursprüngliche Frist: ":"Frist: ")+date;
 }
-async function gcLoadHomeworkOverview(page=1){
+async function gcLoadHomeworkOverview(page=1,focusItem=null){
   const userId=currentUser?.id;
   if(!userId){gcClearHomeworkOverview();return;}
   const request=++gcHomeworkRequest;
   const panel=$("gcLearnerHomework"), notice=$("gcHomeworkNotice"), results=$("gcHomeworkResults"), retry=$("gcHomeworkRetry"), list=$("gcHomeworkList");
-  const isCurrent=()=>request===gcHomeworkRequest&&currentUser?.id===userId;
+  const isCurrent=()=>request===gcHomeworkRequest&&currentUser?.id===userId&&!$("learningHub").hidden;
   panel.hidden=false;panel.setAttribute("aria-busy","true");
   retry.hidden=true;results.hidden=true;list.replaceChildren();
   notice.textContent="Aufgaben werden geladen …";
@@ -3551,13 +3567,14 @@ async function gcLoadHomeworkOverview(page=1){
     const counts=[data.open,data.overdue,data.revision].map(Number);
     if(counts.some(n=>!Number.isSafeInteger(n)||n<0))throw Error("Ungültige Aufgabenzahl");
     const total=counts.reduce((sum,n)=>sum+n,0), pages=Math.max(1,Math.ceil(total/6));
-    if(page>pages)return gcLoadHomeworkOverview(pages);
+    if(page>pages)return gcLoadHomeworkOverview(pages,focusItem);
     gcHomeworkPage=page;
     ["gcHomeworkOpen","gcHomeworkOverdue","gcHomeworkRevision"].forEach((id,i)=>{$(id).textContent=String(counts[i]);});
     if(!total){
       notice.textContent="Aktuell hast du keine offenen Aufgaben oder Überarbeitungen.";
       $("gcHomeworkPages").hidden=true;
       results.hidden=false;
+      if(focusItem)gcFocusOverview(list,focusItem,$("gcLearnerHomeworkTitle"));
       return;
     }
     const meta={open:{label:"Offen",cls:"is-open"},overdue:{label:"Überfällig",cls:"gc-overview-overdue"},revision:{label:"Überarbeiten",cls:"is-revise"}};
@@ -3572,11 +3589,14 @@ async function gcLoadHomeworkOverview(page=1){
       group.append(title,course,state," ",deadline);
       const button=document.createElement("button");button.type="button";button.className="primary gc-small-action";
       button.textContent="Aufgabe öffnen";button.setAttribute("aria-label","Aufgabe öffnen: "+item.title);
+      button.dataset.overviewItem=item.id;
       button.addEventListener("click",async()=>{
         button.disabled=true;const owner=currentUser?.id;activeCourseId=item.course_id;
         try{
-          await openCourse(item.course_id);
-          if(currentUser?.id!==owner||activeCourseId!==item.course_id||$("courseDetail").hidden)return;
+          const opening=openCourse(item.course_id,{overview:"tasks",page,overviewId:item.id});
+          const generation=gcCourseOpenGeneration;
+          await opening;
+          if(!gcCourseRequestIsCurrent(item.course_id,owner,generation))return;
           const destination=$("courseHomeworkList").querySelector('[data-course-homework="'+item.id+'"]');
           if(destination){destination.focus({preventScroll:true});destination.scrollIntoView({block:"start"});}
           else notify("Die Aufgabe ist nicht mehr verfügbar. Prüfe die aktuellen Aufgaben im Kurs.");
@@ -3590,10 +3610,12 @@ async function gcLoadHomeworkOverview(page=1){
     $("gcHomeworkNext").disabled=page>=pages;
     $("gcHomeworkPageLabel").textContent="Seite "+page+" von "+pages;
     results.hidden=false;
+    if(focusItem)gcFocusOverview(list,focusItem,$("gcLearnerHomeworkTitle"));
   }catch{
     if(!isCurrent())return;
     notice.textContent="Deine Aufgaben konnten nicht geladen werden.";
     retry.hidden=false;
+    if(focusItem)retry.focus();
   }finally{if(isCurrent())panel.setAttribute("aria-busy","false");}
 }
 function gcNavigateHomeworkOverview(page){
@@ -3621,7 +3643,7 @@ function gcClearTrainerReviewQueue(){
 function gcCanShowTrainerReview(){
   return !!currentUser && (userRole==="trainer" || userRole==="admin");
 }
-async function gcLoadTrainerReviewQueue(page=1){
+async function gcLoadTrainerReviewQueue(page=1,focusItem=null){
   if(!gcCanShowTrainerReview()){gcClearTrainerReviewQueue();return;}
   const userId=currentUser.id, token=++gcTrainerReviewRequest;
   const panel=$("gcTrainerReview"), notice=$("gcTrainerReviewNotice"), results=$("gcTrainerReviewResults");
@@ -3638,7 +3660,7 @@ async function gcLoadTrainerReviewQueue(page=1){
     const total=Number(data.total), revised=Number(data.resubmitted);
     if(!Number.isSafeInteger(total)||!Number.isSafeInteger(revised)||revised<0||total<revised)throw Error("Ungültige Abgabezahl");
     const pages=Math.max(1,Math.ceil(total/8));
-    if(page>pages)return gcLoadTrainerReviewQueue(pages);
+    if(page>pages)return gcLoadTrainerReviewQueue(pages,focusItem);
     $("gcTrainerReviewTotal").textContent=String(total);
     $("gcTrainerReviewRevised").textContent=String(revised);
     notice.textContent=total?total===1?"1 Abgabe wartet auf eine Bewertung.":total+" Abgaben warten auf eine Bewertung.":"Momentan wartet keine Abgabe auf eine Bewertung.";
@@ -3661,16 +3683,19 @@ async function gcLoadTrainerReviewQueue(page=1){
       }
       const button=document.createElement("button");button.type="button";button.className="primary gc-small-action";
       button.textContent="Bewerten";button.setAttribute("aria-label","Bewerten: "+item.title+" von "+item.user_email);
+      button.dataset.overviewItem=item.id;
       button.addEventListener("click",async()=>{
         button.disabled=true;
-        const stillAllowed=()=>currentUser?.id===userId&&gcCanShowTrainerReview()&&activeCourseId===item.course_id&&!$("courseDetail").hidden;
         try{
           const {data:canReview,error}=await _supabase.rpc("ba_course_trainer",{cid:item.course_id});
           if(!isCurrent()||$("courses").hidden)return;
           if(error||canReview!==true){notify("Die Abgabe ist nicht mehr zur Bewertung verfügbar.");await gcLoadTrainerReviewQueue(page);return;}
           activeCourseId=item.course_id;
           window.baSubmissions=new Map();
-          await openCourse(item.course_id);
+          const opening=openCourse(item.course_id,{overview:"review",page,overviewId:item.id});
+          const generation=gcCourseOpenGeneration;
+          const stillAllowed=()=>gcCanShowTrainerReview()&&gcCourseRequestIsCurrent(item.course_id,userId,generation);
+          await opening;
           if(!stillAllowed())return;
           await baReview(item.material_id);
           if(!stillAllowed())return;
@@ -3678,18 +3703,19 @@ async function gcLoadTrainerReviewQueue(page=1){
           if(!submission||!["eingereicht","submitted"].includes(submission.status)){
             notify("Die Abgabe wurde bereits bearbeitet oder ist nicht mehr verfügbar.");return;
           }
-          baOpenHomeworkReview(submission);
-          $("baModalForm")?.querySelector('select[name="status"]')?.focus();
+          baOpenHomeworkReview(submission,true);
         }catch{if(currentUser?.id===userId)notify("Die Abgabe konnte nicht zum Bewerten geöffnet werden.");}
         finally{button.disabled=false;}
       });
       li.append(group,button);list.append(li);
     }
     results.hidden=false;
+    if(focusItem)gcFocusOverview(list,focusItem,$("gcTrainerReviewTitle"));
   }catch{
     if(!isCurrent())return;
     notice.textContent="Die offenen Abgaben konnten nicht geladen werden.";
     retry.hidden=false;
+    if(focusItem)retry.focus();
   }finally{if(isCurrent())panel.setAttribute("aria-busy","false");}
 }
 function gcNavigateTrainerReview(page){
@@ -3715,13 +3741,18 @@ async function createCourse(){
   }catch(err){notify("Fehler: "+err.message);}
 }
 
+let gcCourseListRequest=0;
 async function loadCourses(){
-  const container=$("myCoursesList");
+  const container=$("myCoursesList"),userId=currentUser?.id,request=++gcCourseListRequest;
+  if(!userId)return;
+  const isCurrent=()=>request===gcCourseListRequest&&currentUser?.id===userId&&!$("courses").hidden;
+  container.textContent="Lade Kurse …";
   try{
     const {data,error}=await _supabase.from("courses").select("*").order("created_at",{ascending:false});
+    if(!isCurrent())return;
     if(error)throw error;
     container.innerHTML=(data||[]).map(c=>`<div class="signal-card"><h3>${esc(c.name)}</h3><small>Trainer: ${esc(c.trainer_email)}</small><button type="button" class="primary btn-open-course" data-id="${esc(c.id)}" style="width:100%;margin-top:10px">Kurs öffnen</button></div>`).join("")||"<p class='muted'>Keine Kurse vorhanden.</p>";
-  }catch(err){container.textContent="Kurse konnten nicht geladen werden: "+err.message;}
+  }catch(err){if(isCurrent())container.textContent="Kurse konnten nicht geladen werden. Öffne die Kursübersicht erneut.";}
 }
 
 document.addEventListener("click", e=>{
@@ -3733,6 +3764,26 @@ document.addEventListener("click", e=>{
 });
 
 let gcCourseOpenGeneration=0;
+let gcCourseReturn=null;
+function gcFocusOverview(list,itemId,fallback){
+  const buttons=[...list.querySelectorAll("button[data-overview-item]")];
+  const target=buttons.find(button=>button.dataset.overviewItem===itemId)||buttons[0]||fallback;
+  if(target?.isConnected){target.focus({preventScroll:true});target.scrollIntoView({block:"nearest"});}
+}
+function gcReturnFromCourse(){
+  const origin=gcCourseReturn;
+  if(!origin||origin.userId!==currentUser?.id)return showPage("courses");
+  return showPage(origin.overview==="review"?"courses":"learningHub",{overviewReturn:origin});
+}
+function gcSetCourseReturn(courseId,origin){
+  if(origin&&currentUser?.id){
+    gcCourseReturn={...origin,courseId,userId:currentUser.id,tasksPage:gcHomeworkPage,feedbackPage:gcUnreadPage};
+  }else if(gcCourseReturn?.courseId!==courseId||gcCourseReturn?.userId!==currentUser?.id){
+    gcCourseReturn=null;
+  }
+  $("gcCourseBackLabel").textContent=gcCourseReturn?.overview==="review"?"Zur Ausbilder-Übersicht":
+   gcCourseReturn?.overview==="feedback"?"Zurück zu neuem Feedback":gcCourseReturn?"Zurück zu meinen Aufgaben":"Alle Kurse";
+}
 function gcCourseRequestIsCurrent(courseId,userId,generation){
   return generation===gcCourseOpenGeneration&&activeCourseId===courseId&&currentUser?.id===userId&&!!userId&&!$("courseDetail").hidden;
 }
@@ -3740,9 +3791,17 @@ function gcTrainerFileContext(){
   const view=$("baTrainerFileSection");
   return view&&gcCourseRequestIsCurrent(view.dataset.courseId,view.dataset.userId,Number(view.dataset.generation))?view:null;
 }
-async function openCourse(courseId){
+async function openCourse(courseId,origin=null){
   const generation=++gcCourseOpenGeneration,userId=currentUser?.id;
-  $("baTrainerFileSection")?.remove();
+  gcSetCourseReturn(courseId,origin);
+  $("baExtras")?.remove();
+  baCourse=null;baHomeworkState=null;
+  window.baCourseOwner=false;window.baMaterials=new Map();window.baSubmissions=new Map();
+  $("trainerCourseControls").hidden=true;$("adminCourseManagement").hidden=true;
+  $("gcPresentationsSection").hidden=true;$("gcPresentationTrainer").hidden=true;
+  $("gcPresentationList").replaceChildren();gcPresentationRows=new Map();
+  $("courseDetailTitle").textContent="Kurs wird geladen …";$("courseDetailTrainer").textContent="";
+  $("courseMaterialsList").textContent="Lade Materialien …";$("courseHomeworkList").textContent="Lade Hausaufgaben …";
   showPage("courseDetail");
   try{
     const {data: course}=await _supabase.from("courses").select("*").eq("id",courseId).single();
@@ -3768,11 +3827,16 @@ async function openCourse(courseId){
     const filesLocked=!!uploadLocks?.files_locked;
     const materialUploadButton=$("courseAddMaterialBtn");
     if(materialUploadButton)materialUploadButton.hidden=filesLocked || !canManageCourse;
-    await loadCourseMaterials(courseId, canManageCourse);
-    await gcLoadPresentations(courseId,canManageCourse);
+    await loadCourseMaterials(courseId,canManageCourse,generation);
+    if(!gcCourseRequestIsCurrent(courseId,userId,generation))return;
+    await gcLoadPresentations(courseId,canManageCourse,generation);
     if(gcCourseRequestIsCurrent(courseId,userId,generation))await baCourseExtras(courseId,canManageCourse,userId,generation);
   }catch(err){
-    notify("Kurs konnte nicht geöffnet werden: "+err.message);
+    if(!gcCourseRequestIsCurrent(courseId,userId,generation))return;
+    $("courseDetailTitle").textContent="Kurs nicht verfügbar";
+    $("courseMaterialsList").textContent="Materialien konnten nicht geladen werden.";
+    $("courseHomeworkList").textContent="Aufgaben konnten nicht geladen werden.";
+    notify("Kurs konnte nicht geöffnet werden. Bitte versuche es erneut.");
     console.error("Kurs öffnen fehlgeschlagen:",err);
   }
 }
@@ -3800,8 +3864,10 @@ function baRenderHomeworkFeedback(submission){
   return `<aside class="gc-homework-feedback" tabindex="-1" aria-label="Schriftliches Feedback"><strong>Feedback der Ausbilder</strong>${date?`<time datetime="${esc(time.toISOString())}">${esc(date)}</time>`:""}<p>${esc(entry.feedback)}</p></aside>`;
 }
 const baFeedbackRelation="review_feedback:course_submission_feedback(feedback,updated_at,gc_learner_revision)";
-async function loadCourseMaterials(courseId,isTrainer){
-  const mc=$("courseMaterialsList"), hc=$("courseHomeworkList");
+async function loadCourseMaterials(courseId,isTrainer,generation=gcCourseOpenGeneration){
+  const mc=$("courseMaterialsList"), hc=$("courseHomeworkList"),userId=currentUser?.id;
+  const isCurrent=()=>gcCourseRequestIsCurrent(courseId,userId,generation);
+  if(!isCurrent())return;
   const learnerEmail=String(currentUser?.email||"").toLowerCase();
   baHomeworkState=null;
   mc.textContent="Lade Materialien…";hc.textContent="Lade Hausaufgaben…";
@@ -3830,7 +3896,7 @@ async function loadCourseMaterials(courseId,isTrainer){
         else for(const entry of own||[])submissions.set(entry.material_id,entry);
       }
     }
-    if(activeCourseId!==courseId||String(currentUser?.email||"").toLowerCase()!==learnerEmail)return;
+    if(!isCurrent()||String(currentUser?.email||"").toLowerCase()!==learnerEmail)return;
     if(!isTrainer&&statusAvailable)baHomeworkState={courseId,learnerEmail,submissions,materialIds:new Set(homework.map(m=>m.id))};
     const card=m=>{
       const learnerHomework=m.is_homework&&!isTrainer;
@@ -3853,18 +3919,68 @@ async function loadCourseMaterials(courseId,isTrainer){
     mc.innerHTML=materials.filter(m=>!m.is_homework).map(card).join("")||"<p class=\'muted\'>Keine Materialien.</p>";
     hc.innerHTML=homework.map(card).join("")||"<p class=\'muted\'>Keine Hausaufgaben.</p>";
     window.baMaterials=new Map(materials.map(m=>[m.id,m]));
-  }catch(err){if(activeCourseId===courseId)mc.textContent=hc.textContent="Fehler: "+err.message;}
+  }catch(err){if(isCurrent())mc.textContent=hc.textContent="Inhalte konnten nicht geladen werden. Öffne den Kurs erneut.";}
 }
 
 /* KURSERWEITERUNG: Kursmitglieder, Dateien, Hausaufgaben, Signale, Popups und Einzelchat */
 const BA_BUCKET="byarmando-course-files";
 let baCourse=null;
-function baDialog(title,fields,submit){
- const old=$("baModal");if(old)old.remove();
- const outer=document.createElement("div");outer.id="baModal";outer.style="position:fixed;inset:0;z-index:5000;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px";
- outer.innerHTML=`<div class="panel" style="width:100%;max-width:540px;max-height:90vh;overflow:auto"><h2>${esc(title)}</h2><form id="baModalForm">${fields}<div class="actions"><button class="primary" type="submit">Speichern</button><button type="button" id="baCancel">Abbrechen</button></div></form></div>`;
- document.body.appendChild(outer);$("baCancel").onclick=()=>outer.remove();
- $("baModalForm").onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await submit(new FormData(e.currentTarget));outer.remove();notify("Gespeichert.");if(activeCourseId)openCourse(activeCourseId);}catch(err){alert("Fehler: "+err.message);}finally{b.disabled=false;}};
+function baDialog(title,fields,submit,{primary="Speichern",success="Gespeichert.",afterSave=null}={}){
+ $("baModal")?.remove();
+ const opener=document.activeElement,courseId=activeCourseId,userId=currentUser?.id,generation=gcCourseOpenGeneration;
+ const isCurrent=()=>gcCourseRequestIsCurrent(courseId,userId,generation);
+ const outer=document.createElement("dialog");outer.id="baModal";outer.className="gc-course-dialog";
+ outer.setAttribute("aria-labelledby","baModalTitle");outer.setAttribute("aria-modal","true");
+ outer.innerHTML=`<div class="panel"><h2 id="baModalTitle">${esc(title)}</h2><form id="baModalForm">${fields}<p id="baModalError" class="gc-course-dialog-error" role="alert" tabindex="-1" hidden></p><div class="actions"><button class="primary" type="submit">${esc(primary)}</button><button type="button" id="baCancel">Abbrechen</button></div></form></div>`;
+ document.body.appendChild(outer);
+ const form=$("baModalForm"),error=$("baModalError"),cancel=$("baCancel"),button=form.querySelector('button[type="submit"]');
+ let saving=false;
+ const close=(restore=true)=>{
+   if(typeof outer.close==="function"&&outer.open)outer.close();
+   outer.remove();
+   if(restore&&isCurrent()){
+     const target=opener?.isConnected&&!opener.disabled&&opener!==document.body?opener:$("backToCourses");
+     target?.focus({preventScroll:true});
+   }
+ };
+ const cancelDialog=()=>{if(!saving)close();};
+ cancel.addEventListener("click",cancelDialog);
+ outer.addEventListener("cancel",e=>{e.preventDefault();cancelDialog();});
+ if(typeof outer.showModal==="function")outer.showModal();
+ else{
+   outer.setAttribute("open","");outer.setAttribute("role","dialog");outer.classList.add("gc-course-dialog-fallback");
+   outer.addEventListener("keydown",e=>{
+     if(e.key==="Escape"){e.preventDefault();cancelDialog();return;}
+     if(e.key!=="Tab")return;
+     const controls=[...form.querySelectorAll("input,textarea,select,button")].filter(el=>!el.disabled&&!el.closest("[hidden]"));
+     const first=controls[0],last=controls[controls.length-1];
+     if(!first)return;
+     if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+     else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+   });
+ }
+ form.querySelector('input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled)')?.focus();
+ form.onsubmit=async e=>{
+   e.preventDefault();
+   if(saving||!isCurrent())return;
+   saving=true;button.disabled=true;cancel.disabled=true;form.setAttribute("aria-busy","true");error.hidden=true;
+   try{await submit(new FormData(form));}
+   catch(err){
+     if(outer.isConnected&&isCurrent()){
+       error.textContent=err?.message||"Speichern nicht möglich. Bitte versuche es erneut.";
+       error.hidden=false;error.focus();
+     }
+     return;
+   }finally{
+     saving=false;button.disabled=false;cancel.disabled=false;form.removeAttribute("aria-busy");
+   }
+   if(!outer.isConnected)return;
+   close(false);
+   if(!isCurrent())return;
+   notify(success);
+   if(afterSave)afterSave();
+   else openCourse(courseId);
+ };
 }
 const baField=(name,label,type="text",required=true)=>`<label>${esc(label)}<input name="${name}" type="${type}" ${required?"required":""}></label>`;
 async function baUpload(file,courseId,section,materialId){
@@ -3940,9 +4056,10 @@ async function baOpenFile(row){
  if(row.storage_path){const {data,error}=await _supabase.storage.from(BA_BUCKET).createSignedUrl(row.storage_path,90);if(error)throw error;window.open(data.signedUrl,"_blank","noopener");}
  else if(row.file_data){if(/^data:|^https?:/i.test(row.file_data))window.open(row.file_data,"_blank","noopener");else alert("Altes Dateiformat kann hier nicht geöffnet werden.");}
 }
-async function baLoadMembers(){
- const {data,error}=await _supabase.from("course_members").select("*").eq("course_id",activeCourseId);if(error)throw error;
- const box=$("baMembers");if(!box)return;
+async function baLoadMembers(courseId,wrap,isCurrent){
+ const {data,error}=await _supabase.from("course_members").select("*").eq("course_id",courseId);
+ const box=wrap.querySelector("#baMembers");if(!box||!isCurrent())return;
+ if(error){box.textContent="Kursteilnehmer konnten nicht geladen werden.";return;}
  box.innerHTML=(data||[]).map(m=>`<div class="gc-course-person"><span class="gc-person-avatar">${esc(String(m.user_email||"?").slice(0,1).toUpperCase())}</span><span class="gc-person-name">${esc(m.user_email)}</span>${baCourse?.trainer?`<div class="gc-person-actions"><button class="btn-open-chat gc-small-action" data-email="${esc(m.user_email)}">Chat öffnen</button><button class="danger btn-remove-member gc-icon-action" aria-label="Teilnehmer entfernen" title="Entfernen" data-id="${esc(m.id)}">×</button></div>`:""}</div>`).join("")||"<p class='gc-empty-state'>Noch keine Schüler eingetragen.</p>";
 }
 async function baUploadCourseImage(file,courseId){
@@ -3952,10 +4069,11 @@ async function baUploadCourseImage(file,courseId){
  const {error}=await _supabase.storage.from(BA_BUCKET).upload(path,file,{upsert:false,contentType:file.type});
  if(error)throw error;return path;
 }
-async function baLoadCoTrainers(courseId){
- const el=$("baCoTrainers");if(!el)return;
+async function baLoadCoTrainers(courseId,wrap,isCurrent){
+ const el=wrap.querySelector("#baCoTrainers");if(!el)return;
  const {data,error}=await _supabase.from("course_co_trainers").select("trainer_email").eq("course_id",courseId);
- el.innerHTML=error?`<p class="muted">${esc(error.message)} – TEST-SQL ausführen.</p>`:
+ if(!isCurrent())return;
+ el.innerHTML=error?'<p class="muted">Co-Trainer konnten nicht geladen werden.</p>':
    (data||[]).map(x=>`<div class="gc-course-person"><span class="gc-person-avatar">${esc(String(x.trainer_email||"?").slice(0,1).toUpperCase())}</span><span class="gc-person-name">${esc(x.trainer_email)}</span>${window.baCourseOwner?`<button class="danger gc-icon-action btn-remove-cotrainer" aria-label="Co-Trainer entfernen" title="Entfernen" data-email="${esc(x.trainer_email)}">×</button>`:""}</div>`).join("")||'<p class="gc-empty-state">Noch keine Co-Trainer eingeladen.</p>';
 }
 async function baLoadTrainerFiles(courseId){
@@ -3980,19 +4098,22 @@ async function baCourseExtras(courseId,isTrainer,userId,generation){
  $("courseDetail").appendChild(wrap);
  const fileSection=wrap.querySelector("#baTrainerFileSection");
  if(fileSection){Object.assign(fileSection.dataset,{courseId,userId,generation:String(generation)});}
- await baLoadMembers();
- await baLoadCoTrainers(courseId);
+ const isCurrent=()=>wrap.isConnected&&gcCourseRequestIsCurrent(courseId,userId,generation);
+ await baLoadMembers(courseId,wrap,isCurrent);
+ await baLoadCoTrainers(courseId,wrap,isCurrent);
  if(fileSection&&gcTrainerFileContext()===fileSection)await baLoadTrainerFiles(courseId);
- if(!gcCourseRequestIsCurrent(courseId,userId,generation))return;
+ if(!isCurrent())return;
  const {data:ss,error:se}=await _supabase.from("course_signals").select("*").eq("course_id",courseId).order("created_at",{ascending:false});
  if(!se){for(const sig of ss||[]){if(String(sig.image||"").startsWith("course-storage:")){
    const path=sig.image.slice("course-storage:".length);
    const {data:urlData}=await _supabase.storage.from(BA_BUCKET).createSignedUrl(path,3600);
    sig.image=urlData?.signedUrl||"";
  }}}
- $("baSignals").innerHTML=se?esc(se.message):(ss||[]).map(x=>`<div class="signal-card"><b>${esc(x.short)} – ${esc(x.long)}</b><p>${esc(x.meaning)}</p>${x.image?`<img class="signal-image" src="${esc(x.image)}" alt="Signal">`:""}${isTrainer?`<button class="danger btn-delete-course-signal" data-id="${esc(x.id)}">Löschen</button>`:""}</div>`).join("")||"<p class='muted'>Noch keine Kurssignale.</p>";
+ if(!isCurrent())return;
+ wrap.querySelector("#baSignals").innerHTML=se?esc(se.message):(ss||[]).map(x=>`<div class="signal-card"><b>${esc(x.short)} – ${esc(x.long)}</b><p>${esc(x.meaning)}</p>${x.image?`<img class="signal-image" src="${esc(x.image)}" alt="Signal">`:""}${isTrainer?`<button class="danger btn-delete-course-signal" data-id="${esc(x.id)}">Löschen</button>`:""}</div>`).join("")||"<p class='muted'>Noch keine Kurssignale.</p>";
  const {data:pp,error:pe}=await _supabase.from("course_popups").select("*").eq("course_id",courseId).order("created_at",{ascending:false});
- $("baPopups").innerHTML=pe?esc(pe.message):(pp||[]).map(x=>`<div class="signal-card"><b>${esc(x.title)}</b><p>${esc(x.message)}</p>${isTrainer?`<button type="button" class="danger btn-delete-course-popup" data-id="${esc(x.id)}">Popup löschen</button>`:""}</div>`).join("")||"<p class='muted'>Keine Mitteilungen.</p>";
+ if(!isCurrent())return;
+ wrap.querySelector("#baPopups").innerHTML=pe?esc(pe.message):(pp||[]).map(x=>`<div class="signal-card"><b>${esc(x.title)}</b><p>${esc(x.message)}</p>${isTrainer?`<button type="button" class="danger btn-delete-course-popup" data-id="${esc(x.id)}">Popup löschen</button>`:""}</div>`).join("")||"<p class='muted'>Keine Mitteilungen.</p>";
  if(isTrainer){$("baChat").textContent="Wähle oben einen Schüler für den privaten Chat.";$("baAddSignal").onclick=()=>baDialog("Kurssignal hinzufügen",'<p>Vorhandene Signale aus deiner Sammlung übernehmen (dein Original bleibt erhalten):</p>'+ (signals.length?'<div class="group-signal-picker">'+signals.map((sig,i)=>`<label><input type="checkbox" name="existing_signal" value="${i}"> <span>${esc(sig.short)} – ${esc(sig.long)}</span></label>`).join("")+'</div>':'<p class="muted">Keine eigenen Signale vorhanden.</p>')+'<hr><h3>Neues Kurssignal erstellen</h3>'+baField("short","Kurzbezeichnung","text",false)+baField("long","Langbezeichnung","text",false)+'<label>Bedeutung<textarea name="meaning"></textarea></label>'+baField("category","Kategorie","text",false)+baField("image","Bild-URL","url",false)+'<label>Bild aus Galerie / Dateien<input name="imagefile" type="file" accept="image/*"></label><label>Kamera<input name="camerafile" type="file" accept="image/*" capture="environment"></label>',async f=>{
  const chosen=f.getAll("existing_signal").map(i=>signals[Number(i)]).filter(Boolean);
  const short=String(f.get("short")||"").trim(),long=String(f.get("long")||"").trim(),meaning=String(f.get("meaning")||"").trim();
@@ -4008,11 +4129,16 @@ async function baCourseExtras(courseId,isTrainer,userId,generation){
  }
  const {error}=await _supabase.from("course_signals").insert(rows);if(error)throw error;
 });}
- else {const {data:ts,error:te}=await _supabase.from("course_threads").select("*").eq("course_id",courseId).eq("participant_user_id",currentUser.id).maybeSingle();if(te)$("baChat").textContent=te.message;else if(ts)baRenderChat(ts.id);else $("baChat").textContent="Dein Trainer hat noch keinen Chat eröffnet.";}
+ else {const {data:ts,error:te}=await _supabase.from("course_threads").select("*").eq("course_id",courseId).eq("participant_user_id",userId).maybeSingle();
+ if(!isCurrent())return;
+ if(te)wrap.querySelector("#baChat").textContent="Der Kurschat konnte nicht geladen werden.";else if(ts)baRenderChat(ts.id);else wrap.querySelector("#baChat").textContent="Dein Trainer hat noch keinen Chat eröffnet.";}
 }
 async function baRenderChat(threadId){
- const el=$("baChat");if(!el)return;
- const {data,error}=await _supabase.from("course_messages").select("*").eq("thread_id",threadId).order("created_at");if(error){el.textContent=error.message;return;}
+ const el=$("baChat"),courseId=activeCourseId,userId=currentUser?.id,generation=gcCourseOpenGeneration;
+ if(!el||!gcCourseRequestIsCurrent(courseId,userId,generation))return;
+ const {data,error}=await _supabase.from("course_messages").select("*").eq("thread_id",threadId).order("created_at");
+ if(!el.isConnected||!gcCourseRequestIsCurrent(courseId,userId,generation))return;
+ if(error){el.textContent="Der Kurschat konnte nicht geladen werden.";return;}
  el.innerHTML=(data||[]).map(m=>`<div class="signal-card"><small>${m.sender_user_id===currentUser.id?"Du":"Gegenüber"} · ${new Date(m.created_at).toLocaleString("de-DE")}</small><p>${esc(m.body)}</p></div>`).join("")+'<form id="baChatForm"><textarea name="body" placeholder="Nachricht schreiben" required></textarea><button class="primary">Senden</button></form>';
  $("baChatForm").onsubmit=async e=>{e.preventDefault();const body=new FormData(e.currentTarget).get("body").trim();if(!body)return;const {error}=await _supabase.from("course_messages").insert({thread_id:threadId,sender_user_id:currentUser.id,body});if(error)alert(error.message);else baRenderChat(threadId);};
 }
@@ -4023,7 +4149,7 @@ async function baReview(materialId){
  if(activeCourseId!==courseId||currentUser?.id!==userId||$("courseDetail").hidden)return;
  const el=$("baChat");el.innerHTML='<h3>Abgaben für diese Hausaufgabe</h3>'+((data||[]).map(x=>`<div class="signal-card"><b>${esc(x.user_email)}</b><p>${esc(x.submission_text)}</p><small>Status: ${esc(baHomeworkStatus(x).label)}</small>${baRenderHomeworkFeedback(x)}<div class="actions">${x.storage_path||x.file_data?`<button type="button" class="btn-review-file" data-id="${esc(x.id)}">Datei öffnen</button>`:""}<button type="button" class="btn-review-status" data-id="${esc(x.id)}">Bewertung &amp; Feedback</button></div></div>`).join("")||"<p>Keine Abgaben.</p>");window.baSubmissions=new Map((data||[]).map(x=>[x.id,x]));
 }
-function baOpenHomeworkReview(submission){
+function baOpenHomeworkReview(submission,fromQueue=false){
  if(!submission)throw Error("Abgabe nicht mehr verfügbar. Öffne die Abgaben erneut.");
  const feedback=baFeedbackRecord(submission);
  const states=[["eingereicht","Eingereicht"],["geprüft","Geprüft"],["angenommen","Angenommen"],["überarbeiten","Überarbeiten"]];
@@ -4037,7 +4163,7 @@ function baOpenHomeworkReview(submission){
    });
    if(error?.code==="40001")throw Error("Die Abgabe wurde seitdem geändert. Lade die Abgaben erneut und überprüfe deine Bewertung.");
    if(error)throw Error("Die Bewertung konnte nicht gespeichert werden. Prüfe deine Berechtigung und versuche es erneut.");
- });
+ },fromQueue?{primary:"Speichern und zur Übersicht",success:"Bewertung gespeichert.",afterSave:gcReturnFromCourse}:{success:"Bewertung gespeichert."});
 }
 document.addEventListener("click",async e=>{
  const b=e.target.closest("button");if(!b||!activeCourseId||!$("courseDetail")||$("courseDetail").hidden)return;
@@ -4111,7 +4237,7 @@ document.addEventListener("click",async e=>{
          if(error?.code==="23505")throw Error("Diese Aufgabe wurde bereits abgegeben. Bitte öffne den Kurs erneut.");
          if(error)throw error;
        }
-     });
+     },{primary:own?"Erneut einreichen":"Abgabe einreichen",success:"Deine Abgabe wurde eingereicht."});
    if(own){const field=$("baModalForm")?.querySelector('textarea[name="answer"]');if(field)field.value=own.submission_text||"";}
  }
  if(b.classList.contains("btn-review-hw"))await baReview(b.dataset.id);
@@ -4166,16 +4292,19 @@ function gcOpenViewer(html,title){
  frame.srcdoc=html;
  overlay.append(bar,frame);document.body.append(overlay);
 }
-async function gcLoadPresentations(courseId,isTrainer){
- const trainer=$("gcPresentationTrainer"),list=$("gcPresentationList"),usage=$("gcPresentationUsage");
- if(!trainer||!list)return;
+async function gcLoadPresentations(courseId,isTrainer,generation=gcCourseOpenGeneration){
+ const trainer=$("gcPresentationTrainer"),list=$("gcPresentationList"),usage=$("gcPresentationUsage"),userId=currentUser?.id;
+ const isCurrent=()=>gcCourseRequestIsCurrent(courseId,userId,generation);
+ if(!trainer||!list||!isCurrent())return;
  const {data:locks,error:lockError}=await _supabase.from("course_upload_controls").select("presentations_enabled,presentations_locked").eq("course_id",courseId).maybeSingle();
+ if(!isCurrent())return;
  const enabled=!lockError&&!!locks?.presentations_enabled;
  $("gcPresentationsSection").hidden=!enabled;
  if(!enabled){trainer.hidden=true;list.innerHTML="";if(usage)usage.textContent="";return;}
  trainer.hidden=!isTrainer||!!locks?.presentations_locked;
  const {data,error}=await _supabase.from("course_presentations").select("*").eq("course_id",courseId).order("created_at",{ascending:false});
- if(error){list.textContent="Präsentationen nicht verfügbar. Bitte zuerst die SQL-Migration ausführen: "+error.message;return;}
+ if(!isCurrent())return;
+ if(error){list.textContent="Präsentationen konnten nicht geladen werden. Öffne den Kurs erneut.";return;}
  gcPresentationRows=new Map((data||[]).map(x=>[x.id,x]));
  const total=(data||[]).reduce((n,x)=>n+Number(x.size_bytes||0),0);
  usage.textContent="In diesem Kurs: "+gcBytes(total)+" Web-Präsentationen. Supabase-Free-Kontingent gilt für alle Buckets zusammen.";
@@ -4853,7 +4982,8 @@ function fcStopStudySession(){
   }
 
 /* NAVIGATION */
-function showPage(page){
+function showPage(page,{overviewReturn=null}={}){
+  if(page!=="courseDetail"){gcCourseReturn=null;$("baModal")?.remove();}
   if(document.body.classList.contains("fc-studying") && page!=="flashcards")fcStopStudySession();
   ["learningHub","examHub","learn","exam","stats","manage","tutorial","support","inbox","shared","friends","friendChat","studyGroups","groupDetail","courses","courseDetail","flashcards","imprint","accountSettings"].forEach(id=>{
     const v=(id===page);
@@ -4864,13 +4994,21 @@ function showPage(page){
   document.querySelectorAll("#mainNav button[data-page], .sidebar-link[data-page]").forEach(btn=>{
     btn.classList.toggle("active",btn.dataset.page===activePage);
   });
-  if(page==="learningHub"){gcLoadHomeworkOverview();gcLoadUnreadHomeworkFeedback();}
-  else gcClearUnreadHomeworkFeedback();
+  if(page==="learningHub"){
+    gcLoadHomeworkOverview(overviewReturn?.tasksPage||1,overviewReturn?.overview==="tasks"?overviewReturn.overviewId:null);
+    gcLoadUnreadHomeworkFeedback(overviewReturn?.feedbackPage||1,false,overviewReturn?.overview==="feedback"?overviewReturn.overviewId:null);
+  }else{
+    ++gcHomeworkRequest;
+    gcClearUnreadHomeworkFeedback();
+  }
   if(page==="accountSettings")gcOpenAccount();
   if(page==="friends")loadFriends();
   if(page==="friendChat"){loadFriends().then(loadFriendChat);}
   if(page==="studyGroups")loadStudyGroups();
-  if(page==="courses"){loadCourses();gcLoadTrainerReviewQueue();}
+  if(page==="courses"){
+    loadCourses();
+    gcLoadTrainerReviewQueue(overviewReturn?.overview==="review"?overviewReturn.page:1,overviewReturn?.overviewId||null);
+  }
   else gcClearTrainerReviewQueue();
   if(page==="flashcards")fcLoadAll();
   if(page==="inbox")loadUserInbox(true);
@@ -5047,7 +5185,7 @@ window.addEventListener("pageshow",e=>{if(e.persisted)location.reload();});
   $("submitCreateCourse").addEventListener("click",createCourse);
 
   $("backToGroups").addEventListener("click",()=>showPage("studyGroups"));
-  $("backToCourses").addEventListener("click",()=>showPage("courses"));
+  $("backToCourses").addEventListener("click",gcReturnFromCourse);
 
   $("sendSupportBtn").addEventListener("click",sendSupportMessage);
   $("refreshInboxBtn").addEventListener("click",()=>loadUserInbox(true));
