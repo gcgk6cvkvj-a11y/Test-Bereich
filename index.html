@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#101722">
-<title>GleisCampus – Signale lernen</title>
+<title>GleisCampus – Die digitale Lernplattform für die Eisenbahn</title>
 <meta name="apple-mobile-web-app-title" content="GleisCampus">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -500,6 +500,233 @@ header h1{
  .gc-auth-hero-copy p{font-size:14.5px!important}
 }
 
+
+/* ===== GLEISCAMPUS PRODUCT UI – navigation, learning hubs and study interactions ===== */
+:root{
+  --gc-surface:#142231;
+  --gc-surface-2:#101c29;
+  --gc-line:#2d465d;
+  --gc-line-strong:#3b5c78;
+  --gc-accent-glow:rgba(72,166,255,.14);
+}
+
+/* Shared page hierarchy */
+.gc-page-kicker{
+  display:inline-flex;align-items:center;gap:8px;
+  color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.13em;
+  margin:0 0 9px;
+}
+.gc-page-kicker:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--gc-accent-glow)}
+.gc-back-link{
+  display:inline-flex!important;width:auto!important;min-height:34px;
+  padding:7px 11px!important;margin:0 0 17px!important;
+  color:#bcd8ef!important;background:rgba(72,166,255,.07)!important;
+  border:1px solid rgba(72,166,255,.22)!important;border-radius:10px!important;
+  box-shadow:none!important;font-size:12px!important;font-weight:700!important;
+}
+.gc-back-link:hover{background:rgba(72,166,255,.13)!important;border-color:rgba(72,166,255,.42)!important}
+.gc-hub-shell{max-width:980px;margin:0 auto 18px;padding:clamp(18px,3vw,28px)}
+.gc-hub-shell>h2{font-size:clamp(24px,3vw,30px);margin:0 0 6px;letter-spacing:-.03em}
+.gc-hub-shell>p{margin:0 0 23px;font-size:14px}
+.gc-hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
+.gc-hub-card{
+  position:relative;width:100%;min-height:124px;display:grid;grid-template-columns:50px minmax(0,1fr) auto;
+  align-items:start;gap:14px;text-align:left;padding:18px!important;
+  border:1px solid #34516a!important;border-radius:17px!important;
+  background:linear-gradient(145deg,#192e41,#122231)!important;
+  color:var(--text)!important;box-shadow:0 8px 22px rgba(0,0,0,.18)!important;
+}
+.gc-hub-card:hover{border-color:var(--accent)!important;background:linear-gradient(145deg,#1d3850,#14283a)!important;transform:translateY(-1px)}
+.gc-hub-card-icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;
+  background:rgba(72,166,255,.12);border:1px solid rgba(72,166,255,.25);color:#89cbff;font-size:24px;font-weight:800}
+.gc-hub-card-copy{display:flex;flex-direction:column;min-width:0;gap:6px}
+.gc-hub-card-copy strong{font-size:17px;line-height:1.25;color:#f3f6fa}
+.gc-hub-card-copy small{font-size:13px;line-height:1.5;color:#aab8c8;font-weight:450}
+.gc-hub-card-copy em{font-size:12px;line-height:1.3;color:#68b8ff;font-style:normal;font-weight:750;margin-top:3px}
+.gc-hub-card-copy em b{font-size:16px;margin-left:4px}
+.gc-hub-card-status{font-size:10px;font-weight:800;letter-spacing:.03em;padding:5px 8px;border-radius:999px;white-space:nowrap}
+.gc-status-live{color:#8ce5bd;background:rgba(56,201,139,.10);border:1px solid rgba(56,201,139,.25)}
+.gc-hub-coming{margin-top:20px;padding:12px 14px;border:1px dashed #344b60;border-radius:12px;color:#91a5b8;font-size:13px;display:flex;align-items:center;gap:9px}
+.gc-coming-dot{width:7px;height:7px;border-radius:50%;background:#68839a;flex:0 0 auto}
+
+/* Sidebar: complete desktop navigation; mobile keeps it as an overlay drawer. */
+#sidebar{
+  width:276px;max-width:86vw;padding:15px 13px 14px;gap:12px;
+  background:linear-gradient(180deg,#0e1925 0%,#0b141e 100%);
+  border-right:1px solid #263d52;box-shadow:10px 0 35px rgba(0,0,0,.24);
+}
+.gc-sidebar-brand{display:flex;align-items:center;gap:10px;padding:5px 4px 15px;border-bottom:1px solid #263d52;min-width:0}
+.gc-sidebar-brand-mark{width:39px;height:39px;flex:0 0 39px;border-radius:11px;display:grid;place-items:center;background:#06142d;color:#fff;border:1px solid rgba(72,166,255,.28);font-weight:900;letter-spacing:-.08em}
+.gc-sidebar-brand-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.gc-sidebar-brand-copy strong{font-size:17px;letter-spacing:-.035em;color:#f3f6fa}
+.gc-sidebar-brand-copy small{font-size:10px;line-height:1.3;color:#8da4b9}
+#closeSidebar{padding:6px 9px!important;border-radius:9px!important;background:transparent!important;box-shadow:none!important;color:#9eb3c6!important}
+.gc-sidebar-nav{display:flex;flex-direction:column;gap:16px;overflow-y:auto;overscroll-behavior:contain;padding:2px 0 8px;flex:1}
+.gc-nav-group{display:flex;flex-direction:column;gap:4px}
+.gc-nav-heading{padding:0 10px 5px;color:#668199;font-size:9px;font-weight:850;letter-spacing:.15em}
+#sidebar .sidebar-link{
+  width:100%;min-height:40px;padding:8px 10px!important;display:flex;align-items:center;gap:10px;
+  justify-content:flex-start;background:transparent!important;border:1px solid transparent!important;
+  border-radius:10px!important;color:#b5c5d3!important;box-shadow:none!important;
+  font-size:13px!important;font-weight:650!important;text-align:left;
+}
+#sidebar .sidebar-link:hover{background:rgba(72,166,255,.08)!important;color:#eef7ff!important;border-color:rgba(72,166,255,.13)!important}
+#sidebar .sidebar-link.active{background:rgba(72,166,255,.13)!important;color:#82c5ff!important;border-color:rgba(72,166,255,.25)!important;box-shadow:inset 3px 0 0 var(--accent)!important}
+.gc-nav-icon{width:22px;flex:0 0 22px;text-align:center;color:#80a1bc;font-size:17px;font-weight:700}
+#sidebar .sidebar-link.active .gc-nav-icon{color:#70bdff}
+.gc-sidebar-footer{border-top:1px solid #263d52;padding:12px 6px 2px;margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.gc-trainer-status:empty{display:none}
+.gc-sidebar-email{font-size:10px;line-height:1.45;overflow-wrap:anywhere;display:block}
+.gc-sidebar-footer .ticket-tag{display:inline-flex!important;max-width:100%;white-space:normal}
+.gc-sidebar-footer .link-btn{width:auto!important;text-align:left!important;text-decoration:none!important;background:rgba(72,166,255,.08)!important;border:1px solid rgba(72,166,255,.22)!important;border-radius:9px!important;padding:8px 10px!important;margin:0!important}
+
+/* Mobile quick navigation */
+nav#mainNav{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;
+  padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px));
+  background:rgba(10,18,28,.97);border-top:1px solid #2a4055;
+  box-shadow:0 -8px 26px rgba(0,0,0,.32);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+nav#mainNav button{min-width:0;min-height:52px;padding:5px 2px!important;border:1px solid transparent!important;background:transparent!important;box-shadow:none!important;border-radius:11px!important;color:#92a6b8!important;font-size:10px!important;gap:4px}
+nav#mainNav button .icon{font-size:19px;line-height:1}
+nav#mainNav button.active{color:var(--accent)!important;background:rgba(72,166,255,.11)!important;border-color:rgba(72,166,255,.2)!important;box-shadow:inset 0 2px 0 var(--accent)!important}
+
+/* Select-all / clear-all controls */
+.gc-field-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 4px}
+.gc-field-heading>label{margin:0}
+.gc-inline-actions,.gc-choice-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gc-text-action{width:auto!important;min-height:28px;padding:4px 8px!important;background:transparent!important;border:1px solid rgba(72,166,255,.2)!important;color:#8fcaff!important;border-radius:8px!important;box-shadow:none!important;font-size:11px!important;font-weight:750!important}
+.gc-text-action:hover{background:rgba(72,166,255,.1)!important;border-color:rgba(72,166,255,.4)!important}
+.category-picker{padding:13px!important;border-radius:14px!important}
+.category-picker-header{margin-bottom:7px!important}
+.category-picker-header>strong{font-size:13px!important}
+.category-picker-header button{width:auto!important;min-height:29px;padding:5px 9px!important;font-size:11px!important}
+.category-summary{font-size:11px!important;margin:4px 0 8px!important}
+.category-toggle,.rule-filter-toggle{width:100%;min-height:38px!important;margin-top:4px!important;padding:8px 11px!important;text-align:left!important;font-size:12px!important;border-radius:10px!important}
+.rule-filter{padding:10px!important;border-radius:13px!important}
+.rule-filter-content{gap:6px!important;margin-top:8px!important}
+.rule-filter-content>.gc-choice-toolbar{justify-content:flex-end;margin:0 0 7px}
+.rule-filter-option{padding:8px 10px!important;border-radius:9px!important;font-size:12px!important}
+
+/* Multiple-choice: make each answer a proper tap target with readable typography. */
+#learnChoiceQuestions{display:flex;flex-direction:column;gap:12px;width:100%;min-width:0}
+#learnChoiceQuestions .choice-question{
+  width:100%;max-width:100%;min-width:0;margin:0!important;padding:12px 14px 13px!important;
+  border:1px solid #2d465d!important;border-radius:14px!important;
+  background:linear-gradient(145deg,#142536,#101d2a)!important;
+}
+#learnChoiceQuestions .choice-question legend{padding:0 6px;color:#dbe9f5;font-size:14px;font-weight:800;letter-spacing:.005em}
+#learnChoiceQuestions .choice-option{
+  display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px!important;
+  width:100%!important;min-width:0!important;min-height:44px;padding:9px 11px!important;margin:4px 0!important;
+  border:1px solid transparent;border-radius:10px;cursor:pointer;
+  color:#d5e0ea!important;font-size:14px!important;font-weight:550!important;line-height:1.45!important;
+  transition:background .15s,border-color .15s;
+}
+#learnChoiceQuestions .choice-option:hover{background:rgba(72,166,255,.07);border-color:rgba(72,166,255,.2)}
+#learnChoiceQuestions .choice-option:has(input:checked){background:rgba(72,166,255,.13);border-color:rgba(72,166,255,.48);color:#f3f8fc!important}
+#learnChoiceQuestions .choice-option.is-correct{background:rgba(56,201,139,.14)!important;border-color:rgba(56,201,139,.72)!important;color:#b8f1d6!important}
+#learnChoiceQuestions .choice-option.is-incorrect{background:rgba(255,100,116,.14)!important;border-color:rgba(255,100,116,.72)!important;color:#ffc0c7!important}
+#learnChoiceQuestions .choice-option.is-correct:after{content:"✓ Richtig";margin-left:auto;color:#75e0ae;font-size:11px;font-weight:800;white-space:nowrap}
+#learnChoiceQuestions .choice-option.is-incorrect:after{content:"✕ Deine Auswahl";margin-left:auto;color:#ff8c99;font-size:11px;font-weight:800;white-space:nowrap}
+#learnChoiceQuestions .choice-option input[type="radio"]{
+  appearance:none;-webkit-appearance:none;width:19px!important;min-width:19px!important;max-width:19px!important;height:19px!important;
+  flex:0 0 19px!important;margin:0!important;padding:0!important;border:2px solid #70869a!important;border-radius:50%!important;
+  background:#0d1925!important;box-shadow:none!important;cursor:pointer;
+}
+#learnChoiceQuestions .choice-option input[type="radio"]:checked{border:5px solid var(--accent)!important;background:#f3f8fc!important}
+#learnChoiceQuestions .choice-option span{display:block;flex:1 1 auto;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal;text-align:left;line-height:1.45;font-size:14px!important;color:inherit!important}
+
+/* Course role actions should sit in their own section rather than look like an equal-weight button strip. */
+#trainerCourseControls{display:flex;flex-wrap:wrap;gap:9px;padding:12px;background:rgba(72,166,255,.045);border:1px solid rgba(72,166,255,.16);border-radius:14px}
+#trainerCourseControls[hidden]{display:none!important}
+#trainerCourseControls button{width:auto!important;flex:0 1 auto;min-height:39px;padding:9px 12px!important;font-size:12px!important;border-radius:10px!important;box-shadow:none}
+#courseAddMaterialBtn{background:rgba(72,166,255,.13)!important;color:#b9ddfa!important}
+
+/* Flashcard library hierarchy */
+.gc-fc-set-card{display:flex;flex-direction:column;gap:14px;padding:16px;margin:10px 0;border:1px solid #2d465d;border-radius:15px;background:linear-gradient(145deg,#142536,#101d2a)}
+.gc-fc-set-info{display:flex;align-items:center;gap:12px;min-width:0}
+.gc-fc-set-symbol{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:12px;background:rgba(72,166,255,.12);border:1px solid rgba(72,166,255,.2);color:#8bcaff;font-size:22px}
+.gc-fc-set-copy{min-width:0;flex:1}
+.gc-fc-set-copy h3{margin:0 0 4px!important;font-size:16px!important}
+.gc-fc-set-copy p{margin:0!important;font-size:12px!important;line-height:1.45}
+.gc-fc-set-actions{display:flex;align-items:center;gap:9px;justify-content:space-between}
+.gc-fc-set-actions>.fc-study{min-height:39px!important;padding:9px 14px!important;border-radius:10px!important;font-size:12px!important;box-shadow:none!important}
+.gc-fc-more{position:relative}
+.gc-fc-more>summary{list-style:none;cursor:pointer;min-height:36px;display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid #354d63;border-radius:10px;color:#b9c9d8;font-size:11px;font-weight:750}
+.gc-fc-more>summary::-webkit-details-marker{display:none}
+.gc-fc-more>summary:after{content:"⌄";font-size:14px;color:#80a6c5}
+.gc-fc-more[open]>summary:after{content:"⌃"}
+.gc-fc-more-menu{position:absolute;right:0;bottom:calc(100% + 7px);z-index:20;min-width:175px;padding:6px;display:flex;flex-direction:column;gap:4px;background:#0e1925;border:1px solid #35516a;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.38)}
+.gc-fc-more-menu button{width:100%;justify-content:flex-start;text-align:left;min-height:34px;padding:7px 9px!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:8px!important;font-size:11px!important}
+.gc-fc-more-menu button:hover{background:rgba(72,166,255,.1)!important}
+
+/* Dedicated flashcard study screen */
+#fcStudyPanel[hidden]{display:none!important}
+#fcStudyPanel{border-radius:18px!important}
+#fcStudyTitle{font-size:clamp(21px,3vw,30px);margin:0!important}
+#fcStudyProgress{font-size:13px;color:#9db3c7!important;margin:8px 0 14px}
+#fcStudyCard{min-height:300px!important;max-width:820px;margin:0 auto 18px!important;padding:clamp(22px,5vw,54px)!important;border-radius:20px!important;background:linear-gradient(145deg,#192f43,#101d2a)!important;border:1px solid #3a5873!important;box-shadow:0 15px 35px rgba(0,0,0,.22)!important}
+#fcStudyFace{font-size:clamp(22px,3vw,34px)!important;line-height:1.4;color:#f3f6fa}
+#fcStudyHint{font-size:12px!important;color:#96aec3!important}
+#fcStudyPanel>.actions{max-width:820px;margin:0 auto!important;display:flex;gap:10px;flex-wrap:wrap}
+#fcStudyPanel>.actions button{min-height:42px;border-radius:11px;font-size:13px}
+.gc-fc-exit{display:block;width:auto!important;min-height:39px;padding:8px 13px!important;margin:19px auto 0!important;border-radius:10px!important;background:rgba(255,100,116,.08)!important;border-color:rgba(255,100,116,.25)!important;color:#ff9ba5!important;font-size:12px!important;box-shadow:none!important}
+body.fc-studying{overflow:hidden!important;padding:0!important}
+body.fc-studying>header,body.fc-studying>#mainNav,body.fc-studying>#sidebar,body.fc-studying>#sidebarBackdrop{display:none!important}
+body.fc-studying #appMain{max-width:none!important;margin:0!important;padding:0!important}
+body.fc-studying #flashcards{display:block!important;position:static!important}
+body.fc-studying #flashcards>.gc-fc-library-panel,
+body.fc-studying #fcEditorPanel{display:none!important}
+body.fc-studying #fcStudyPanel{display:flex!important;position:fixed;inset:0;z-index:6000;width:100vw;height:100vh;height:100dvh;max-width:none;margin:0!important;padding:clamp(18px,4vw,42px)!important;overflow-y:auto;overscroll-behavior:contain;border:0!important;border-radius:0!important;background:radial-gradient(ellipse at 50% 0%,rgba(72,166,255,.12),transparent 52%),#0d1722!important;flex-direction:column;justify-content:center}
+body.fc-studying #fcStudyPanel[hidden]{display:none!important}
+body.fc-studying #fcStudyCard{width:min(100%,820px);min-height:min(48vh,420px)!important}
+
+/* Responsive layout: desktop has a persistent sidebar; mobile has drawer plus quick bar. */
+@media(min-width:1000px){
+ body{padding:18px 26px 28px 302px!important}
+ #sidebar{transform:translateX(0)!important;left:0;top:0;bottom:0;width:276px;max-width:none}
+ #closeSidebar{display:none!important}
+ #sidebarBackdrop{display:none!important}
+ #menuBtn{display:none!important}
+ nav#mainNav{display:none!important}
+ header,main{max-width:1120px;margin-left:auto;margin-right:auto}
+ header{padding-top:10px}
+}
+@media(max-width:999px){
+ #sidebar{transform:translateX(-105%)}
+ #sidebar.open{transform:translateX(0)}
+ #closeSidebar{display:inline-flex!important}
+ #sidebarBackdrop:not([hidden]){display:block!important}
+ nav#mainNav{display:grid}
+}
+@media(max-width:600px){
+ .gc-hub-shell{padding:16px!important}
+ .gc-hub-card{grid-template-columns:42px minmax(0,1fr);gap:11px;padding:14px!important;min-height:115px}
+ .gc-hub-card-icon{width:41px;height:41px;border-radius:12px;font-size:21px}
+ .gc-hub-card-status{grid-column:2;justify-self:start;margin-top:-3px}
+ .gc-hub-card-copy strong{font-size:15px}
+ .gc-hub-card-copy small{font-size:12px}
+ .gc-hub-coming{font-size:12px}
+ .gc-field-heading{align-items:flex-start;flex-direction:column;gap:5px}
+ #learnChoiceQuestions .choice-question{padding:11px!important}
+ #learnChoiceQuestions .choice-option{min-height:46px;padding:10px!important;font-size:14px!important}
+ #learnChoiceQuestions .choice-option span{font-size:14px!important}
+ .gc-fc-set-actions{align-items:stretch}
+ .gc-fc-set-actions>.fc-study{flex:1}
+ #fcStudyCard{min-height:270px!important}
+ body.fc-studying #fcStudyPanel{justify-content:flex-start;padding:18px 14px calc(20px + env(safe-area-inset-bottom,0px))!important}
+}
+
+
+/* Login state: the authenticated navigation must not appear before sign-in. */
+@media(min-width:1000px){
+  body:has(#authPanel:not([hidden])){padding-left:26px!important}
+}
+body:has(#authPanel:not([hidden])) #sidebar,
+body:has(#authPanel:not([hidden])) #sidebarBackdrop,
+body:has(#authPanel:not([hidden])) #mainNav{display:none!important}
+
 </style>
 </head>
 
@@ -514,28 +741,43 @@ header h1{
 
 <!-- SEITENLEISTE -->
 <div id="sidebarBackdrop" hidden></div>
-<aside id="sidebar" aria-label="Seitenmenü">
-  <div class="sidebar-header">
-    <strong>GleisCampus</strong>
-    <button type="button" id="closeSidebar" style="padding:6px 10px;">✕</button>
+<aside id="sidebar" aria-label="Hauptnavigation">
+  <div class="gc-sidebar-brand">
+    <div class="gc-sidebar-brand-mark">GC</div>
+    <div class="gc-sidebar-brand-copy"><strong>GleisCampus</strong><small>Die digitale Lernplattform für die Eisenbahn</small></div>
+    <button type="button" id="closeSidebar" aria-label="Menü schließen">✕</button>
   </div>
-  <button type="button" class="sidebar-link" data-page="tutorial">📖 Tutorial</button>
-  <button type="button" class="sidebar-link" data-page="friends">👥 Freunde <span id="friendRequestBadge" class="pill-count" hidden>0</span></button>
-  <button type="button" class="sidebar-link" data-page="friendChat">💬 Freundesnachrichten <span id="friendChatBadge" class="pill-count" hidden>0</span></button>
-  <button type="button" class="sidebar-link" data-page="studyGroups">👥 Lerngruppen</button>
-  <button type="button" class="sidebar-link" data-page="flashcards">🗂️ Karteikarten</button>
-  <button type="button" class="sidebar-link" data-page="courses">🎓 Kurse</button>
-  <button type="button" class="sidebar-link" data-page="support">💬 Support</button>
-  <button type="button" class="sidebar-link" data-page="inbox">
-    📬 Postfach <span id="inboxUnreadBadge" class="pill-count" hidden>0</span>
-  </button>
-  <button type="button" class="sidebar-link" data-page="shared">
-    📨 Geteilte Signale <span id="sharedBadge" class="pill-count" hidden>0</span>
-  </button>
-  <button type="button" class="sidebar-link" data-page="imprint">ℹ️ Impressum</button>
-  <div style="margin-top:auto;padding-top:12px;border-top:1px solid var(--border);">
-    <small id="sidebarUserEmail" class="muted" style="display:block;margin-bottom:8px;word-break:break-all;"></small>
-    <div id="trainerStatusContainer" style="margin-top:8px;"></div>
+  <nav class="gc-sidebar-nav" aria-label="Bereiche">
+    <div class="gc-nav-group">
+      <div class="gc-nav-heading">LERNEN &amp; PRÜFEN</div>
+      <button type="button" class="sidebar-link" data-page="learningHub"><span class="gc-nav-icon">▤</span><span>Lernen</span></button>
+      <button type="button" class="sidebar-link" data-page="examHub"><span class="gc-nav-icon">✓</span><span>Prüfung</span></button>
+      <button type="button" class="sidebar-link" data-page="stats"><span class="gc-nav-icon">▥</span><span>Statistik</span></button>
+      <button type="button" class="sidebar-link" data-page="manage"><span class="gc-nav-icon">⚙</span><span>Verwaltung</span></button>
+    </div>
+    <div class="gc-nav-group">
+      <div class="gc-nav-heading">GEMEINSAM LERNEN</div>
+      <button type="button" class="sidebar-link" data-page="studyGroups"><span class="gc-nav-icon">◎</span><span>Lerngruppen</span></button>
+      <button type="button" class="sidebar-link" data-page="friends"><span class="gc-nav-icon">♧</span><span>Freunde</span><span id="friendRequestBadge" class="pill-count" hidden>0</span></button>
+      <button type="button" class="sidebar-link" data-page="friendChat"><span class="gc-nav-icon">▤</span><span>Nachrichten</span><span id="friendChatBadge" class="pill-count" hidden>0</span></button>
+    </div>
+    <div class="gc-nav-group">
+      <div class="gc-nav-heading">LERNMATERIALIEN</div>
+      <button type="button" class="sidebar-link" data-page="courses"><span class="gc-nav-icon">▣</span><span>Kurse</span></button>
+      <button type="button" class="sidebar-link" data-page="flashcards"><span class="gc-nav-icon">▧</span><span>Karteikarten</span></button>
+      <button type="button" class="sidebar-link" data-page="shared"><span class="gc-nav-icon">⇄</span><span>Geteilte Signale</span><span id="sharedBadge" class="pill-count" hidden>0</span></button>
+    </div>
+    <div class="gc-nav-group">
+      <div class="gc-nav-heading">SERVICE &amp; HILFE</div>
+      <button type="button" class="sidebar-link" data-page="tutorial"><span class="gc-nav-icon">?</span><span>Tutorial</span></button>
+      <button type="button" class="sidebar-link" data-page="support"><span class="gc-nav-icon">♡</span><span>Support</span></button>
+      <button type="button" class="sidebar-link" data-page="inbox"><span class="gc-nav-icon">▱</span><span>Postfach</span><span id="inboxUnreadBadge" class="pill-count" hidden>0</span></button>
+      <button type="button" class="sidebar-link" data-page="imprint"><span class="gc-nav-icon">i</span><span>Impressum</span></button>
+    </div>
+  </nav>
+  <div class="gc-sidebar-footer">
+    <div id="trainerStatusContainer" class="gc-trainer-status"></div>
+    <small id="sidebarUserEmail" class="muted gc-sidebar-email"></small>
   </div>
 </aside>
 
@@ -565,7 +807,7 @@ header h1{
       <h1>Deine Ausbildung.<br><em>Dein Campus.</em></h1>
       <p>Die digitale Lernplattform für die Eisenbahn. Lernen, trainieren und gemeinsam weiterkommen.</p>
       <div class="gc-auth-pills">
-        <span>✓ Lern- &amp; Prüfungsmodus</span>
+        <span>✓ Lern- &amp; Signalprüfung</span>
         <span>✓ Kurse für Ausbilder</span>
         <span>✓ Lerngruppen</span>
       </div>
@@ -614,11 +856,47 @@ header h1{
 
 <main id="appMain" hidden>
 
+<!-- LERNÜBERSICHT: Nur aktuell verfügbare Lernangebote anzeigen. -->
+<section id="learningHub" class="page" hidden>
+  <div class="gc-hub-shell panel">
+    <div class="gc-page-kicker">GLEISCAMPUS · LERNEN</div>
+    <h2>Dein Lernbereich</h2>
+    <p class="muted">Wähle aus, womit du dich heute beschäftigen möchtest.</p>
+    <div class="gc-hub-grid">
+      <button type="button" class="gc-hub-card" data-open-page="learn">
+        <span class="gc-hub-card-icon">▤</span>
+        <span class="gc-hub-card-copy"><strong>Signale lernen</strong><small>Signalbilder, Bezeichnungen und Bedeutungen trainieren.</small><em>Jetzt lernen <b>→</b></em></span>
+        <span class="gc-hub-card-status gc-status-live">Verfügbar</span>
+      </button>
+    </div>
+    <div class="gc-hub-coming"><span class="gc-coming-dot"></span> Weitere Lerninhalte folgen.</div>
+  </div>
+</section>
+
+<!-- PRÜFUNGSÜBERSICHT: Nur aktuell verfügbare Prüfungsmodi anzeigen. -->
+<section id="examHub" class="page" hidden>
+  <div class="gc-hub-shell panel">
+    <div class="gc-page-kicker">GLEISCAMPUS · PRÜFUNG</div>
+    <h2>Deine Prüfungsbereiche</h2>
+    <p class="muted">Wähle den verfügbaren Prüfungsmodus aus.</p>
+    <div class="gc-hub-grid">
+      <button type="button" class="gc-hub-card" data-open-page="exam">
+        <span class="gc-hub-card-icon">✓</span>
+        <span class="gc-hub-card-copy"><strong>Signalprüfung</strong><small>Prüfe dein Wissen zu Signalbildern, Bezeichnungen und Bedeutungen.</small><em>Prüfung starten <b>→</b></em></span>
+        <span class="gc-hub-card-status gc-status-live">Verfügbar</span>
+      </button>
+    </div>
+    <div class="gc-hub-coming"><span class="gc-coming-dot"></span> Weitere Prüfungsmodi folgen.</div>
+  </div>
+</section>
+
 <!-- LERNMODUS -->
-<section id="learn" class="page">
+<section id="learn" class="page" hidden>
   <div class="panel">
-    <h2>Lernmodus</h2>
-    <p class="muted">Wähle aus, welche Signalgruppen du lernen möchtest.</p>
+    <button type="button" class="gc-back-link" data-open-page="learningHub">← Zur Lernübersicht</button>
+    <div class="gc-page-kicker">LERNBEREICH · SIGNALE</div>
+    <h2>Signale lernen</h2>
+    <p class="muted">Wähle die Signalgruppen und den Geltungsbereich für deine Lerneinheit.</p>
 
     <div class="category-picker">
       <div class="category-picker-header">
@@ -633,8 +911,12 @@ header h1{
     </div>
 
     <div class="rule-filter">
-      <button type="button" class="rule-filter-toggle" id="learnRuleFilterToggle" aria-expanded="false">Regelwerk filtern (optional) ▼</button>
+      <button type="button" class="rule-filter-toggle" id="learnRuleFilterToggle" aria-expanded="false">Geltungsbereich auswählen ▼</button>
       <div class="rule-filter-content" id="learnRuleFilterContent" hidden>
+        <div class="gc-choice-toolbar" aria-label="Geltungsbereich-Auswahl">
+          <button type="button" class="gc-text-action" data-rule-select-all="learn">Alle auswählen</button>
+          <button type="button" class="gc-text-action" data-rule-clear-all="learn">Auswahl aufheben</button>
+        </div>
         <label class="rule-filter-option"><input type="checkbox" id="learnDs301" checked> DS 301</label>
         <label class="rule-filter-option"><input type="checkbox" id="learnDv301" checked> DV 301</label>
         <label class="rule-filter-option"><input type="checkbox" id="learnUnassigned" checked> Nicht zugeordnet</label>
@@ -693,7 +975,9 @@ header h1{
 <!-- PRÜFUNGSMODUS -->
 <section id="exam" class="page" hidden>
   <div class="panel">
-    <h2>Prüfungsmodus</h2>
+    <button type="button" class="gc-back-link" data-open-page="examHub">← Zur Prüfungsübersicht</button>
+    <div class="gc-page-kicker">PRÜFUNGSBEREICH · SIGNALE</div>
+    <h2>Signalprüfung</h2>
     <div id="examConfig">
       <div class="category-picker">
         <div class="category-picker-header">
@@ -708,8 +992,12 @@ header h1{
       </div>
 
       <div class="rule-filter">
-        <button type="button" class="rule-filter-toggle" id="examRuleFilterToggle" aria-expanded="false">Regelwerk filtern (optional) ▼</button>
+        <button type="button" class="rule-filter-toggle" id="examRuleFilterToggle" aria-expanded="false">Geltungsbereich auswählen ▼</button>
         <div class="rule-filter-content" id="examRuleFilterContent" hidden>
+        <div class="gc-choice-toolbar" aria-label="Geltungsbereich-Auswahl">
+          <button type="button" class="gc-text-action" data-rule-select-all="exam">Alle auswählen</button>
+          <button type="button" class="gc-text-action" data-rule-clear-all="exam">Auswahl aufheben</button>
+        </div>
           <label class="rule-filter-option"><input type="checkbox" id="examDs301" checked> DS 301</label>
           <label class="rule-filter-option"><input type="checkbox" id="examDv301" checked> DV 301</label>
           <label class="rule-filter-option"><input type="checkbox" id="examUnassigned" checked> Nicht zugeordnet</label>
@@ -1054,9 +1342,9 @@ header h1{
     <input id="longName" placeholder="z. B. Trapeztafel">
     <label for="meaning">Bedeutung</label>
     <textarea id="meaning" placeholder="Vollständige Bedeutung..."></textarea>
-    <label>Kategorien (mehrere auswählbar)</label>
+    <div class="gc-field-heading"><label>Kategorien</label><div class="gc-inline-actions"><button type="button" class="gc-text-action" id="signalCategorySelectAll">Alle auswählen</button><button type="button" class="gc-text-action" id="signalCategoryClearAll">Auswahl aufheben</button></div></div>
     <div id="signalCategoryChoices" class="category-grid" style="margin:6px 0 14px;"></div>
-    <label for="regelwerk">Regelwerk (optional)</label>
+    <label for="regelwerk">Geltungsbereich</label>
     <select id="regelwerk">
       <option value="">Nicht zugeordnet</option>
       <option value="DS301">DS 301</option>
@@ -1104,7 +1392,7 @@ header h1{
 </section>
 <!-- EIGENSTÄNDIGES KARTEIKARTEN-LERNSYSTEM -->
 <section id="flashcards" class="page" hidden>
-  <div class="panel">
+  <div class="panel gc-fc-library-panel">
     <h2>🗂️ Karteikarten lernen</h2>
     <p class="muted">Erstelle private Kartensätze, lerne sie und teile sie gezielt per E-Mail – ohne öffentliche Sammlung.</p>
     <label for="fcSetTitle">Name des Kartensatzes</label>
@@ -1113,11 +1401,11 @@ header h1{
     <textarea id="fcSetDescription" maxlength="500" rows="2" placeholder="Worum geht es in diesem Kartensatz?"></textarea>
     <button type="button" class="primary" id="fcCreateSet">+ Kartensatz erstellen</button>
   </div>
-  <div class="panel">
+  <div class="panel gc-fc-library-panel">
     <h3>Meine Kartensätze</h3>
     <div id="fcMySets"><p class="muted">Lade Kartensätze …</p></div>
   </div>
-  <div class="panel">
+  <div class="panel gc-fc-library-panel">
     <h3>📨 Mit mir geteilte Kartensätze</h3>
     <div id="fcSharedSets"><p class="muted">Lade Freigaben …</p></div>
   </div>
@@ -1142,7 +1430,7 @@ header h1{
       <small id="fcStudyHint" class="muted">Tippen zum Umdrehen</small>
     </div>
     <div class="actions" style="margin-top:12px"><button type="button" id="fcFlip">Antwort aufdecken</button><button type="button" class="danger" id="fcAgain">Noch nicht gewusst</button><button type="button" class="good" id="fcKnown">Gewusst</button></div>
-    <button type="button" id="fcStopStudy" style="width:100%;margin-top:8px">Lernen beenden</button>
+    <button type="button" id="fcStopStudy" class="gc-fc-exit">Lernmodus beenden</button>
   </div>
 </section>
 
@@ -1189,11 +1477,11 @@ header h1{
 <!-- DATALIST FÜR E-MAIL AUTO-VERVOLLSTÄNDIGUNG -->
 <datalist id="userAutocompleteList"></datalist>
 
-<nav id="mainNav" hidden>
-  <button type="button" class="active" data-page="learn"><span class="icon">📚</span><span>Lernen</span></button>
-  <button type="button" data-page="exam"><span class="icon">📝</span><span>Prüfung</span></button>
-  <button type="button" data-page="stats"><span class="icon">📊</span><span>Statistik</span></button>
-  <button type="button" data-page="manage"><span class="icon">⚙️</span><span>Verwaltung</span></button>
+<nav id="mainNav" hidden aria-label="Schnellnavigation">
+  <button type="button" class="active" data-page="learningHub"><span class="icon">▤</span><span>Lernen</span></button>
+  <button type="button" data-page="examHub"><span class="icon">✓</span><span>Prüfung</span></button>
+  <button type="button" data-page="stats"><span class="icon">▥</span><span>Statistik</span></button>
+  <button type="button" data-open-menu><span class="icon">☰</span><span>Menü</span></button>
 </nav>
 
 <script>
@@ -1498,6 +1786,7 @@ async function initUserSession(){
   loadUserInbox();
   loadSharedSignals();
   checkForBroadcasts();
+  showPage("learningHub");
 }
 
 async function checkTrainerStatus(){
@@ -1913,7 +2202,12 @@ let groupContext=null;
 let groupSignalRows=[];
 function groupError(err){
   console.error("Lerngruppe:",err);
-  alert("Lerngruppe: "+(err.message||err)+(err.code?"\nFehlercode: "+err.code:""));
+  const message=String(err?.message||err||"");
+  if(String(err?.code||"")==="42501" || /row-level security policy/i.test(message)){
+    alert("Das Speichern wurde von der Datenbank-Berechtigung blockiert. Deine Auswahl wurde nicht übernommen. Die RLS-Richtlinie für study_group_signals muss geprüft werden; die Sicherheitsprüfung bleibt aktiv.");
+    return;
+  }
+  alert("Lerngruppe: "+message+(err?.code?"\nFehlercode: "+err.code:""));
 }
 async function openStudyGroup(groupId){
   activeGroupId=groupId;groupContext=null;
@@ -2006,9 +2300,10 @@ function addGroupSignals(){
   const ctx=groupContext;if(!ctx||!(ctx.owner||ctx.member?.can_add))return notify("Keine Berechtigung zum Hinzufügen.");
   const available=signals.slice();
   if(!available.length)return notify("Lege zuerst unter Signalverwaltung eigene Signale an.");
-  groupDialog("Signale zur Gruppe hinzufügen",'<p>Wähle eigene Signale aus. Dein Original bleibt in deiner Sammlung erhalten; die Angaben werden der Lerngruppe hinzugefügt.</p><div class="group-signal-picker">'+available.map((sig,i)=>`<label><input type="checkbox" name="signal" value="${i}"> <span>${esc(sig.short)} – ${esc(sig.long)}</span></label>`).join('')+'</div>',async form=>{
+  groupDialog("Signale zur Gruppe hinzufügen",'<p>Wähle eigene Signale aus. Dein Original bleibt in deiner Sammlung erhalten; die Angaben werden der Lerngruppe hinzugefügt.</p><div class="gc-choice-toolbar"><button type="button" class="gc-text-action" data-group-select-all>Alle auswählen</button><button type="button" class="gc-text-action" data-group-clear-all>Auswahl aufheben</button></div><div class="group-signal-picker">'+available.map((sig,i)=>`<label><input type="checkbox" name="signal" value="${i}"> <span>${esc(sig.short)} – ${esc(sig.long)}</span></label>`).join('')+'</div>',async form=>{
     const selected=form.getAll("signal").map(i=>available[Number(i)]).filter(Boolean);
     if(!selected.length)throw Error("Bitte mindestens ein Signal auswählen.");
+    // Die INSERT-RLS verlangt creator_email passend zum angemeldeten Konto.
     const {data:authData,error:authError}=await _supabase.auth.getUser();
     if(authError)throw authError;
     const creatorEmail=String(authData?.user?.email||"").trim().toLowerCase();
@@ -2021,6 +2316,9 @@ function addGroupSignals(){
     const {error}=await _supabase.from("study_group_signals").insert(rows);if(error)throw error;
     await loadGroupSignals(ctx.id);
   });
+  const modal=$("groupModal");
+  modal?.querySelector("[data-group-select-all]")?.addEventListener("click",()=>modal.querySelectorAll('.group-signal-picker input[type="checkbox"]').forEach(cb=>cb.checked=true));
+  modal?.querySelector("[data-group-clear-all]")?.addEventListener("click",()=>modal.querySelectorAll('.group-signal-picker input[type="checkbox"]').forEach(cb=>cb.checked=false));
 }
 async function learnGroup(){
   const ctx=groupContext;if(!ctx)return;
@@ -2063,6 +2361,7 @@ document.addEventListener("click",async e=>{
 
 /* KURSE */
 async function createCourse(){
+  if(userRole!=="trainer" && userRole!=="admin")return notify("Nur freigeschaltete Trainer können Kurse erstellen.");
   const name=$("courseNameInput").value.trim();
   if(!name)return notify("Bitte Kursnamen eingeben.");
   try{
@@ -2098,23 +2397,27 @@ async function openCourse(courseId){
     const {data: course}=await _supabase.from("courses").select("*").eq("id",courseId).single();
     $("courseDetailTitle").textContent=course.name;
     $("courseDetailTrainer").textContent="Trainer: "+course.trainer_email;
-    const isOwner=course.trainer_email.toLowerCase()===currentUser.email.toLowerCase() || currentUser.email.toLowerCase()===ADMIN_EMAIL.toLowerCase();
+    const currentEmail=String(currentUser?.email||"").toLowerCase();
+    const isAdmin=String(currentUser?.email||"").toLowerCase()===ADMIN_EMAIL.toLowerCase() || userRole==="admin";
+    const isCourseOwner=String(course.trainer_email||"").toLowerCase()===currentEmail;
     const {data:coTrainers,error:coError}=await _supabase.from("course_co_trainers").select("trainer_email").eq("course_id",courseId);
     if(coError)console.warn("Co-Trainer konnten nicht gelesen werden:",coError);
-    const isTrainer=isOwner||(coTrainers||[]).some(t=>String(t.trainer_email).toLowerCase()===currentUser.email.toLowerCase());
+    const isCoTrainer=(coTrainers||[]).some(t=>String(t.trainer_email).toLowerCase()===currentEmail);
+    const isApprovedTrainer=userRole==="trainer";
+    const canManageCourse=isAdmin || (isApprovedTrainer && (isCourseOwner || isCoTrainer));
+    const isOwner=isAdmin || (isApprovedTrainer && isCourseOwner);
     window.baCourseOwner=isOwner;
     $("courseAddCoTrainerBtn").hidden=!isOwner;
-    $("trainerCourseControls").hidden=!isTrainer;
-    const isAdmin=String(currentUser?.email||"").toLowerCase()===ADMIN_EMAIL.toLowerCase();
+    $("trainerCourseControls").hidden=!canManageCourse;
     $("adminCourseManagement").hidden=!isAdmin;
     if(isAdmin) await adminLoadCourseManagement(courseId);
     const {data:uploadLocks}=await _supabase.from("course_upload_controls").select("presentations_locked,files_locked").eq("course_id",courseId).maybeSingle();
     const filesLocked=!!uploadLocks?.files_locked;
     const materialUploadButton=$("courseAddMaterialBtn");
-    if(materialUploadButton)materialUploadButton.hidden=filesLocked;
-    await loadCourseMaterials(courseId, isTrainer);
-    await gcLoadPresentations(courseId,isTrainer);
-    await baCourseExtras(courseId, isTrainer);
+    if(materialUploadButton)materialUploadButton.hidden=filesLocked || !canManageCourse;
+    await loadCourseMaterials(courseId, canManageCourse);
+    await gcLoadPresentations(courseId,canManageCourse);
+    await baCourseExtras(courseId, canManageCourse);
   }catch(err){
     notify("Kurs konnte nicht geöffnet werden: "+err.message);
     console.error("Kurs öffnen fehlgeschlagen:",err);
@@ -2822,7 +3125,7 @@ function checkLearn(){
 function setRulebookIndicator(element,signal){
   if(!element)return;
   const value=signal?.regelwerk;
-  element.textContent=value==="DS301"?"Abgefragtes Regelwerk: DS 301":value==="DV301"?"Abgefragtes Regelwerk: DV 301":"Regelwerk: Nicht zugeordnet";
+  element.textContent=value==="DS301"?"Geltungsbereich: DS 301":value==="DV301"?"Geltungsbereich: DV 301":"Geltungsbereich: Nicht zugeordnet";
   element.hidden=false;
 }
 
@@ -2879,7 +3182,7 @@ async function fcLoadAll(){
   ]);
   if(setsRes.error)throw setsRes.error;if(sharedRes.error)throw sharedRes.error;
   fcSets=setsRes.data||[];
-  $("fcMySets").innerHTML=fcSets.map(x=>`<div class="signal-card"><h3>${fcEsc(x.title)}</h3><p class="muted">${fcEsc(x.description||"")}</p><div class="actions"><button class="primary fc-edit" data-id="${x.id}">Bearbeiten</button><button class="fc-study" data-id="${x.id}">Lernen</button><button class="fc-share" data-id="${x.id}">Per E-Mail teilen</button><button class="danger fc-delete-set" data-id="${x.id}">Löschen</button></div></div>`).join("")||'<p class="muted">Noch keine Kartensätze erstellt.</p>';
+  $("fcMySets").innerHTML=fcSets.map(x=>`<article class="gc-fc-set-card"><div class="gc-fc-set-info"><div class="gc-fc-set-symbol">▧</div><div class="gc-fc-set-copy"><h3>${fcEsc(x.title)}</h3><p class="muted">${fcEsc(x.description||"Eigener Kartensatz")}</p></div></div><div class="gc-fc-set-actions"><button type="button" class="primary fc-study" data-id="${x.id}">Lernen starten <span aria-hidden="true">→</span></button><details class="gc-fc-more"><summary>Weitere Aktionen</summary><div class="gc-fc-more-menu"><button type="button" class="fc-edit" data-id="${x.id}">Bearbeiten</button><button type="button" class="fc-share" data-id="${x.id}">Per E-Mail teilen</button><button type="button" class="danger fc-delete-set" data-id="${x.id}">Kartensatz löschen</button></div></details></div></article>`).join("")||'<p class="muted">Noch keine Kartensätze erstellt.</p>';
   $("fcSharedSets").innerHTML=(sharedRes.data||[]).map(x=>`<div class="signal-card"><h3>${fcEsc(x.set_data?.title||"Geteilter Kartensatz")}</h3><p class="muted">Von: ${fcEsc(x.sender_email)}</p><div class="actions"><button class="good fc-accept" data-id="${x.id}">In meine Sammlung übernehmen</button><button class="danger fc-dismiss" data-id="${x.id}">Entfernen</button></div></div>`).join("")||'<p class="muted">Keine offenen Freigaben.</p>';
  }catch(e){$("fcMySets").textContent="Karteikarten konnten nicht geladen werden: "+e.message;}
 }
@@ -2915,10 +3218,15 @@ async function fcStartStudy(id){
  const {data,error}=await _supabase.from("flashcards").select("*").eq("set_id",id).order("created_at");
  if(error)return notify("Lernen konnte nicht gestartet werden: "+error.message);
  if(!data?.length)return notify("Dieser Kartensatz enthält noch keine Karten.");
- fcCurrentSet=set;fcStudyCards=data;fcStudyIndex=0;fcRevealed=false;$("fcEditorPanel").hidden=true;$("fcStudyPanel").hidden=false;$("fcStudyTitle").textContent=set.title;fcRenderStudy();$("fcStudyPanel").scrollIntoView({behavior:"smooth",block:"start"});
+ fcCurrentSet=set;fcStudyCards=data;fcStudyIndex=0;fcRevealed=false;
+ $("fcEditorPanel").hidden=true;$("fcStudyPanel").hidden=false;
+ $("fcStudyTitle").textContent=set.title;
+ document.body.classList.add("fc-studying");
+ fcRenderStudy();
 }
 function fcRenderStudy(){
- if(fcStudyIndex>=fcStudyCards.length){$("fcStudyFace").textContent="Geschafft! Du hast alle Karten durchgesehen.";$("fcStudyImage").hidden=true;$("fcStudyHint").textContent="";$("fcStudyProgress").textContent=fcStudyCards.length+" Karten gelernt";$("fcAgain").hidden=true;$("fcKnown").hidden=true;return;}
+ if(fcStudyIndex>=fcStudyCards.length){$("fcStudyFace").textContent="Geschafft! Du hast alle Karten durchgesehen.";$("fcStudyImage").hidden=true;$("fcStudyHint").textContent="";$("fcStudyProgress").textContent=fcStudyCards.length+" Karten gelernt";$("fcFlip").hidden=true;$("fcAgain").hidden=true;$("fcKnown").hidden=true;return;}
+ $("fcFlip").hidden=false;
  const c=fcStudyCards[fcStudyIndex];$("fcStudyFace").textContent=fcRevealed?c.answer:c.question;$("fcStudyImage").src=fcRevealed?(c.image_url||""):"";$("fcStudyImage").hidden=!(fcRevealed&&c.image_url);$("fcStudyHint").textContent=fcRevealed?"Rückseite / Antwort":"Vorderseite / Frage – zum Umdrehen tippen";$("fcStudyProgress").textContent=`Karte ${fcStudyIndex+1} von ${fcStudyCards.length}`;$("fcFlip").textContent=fcRevealed?"Frage anzeigen":"Antwort aufdecken";$("fcAgain").hidden=!fcRevealed;$("fcKnown").hidden=!fcRevealed;
 }
 function fcFlip(){fcRevealed=!fcRevealed;fcRenderStudy();}
@@ -2968,26 +3276,38 @@ $("fcStudyCard").addEventListener("click",fcFlip);
 $("fcStudyCard").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fcFlip();}});
 $("fcAgain").addEventListener("click",()=>fcRate(false));
 $("fcKnown").addEventListener("click",()=>fcRate(true));
-$("fcStopStudy").addEventListener("click",()=>{$("fcStudyPanel").hidden=true;});
+  $("fcStopStudy").addEventListener("click",fcStopStudySession);
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("fc-studying"))fcStopStudySession();});
 $("fcCancelEdit").addEventListener("click",()=>{$("fcEditorPanel").hidden=true;});
 
 
+function fcStopStudySession(){
+    document.body.classList.remove("fc-studying");
+    $("fcStudyPanel").hidden=true;
+    $("fcEditorPanel").hidden=true;
+    if(fcCurrentSet){
+      const editButton=document.querySelector(`.fc-edit[data-id="${CSS.escape(String(fcCurrentSet.id))}"]`);
+      if(editButton)editButton.closest(".gc-fc-set-card")?.scrollIntoView({behavior:"smooth",block:"center"});
+    }
+  }
+
 /* NAVIGATION */
 function showPage(page){
-  ["learn","exam","stats","manage","tutorial","support","inbox","shared","friends","friendChat","studyGroups","groupDetail","courses","courseDetail","flashcards","imprint"].forEach(id=>{
+  if(document.body.classList.contains("fc-studying") && page!=="flashcards")fcStopStudySession();
+  ["learningHub","examHub","learn","exam","stats","manage","tutorial","support","inbox","shared","friends","friendChat","studyGroups","groupDetail","courses","courseDetail","flashcards","imprint"].forEach(id=>{
     const v=(id===page);
     const el=$(id);
-    if(el){el.hidden=!v; el.style.display=v?"block":"none";}
+    if(el){el.hidden=!v;el.style.display=v?"block":"none";}
   });
-  document.querySelectorAll("#mainNav button, .sidebar-link").forEach(btn=>{
-    btn.classList.toggle("active",btn.dataset.page===page);
+  const activePage=page==="learn"?"learningHub":page==="exam"?"examHub":page==="groupDetail"?"studyGroups":page==="courseDetail"?"courses":page;
+  document.querySelectorAll("#mainNav button[data-page], .sidebar-link[data-page]").forEach(btn=>{
+    btn.classList.toggle("active",btn.dataset.page===activePage);
   });
   if(page==="friends")loadFriends();
   if(page==="friendChat"){loadFriends().then(loadFriendChat);}
   if(page==="studyGroups")loadStudyGroups();
   if(page==="courses")loadCourses();
   if(page==="flashcards")fcLoadAll();
-
   if(page==="inbox")loadUserInbox(true);
   if(page==="shared")loadSharedSignals();
   if(page==="stats")renderLearningStats();
@@ -3124,6 +3444,10 @@ function initEvents(){
     const btn=e.target.closest(".sidebar-link[data-page]");
     if(btn){$("sidebar").classList.remove("open");$("sidebarBackdrop").hidden=true;showPage(btn.dataset.page);}
   });
+  $("appMain").addEventListener("click",e=>{
+    const btn=e.target.closest("[data-open-page]");
+    if(btn){e.preventDefault();showPage(btn.dataset.openPage);}
+  });
 
   $("closePopupBtn").addEventListener("click",markBroadcastAsRead);
   $("sendFriendRequestBtn").addEventListener("click",sendFriendRequest);
@@ -3154,6 +3478,8 @@ function initEvents(){
   $("refreshInboxBtn").addEventListener("click",()=>loadUserInbox(true));
 
   $("mainNav").addEventListener("click",e=>{
+    const menuBtn=e.target.closest("button[data-open-menu]");
+    if(menuBtn){$("sidebar").classList.add("open");$("sidebarBackdrop").hidden=false;return;}
     const btn=e.target.closest("button[data-page]");
     if(btn)showPage(btn.dataset.page);
   });
@@ -3230,12 +3556,14 @@ function repairCategories(){
 
   $("learnAvailable").textContent=getLearnSignals().length;
   renderExamCategories();
+  refreshCategoryBulkLabels();
 }
 function renderExamCategories(){
   const categories=[...new Set([...BASE_CATEGORIES,...signals.flatMap(s=>getSignalCategories(s))])];
   $("examCategoryChoices").innerHTML=categories.map(c=>`<label class="category-option"><input type="checkbox" value="${esc(c)}" ${selectedExamCategories.has(c)?"checked":""}><span>${esc(CATEGORY_LABELS[c]||c)}</span></label>`).join("");
   $("examCategorySummary").textContent=selectedExamCategories.size+" Signalgruppen ausgewählt";
   $("examAvailable").textContent=getExamSignals().length+" Signale in der Auswahl";
+  refreshCategoryBulkLabels();
 }
 
 function ruleFilterAllows(signal,mode){
@@ -3289,6 +3617,17 @@ function checkLearnChoices(){
     return {label:q.label,correct:answer===String(current[q.field]||"").trim(),answer,expected:current[q.field]};
   });
   const correct=results.every(r=>r.correct);
+  // Richtige Option grün, eine falsche Auswahl zusätzlich rot hervorheben.
+  const questionNodes=[...$("learnChoiceQuestions").querySelectorAll(".choice-question")];
+  results.forEach((result,index)=>{
+    const question=learnChoiceSets[index];
+    const selectedIndex=Number(document.querySelector(`input[name="learnChoice${index}"]:checked`).value);
+    questionNodes[index]?.querySelectorAll(".choice-option").forEach((label,choiceIndex)=>{
+      const value=question.choices[choiceIndex];
+      if(value===String(current[question.field]||"").trim())label.classList.add("is-correct");
+      if(choiceIndex===selectedIndex&&!result.correct)label.classList.add("is-incorrect");
+    });
+  });
   stats.answered++;
   if(correct){stats.points++;wrongSignalIds.delete(current.id);}else{wrongSignalIds.add(current.id);}
   saveLocalProgress();
@@ -3467,6 +3806,31 @@ async function repairImageInput(file){
   }
 }
 
+function allSignalCategoryKeys(){
+  return [...new Set([...BASE_CATEGORIES,...signals.flatMap(s=>getSignalCategories(s))])];
+}
+function refreshCategoryBulkLabels(){
+  const all=allSignalCategoryKeys();
+  const learnBtn=$("learnSelectAll"),examBtn=$("examSelectAll");
+  if(learnBtn)learnBtn.textContent=all.length>0&&all.every(c=>selectedLearnCategories.has(c))?"Auswahl aufheben":"Alle auswählen";
+  if(examBtn)examBtn.textContent=all.length>0&&all.every(c=>selectedExamCategories.has(c))?"Auswahl aufheben":"Alle auswählen";
+  const learnSummary=$("learnCategorySummary");
+  if(learnSummary)learnSummary.textContent=selectedLearnCategories.size+" von "+all.length+" Signalgruppen ausgewählt";
+  const examSummary=$("examCategorySummary");
+  if(examSummary)examSummary.textContent=selectedExamCategories.size+" von "+all.length+" Signalgruppen ausgewählt";
+}
+function toggleCategorySelection(mode){
+  const all=allSignalCategoryKeys();
+  const set=mode==="learn"?selectedLearnCategories:selectedExamCategories;
+  const allSelected=all.length>0&&all.every(c=>set.has(c));
+  if(allSelected)set.clear();else all.forEach(c=>set.add(c));
+  if(mode==="learn"){
+    repairCategories();
+    nextLearn();
+  }else renderExamCategories();
+  refreshCategoryBulkLabels();
+}
+
 function installRepair(){
   repairCategories();
 
@@ -3479,6 +3843,8 @@ function installRepair(){
   );
 
   $("signalCategoryChoices").addEventListener("change",()=>{});
+  $("signalCategorySelectAll")?.addEventListener("click",()=>$("signalCategoryChoices").querySelectorAll('input[type="checkbox"]').forEach(cb=>cb.checked=true));
+  $("signalCategoryClearAll")?.addEventListener("click",()=>$("signalCategoryChoices").querySelectorAll('input[type="checkbox"]').forEach(cb=>cb.checked=false));
 
   $("imageFile").addEventListener("change",e=>
     repairImageInput(e.target.files[0])
@@ -3490,20 +3856,13 @@ function installRepair(){
 
   $("learnCategoryChoices").addEventListener("change",e=>{
     if(e.target.type!=="checkbox")return;
-    if(e.target.checked)
-      selectedLearnCategories.add(e.target.value);
-    else
-      selectedLearnCategories.delete(e.target.value);
+    if(e.target.checked)selectedLearnCategories.add(e.target.value);
+    else selectedLearnCategories.delete(e.target.value);
+    refreshCategoryBulkLabels();
     nextLearn();
   });
 
-  $("learnSelectAll").addEventListener("click",()=>{
-    selectedLearnCategories=new Set([
-      ...BASE_CATEGORIES,
-      ...signals.flatMap(s=>getSignalCategories(s))
-    ]);
-    nextLearn();
-  });
+  $("learnSelectAll").addEventListener("click",()=>toggleCategorySelection("learn"));
 
   function setCategoryOpen(mode,open){
     const box=$(mode+"CategoryChoices");
@@ -3524,7 +3883,7 @@ function installRepair(){
     const button=$(mode+"RuleFilterToggle");
     content.hidden=!open;
     button.setAttribute("aria-expanded",String(open));
-    button.textContent=open?"Regelwerk ausblenden ▲":"Regelwerk filtern (optional) ▼";
+    button.textContent=open?"Geltungsbereich schließen ▲":"Geltungsbereich auswählen ▼";
   }
   ["learn","exam"].forEach(mode=>{
     setRuleFilterOpen(mode,false);
@@ -3535,19 +3894,26 @@ function installRepair(){
       if(mode==="learn")nextLearn();
       else $("examAvailable").textContent=getExamSignals().length+" Signale in der Auswahl";
     }));
+    document.querySelector(`[data-rule-select-all="${mode}"]`)?.addEventListener("click",()=>{
+      [mode+"Ds301",mode+"Dv301",mode+"Unassigned"].forEach(id=>$(id).checked=true);
+      if(mode==="learn")nextLearn();
+      else $("examAvailable").textContent=getExamSignals().length+" Signale in der Auswahl";
+    });
+    document.querySelector(`[data-rule-clear-all="${mode}"]`)?.addEventListener("click",()=>{
+      [mode+"Ds301",mode+"Dv301",mode+"Unassigned"].forEach(id=>$(id).checked=false);
+      if(mode==="learn")nextLearn();
+      else $("examAvailable").textContent=getExamSignals().length+" Signale in der Auswahl";
+    });
   });
 
   $("examCategoryChoices").addEventListener("change",e=>{
     if(e.target.type!=="checkbox")return;
     if(e.target.checked)selectedExamCategories.add(e.target.value);
     else selectedExamCategories.delete(e.target.value);
-    $("examCategorySummary").textContent=selectedExamCategories.size+" Signalgruppen ausgewählt";
+    refreshCategoryBulkLabels();
     $("examAvailable").textContent=getExamSignals().length+" Signale in der Auswahl";
   });
-  $("examSelectAll").addEventListener("click",()=>{
-    selectedExamCategories=new Set([...BASE_CATEGORIES,...signals.flatMap(s=>getSignalCategories(s))]);
-    renderExamCategories();
-  });
+  $("examSelectAll").addEventListener("click",()=>toggleCategorySelection("exam"));
 
   $("onlyWrongFilter").addEventListener("change",nextLearn);
 
