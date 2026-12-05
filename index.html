@@ -9,8 +9,11 @@
 <meta name="apple-mobile-web-app-title" content="GleisCampus">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=gc1">
-<link rel="icon" type="image/png" href="./apple-touch-icon.png?v=gc1">
+<link rel="apple-touch-icon" href="./assets/gleiscampus-app-180.png" sizes="180x180">
+<link rel="icon" type="image/png" href="./assets/gleiscampus-app-192.png" sizes="192x192">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./assets/gc-install-hint.css">
+<script src="./assets/gc-install-hint.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0" integrity="sha384-1qxdq7qui0E5OGQx7KlSCCpPydLIt8lgUjqM3jGxWLXq9AIGC661VIvU/NPT6BQP" crossorigin="anonymous"></script>
 
 <style>
@@ -1225,8 +1228,16 @@ textarea{min-height:110px}
 #flashcards #fcStudyCard{min-height:190px;display:grid;place-items:center;text-align:center;padding:24px}
 
 /* Tutorial und Impressum wirken wie richtige Inhaltsseiten */
-#tutorial #tutorialContent{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#tutorial #tutorialContent .tutorial-step{margin:0}
+#tutorial #tutorialContent{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.gc-tutorial-group h3{margin:0 0 9px;color:#dcecff;font-size:1.07rem}
+.gc-tutorial-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+#tutorial #tutorialContent .tutorial-step{margin:0;min-width:0;overflow-wrap:anywhere}
+#tutorial .tutorial-step h4{margin:0 0 8px;color:#9bd4ff;font-size:1rem}
+#tutorial .tutorial-step p,#tutorial .tutorial-step ol{margin:0 0 8px;line-height:1.55}
+#tutorial .tutorial-step ol{padding-inline-start:1.25rem}
+#tutorial .tutorial-step li+li{margin-top:5px}
+#tutorial .tutorial-step a{color:#9bd4ff}
+#tutorial .tutorial-step .gc-text-action{min-height:44px;text-align:left}
 #imprint p{max-width:820px}
 
 /* Tabellen und lange E-Mail-/Dateiangaben */
@@ -1301,6 +1312,11 @@ textarea{min-height:110px}
 .gc-course-resource[data-course-homework]{scroll-margin-top:106px}
 .gc-course-resource[data-course-homework]:focus,.gc-my-homework :focus-visible{outline:2px solid #89c9ff;outline-offset:3px}
 @media(max-width:550px){.gc-my-homework-list li{grid-template-columns:minmax(0,1fr);gap:8px}.gc-my-homework-list button{justify-self:start}.gc-overview-counts div{padding:7px 5px}}
+
+.gc-homework-feedback{margin:12px 0 0;padding:10px 12px;border:1px solid #496785;border-left:3px solid #79baff;border-radius:10px;background:#1a3047}
+.gc-homework-feedback strong{display:block;color:#e3efff;font-size:.88rem}
+.gc-homework-feedback time{display:block;color:#bed3e8;font-size:.75rem;margin-top:3px}
+.gc-homework-feedback p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#f0f6ff}
 </style>
 </head>
 
@@ -1373,6 +1389,40 @@ textarea{min-height:110px}
 </header>
 
 <div id="notice" aria-live="polite" style="max-width:900px;margin:auto;"></div>
+
+<!-- INSTALLATIONSHINWEIS -->
+<aside id="gcInstallHint" class="gc-install-hint" aria-labelledby="gcInstallHeading" hidden>
+  <div class="gc-install-top">
+    <img class="gc-install-icon" src="./assets/gleiscampus-app-192.png" width="40" height="40" alt="">
+    <div class="gc-install-intro">
+      <h2 id="gcInstallHeading">GleisCampus als App</h2>
+      <p>Direkt über deinen Startbildschirm öffnen.</p>
+    </div>
+    <button id="gcInstallDismiss" type="button" class="gc-install-dismiss" aria-label="Installationshinweis schließen">×</button>
+  </div>
+  <div class="gc-install-options">
+    <button id="gcInstallNative" type="button" class="primary gc-install-native" hidden>App installieren</button>
+    <details id="gcInstallGuide">
+      <summary>So geht’s</summary>
+      <section id="gcInstallIOS" aria-label="Anleitung für iPhone und iPad" hidden>
+        <ol>
+          <li>Öffne diese Seite in <strong>Safari</strong>.</li>
+          <li>Tippe auf <strong>Teilen</strong>. Je nach Safari-Layout findest du es im Menü <strong>Mehr</strong> (…)</li>
+          <li>Wähle <strong>Zu Home-Bildschirm hinzufügen</strong>. Fehlt der Eintrag, schau unter <strong>Aktionen bearbeiten</strong>.</li>
+          <li>Aktiviere <strong>Als Web-App öffnen</strong>, falls der Schalter angezeigt wird. Tippe auf <strong>Hinzufügen</strong>.</li>
+        </ol>
+      </section>
+      <section id="gcInstallAndroid" aria-label="Anleitung für Android" hidden>
+        <ol>
+          <li>Öffne diese Seite in <strong>Chrome</strong>.</li>
+          <li>Tippe auf das <strong>Dreipunkt-Menü</strong> (⋮).</li>
+          <li>Wähle <strong>Installieren und Verknüpfung erstellen</strong> und dann <strong>Installieren</strong>. Je nach Version heißt der Eintrag <strong>App installieren</strong> oder <strong>Zum Startbildschirm hinzufügen</strong>.</li>
+          <li>Bestätige die Installation. Wird nur eine Verknüpfung angeboten, kann sie die Seite wieder im Browser öffnen.</li>
+        </ol>
+      </section>
+    </details>
+  </div>
+</aside>
 
 <!-- AUTHENTIFIZIERUNG -->
 <section id="authPanel" class="panel">
@@ -2432,7 +2482,7 @@ async function handleLogout(message="Erfolgreich abgemeldet."){
   }
 
   await _supabase.auth.signOut();
-  currentUser=null;gcAccountIsAdmin=false;
+  currentUser=null;gcAccountIsAdmin=false;userRole="user";renderRoleTutorial();
   if(friendRefreshTimer){clearInterval(friendRefreshTimer);friendRefreshTimer=null;}
   confirmedFriendEmails=[];
   signals=[];
@@ -2595,6 +2645,8 @@ async function initUserSession(){
   const {data:adminStatus}=await _supabase.rpc("ba_admin");
   if(!signedInId||currentUser?.id!==signedInId)return;
   gcAccountIsAdmin=adminStatus===true;
+  userRole=gcAccountIsAdmin?"admin":"user";
+  renderRoleTutorial();
   $("authPanel").hidden=true;
   $("appMain").hidden=false;
   $("mainNav").hidden=false;
@@ -2642,13 +2694,15 @@ async function initUserSession(){
 }
 
 async function checkTrainerStatus(){
-  if(!currentUser)return;
+  const checkedUserId=currentUser?.id;
+  if(!checkedUserId)return;
   const container=$("trainerStatusContainer");
   const trainerBox=$("trainerActionBox");
   const admin=gcAccountIsAdmin;
 
   try{
-    const {data}=await _supabase.from("user_profiles").select("is_trainer, trainer_requested").eq("id",currentUser.id).maybeSingle();
+    const {data}=await _supabase.from("user_profiles").select("is_trainer, trainer_requested").eq("id",checkedUserId).maybeSingle();
+    if(currentUser?.id!==checkedUserId)return;
     userRole=admin?"admin":data?.is_trainer?"trainer":"user";
     renderRoleTutorial();
     if(admin){
@@ -2668,6 +2722,7 @@ async function checkTrainerStatus(){
       $("requestTrainerBtn")?.addEventListener("click", requestTrainerRole);
     }
   }catch(err){
+    if(currentUser?.id!==checkedUserId)return;
     userRole=admin?"admin":"user";
     renderRoleTutorial();
   }
@@ -3375,6 +3430,18 @@ function baHomeworkStatus(submission){
     default: return {label:"Abgegeben",tone:"submitted",canRevise:false};
   }
 }
+function baFeedbackRecord(submission){
+  const entry=submission?.review_feedback;
+  return Array.isArray(entry)?entry[0]??null:entry??null;
+}
+function baRenderHomeworkFeedback(submission){
+  const entry=baFeedbackRecord(submission);
+  if(!entry?.feedback)return "";
+  const time=new Date(entry.updated_at);
+  const date=Number.isFinite(time.getTime())?new Intl.DateTimeFormat("de-DE",{dateStyle:"medium",timeStyle:"short"}).format(time):"";
+  return `<aside class="gc-homework-feedback" aria-label="Schriftliches Feedback"><strong>Feedback der Ausbilder</strong>${date?`<time datetime="${esc(time.toISOString())}">${esc(date)}</time>`:""}<p>${esc(entry.feedback)}</p></aside>`;
+}
+const baFeedbackRelation="review_feedback:course_submission_feedback(feedback,updated_at)";
 async function loadCourseMaterials(courseId,isTrainer){
   const mc=$("courseMaterialsList"), hc=$("courseHomeworkList");
   const learnerEmail=String(currentUser?.email||"").toLowerCase();
@@ -3399,7 +3466,7 @@ async function loadCourseMaterials(courseId,isTrainer){
       if(!learnerEmail)statusAvailable=false;
       else{
         const {data:own,error:ownError}=await _supabase.from("course_submissions")
-          .select("id,material_id,status,submission_text,original_filename")
+          .select("id,material_id,status,submission_text,original_filename,"+baFeedbackRelation)
           .eq("user_email",learnerEmail).in("material_id",homework.map(m=>m.id));
         if(ownError)statusAvailable=false;
         else for(const entry of own||[])submissions.set(entry.material_id,entry);
@@ -3421,7 +3488,7 @@ async function loadCourseMaterials(courseId,isTrainer){
       return `<article class="gc-course-resource"${m.is_homework?` data-course-homework="${esc(m.id)}" tabindex="-1"`:""}>
       <div class="gc-resource-main">
         <div class="gc-resource-meta"><span class="gc-resource-type ${m.is_homework?"is-homework":"is-material"}">${m.is_homework?"HAUSAUFGABE":"LERNMATERIAL"}</span>${m.due_date?`<span class="gc-resource-due">Frist: ${new Date(m.due_date).toLocaleString("de-DE")}</span>`:""}${statusBadge}${audience}</div>
-        <h3>${esc(m.title)}</h3>${m.description?`<p>${esc(m.description)}</p>`:`<p class="gc-resource-empty">Keine weitere Beschreibung</p>`}
+        <h3>${esc(m.title)}</h3>${m.description?`<p>${esc(m.description)}</p>`:`<p class="gc-resource-empty">Keine weitere Beschreibung</p>`}${learnerHomework?baRenderHomeworkFeedback(own):""}
       </div>
       <div class="gc-resource-actions">${m.storage_path||m.file_data?`<button class="btn-course-file gc-small-action" data-id="${esc(m.id)}">↗ Datei öffnen</button>`:""}${learnerAction}${m.is_homework&&isTrainer?`<button class="btn-review-hw gc-small-action" data-id="${esc(m.id)}">Abgaben ansehen</button>`:""}${isTrainer?`<button class="danger btn-delete-material gc-icon-action" aria-label="Material entfernen" title="Entfernen" data-id="${esc(m.id)}">×</button>`:""}</div>
     </article>`;};
@@ -3586,8 +3653,27 @@ async function baRenderChat(threadId){
  $("baChatForm").onsubmit=async e=>{e.preventDefault();const body=new FormData(e.currentTarget).get("body").trim();if(!body)return;const {error}=await _supabase.from("course_messages").insert({thread_id:threadId,sender_user_id:currentUser.id,body});if(error)alert(error.message);else baRenderChat(threadId);};
 }
 async function baReview(materialId){
- const {data,error}=await _supabase.from("course_submissions").select("*").eq("material_id",materialId).order("created_at",{ascending:false});if(error)throw error;
- const el=$("baChat");el.innerHTML='<h3>Abgaben für diese Hausaufgabe</h3>'+((data||[]).map(x=>`<div class="signal-card"><b>${esc(x.user_email)}</b><p>${esc(x.submission_text)}</p><small>Status: ${esc(x.status||"eingereicht")}</small><div class="actions">${x.storage_path||x.file_data?`<button class="btn-review-file" data-id="${esc(x.id)}">Datei öffnen</button>`:""}<button class="btn-review-status" data-id="${esc(x.id)}">Status ändern</button></div></div>`).join("")||"<p>Keine Abgaben.</p>");window.baSubmissions=new Map((data||[]).map(x=>[x.id,x]));
+ const courseId=activeCourseId,userId=currentUser?.id;
+ const {data,error}=await _supabase.from("course_submissions").select("*,"+baFeedbackRelation).eq("material_id",materialId).order("created_at",{ascending:false});
+ if(error)throw error;
+ if(activeCourseId!==courseId||currentUser?.id!==userId||$("courseDetail").hidden)return;
+ const el=$("baChat");el.innerHTML='<h3>Abgaben für diese Hausaufgabe</h3>'+((data||[]).map(x=>`<div class="signal-card"><b>${esc(x.user_email)}</b><p>${esc(x.submission_text)}</p><small>Status: ${esc(baHomeworkStatus(x).label)}</small>${baRenderHomeworkFeedback(x)}<div class="actions">${x.storage_path||x.file_data?`<button type="button" class="btn-review-file" data-id="${esc(x.id)}">Datei öffnen</button>`:""}<button type="button" class="btn-review-status" data-id="${esc(x.id)}">Bewertung &amp; Feedback</button></div></div>`).join("")||"<p>Keine Abgaben.</p>");window.baSubmissions=new Map((data||[]).map(x=>[x.id,x]));
+}
+function baOpenHomeworkReview(submission){
+ if(!submission)throw Error("Abgabe nicht mehr verfügbar. Öffne die Abgaben erneut.");
+ const feedback=baFeedbackRecord(submission);
+ const states=[["eingereicht","Eingereicht"],["geprüft","Geprüft"],["angenommen","Angenommen"],["überarbeiten","Überarbeiten"]];
+ const initial=states.some(([id])=>id===submission.status)?submission.status:"eingereicht";
+ const options=states.map(([id,label])=>`<option value="${id}"${id===initial?" selected":""}>${label}</option>`).join("");
+ baDialog("Abgabe bewerten",`<label>Status<select name="status">${options}</select></label><label>Schriftliches Feedback<textarea name="feedback" aria-describedby="baHomeworkFeedbackHint" rows="5" maxlength="2000">${esc(feedback?.feedback||"")}</textarea></label><p class="muted" id="baHomeworkFeedbackHint">Sichtbar für die Person, die abgegeben hat, und die zuständigen Ausbilder. Maximal 2.000 Zeichen. Ein leeres Feld entfernt den bisherigen Kommentar.</p>`,async f=>{
+   const note=String(f.get("feedback")||"").trim();
+   const {error}=await _supabase.rpc("gc_review_homework",{
+      p_submission_id:submission.id,p_expected_status:submission.status,
+      p_expected_feedback_at:feedback?.updated_at??null,p_status:f.get("status"),p_feedback:note
+   });
+   if(error?.code==="40001")throw Error("Die Abgabe wurde seitdem geändert. Lade die Abgaben erneut und überprüfe deine Bewertung.");
+   if(error)throw Error("Die Bewertung konnte nicht gespeichert werden. Prüfe deine Berechtigung und versuche es erneut.");
+ });
 }
 document.addEventListener("click",async e=>{
  const b=e.target.closest("button");if(!b||!activeCourseId||!$("courseDetail")||$("courseDetail").hidden)return;
@@ -3660,7 +3746,7 @@ document.addEventListener("click",async e=>{
  }
  if(b.classList.contains("btn-review-hw"))await baReview(b.dataset.id);
  if(b.classList.contains("btn-review-file"))await baOpenFile(window.baSubmissions.get(b.dataset.id));
- if(b.classList.contains("btn-review-status"))baDialog("Abgabe bewerten",'<label>Status<select name="status"><option value="eingereicht">Eingereicht</option><option value="geprüft">Geprüft</option><option value="angenommen">Angenommen</option><option value="überarbeiten">Überarbeiten</option></select></label>',async f=>{const {error}=await _supabase.from("course_submissions").update({status:f.get("status")}).eq("id",b.dataset.id);if(error)throw error;});
+ if(b.classList.contains("btn-review-status"))baOpenHomeworkReview(window.baSubmissions?.get(b.dataset.id));
  if(b.classList.contains("btn-course-file"))await baOpenFile(window.baMaterials.get(b.dataset.id));
  if(b.classList.contains("btn-delete-material")&&confirm("Material wirklich entfernen?")){const {error}=await _supabase.from("course_materials").delete().eq("id",b.dataset.id);if(error)throw error;openCourse(activeCourseId);}
  if(b.classList.contains("btn-delete-course-signal")&&confirm("Kurssignal entfernen?")){const {error}=await _supabase.from("course_signals").delete().eq("id",b.dataset.id);if(error)throw error;openCourse(activeCourseId);}
@@ -4233,39 +4319,45 @@ function setImage(img,placeholder,src){
   else{img.hidden=true; placeholder.hidden=false;}
 }
 
-/* Tutorials richten sich nach der bestätigten Rolle im TEST-Konto. */
+/* Hilfethemen nach den freigeschalteten Funktionen gliedern. */
 function renderRoleTutorial(){
   const title=$("tutorialTitle"),intro=$("tutorialIntro"),content=$("tutorialContent");
   if(!title||!intro||!content)return;
   const role=userRole;
-  const step=(heading,description)=>`<div class="tutorial-step"><h3>${heading}</h3><p>${description}</p></div>`;
-  title.textContent=role==="admin"?"📖 Administrator-Tutorial":role==="trainer"?"📖 Trainer-Tutorial":"📖 Benutzer-Tutorial";
-  intro.textContent=role==="admin"?"Alle Benutzer-, Trainer- und Administratorfunktionen":role==="trainer"?"Deine Benutzer- und Trainerfunktionen":"Deine Funktionen als normaler Benutzer";
-  let html="";
-  html+=step("📚 Lernen","Unter Lernen kannst du die Signalgruppen über „Signalgruppen auswählen“ aufklappen und einzeln anhaken. Mit „Alle auswählen“ markierst du alle Gruppen. Beantworte Kurzbezeichnung, Langbezeichnung und Bedeutung und prüfe deine Antwort. Über „Nur falsch beantwortete Signale“ kannst du gezielt üben.");
-  html+=step("📝 Prüfung","Wähle Signalgruppen und die Anzahl der Fragen aus. Starte die Prüfung und beantworte die Aufgaben. Über Prüfung abbrechen kannst du die laufende Prüfung mit Bestätigung beenden, ohne sie als abgeschlossene Prüfung zu zählen.");
-  html+=step("📊 Statistik","Unter Statistik siehst du deine beantworteten Fragen, Punkte und Prüfungsergebnisse. Dort kannst du auch deine Lernstatistik zurücksetzen.");
-  html+=step("🚦 Eigene Signale verwalten","In Verwaltung kannst du Signale mit Kurzbezeichnung, Langbezeichnung, Bedeutung und Kategorie anlegen. Bilder lassen sich über Kamera oder Galerie hinzufügen. Vorhandene Signale kannst du bearbeiten, einzeln oder mehrfach auswählen, teilen und löschen.");
-  html+=step("💾 Datensicherung","Mit „Daten exportieren“ lädst du deine Signale als JSON-Sicherung herunter. Über „Daten importieren“ kannst du eine Sicherung wieder einlesen. Ein erneuter Import kann Duplikate erzeugen.");
-  html+=step("👥 Freunde und Lerngruppen","Im Seitenmenü kannst du Freunde per E-Mail einladen und Anfragen annehmen. Neue Anfragen erscheinen mit einer Zahl bei Freunde. Unter Lerngruppen kannst du selbst Gruppen erstellen und Mitglieder einladen.");
-  html+=step("💬 Freundesnachrichten","Unter Freundesnachrichten schreibst du privat mit bestätigten Freunden. Neue Nachrichten erscheinen mit einer Zahl. Das Support- und Trainerpostfach bleibt getrennt.");
-  html+=step("🗂️ Karteikarten","Erstelle private Karteikartensätze, lerne sie und teile sie gezielt per E-Mail.");
-  html+=step("📨 Signale teilen","Beim Teilen eines Signals kannst du die E-Mail-Adresse eingeben. Bereits beim Tippen erscheinen Vorschläge aus deinen bestätigten Freunden.");
-  html+=step("🎓 An Kursen teilnehmen","Im Menü „Kurse“ findest du Kurse, denen du zugeordnet bist. Dort kannst du Lernmaterialien und Aufgaben ansehen und Hausaufgaben abgeben, sofern diese angeboten werden.");
-  html+=step("📬 Nachrichten, geteilte Signale und Support","Im Postfach liest du Nachrichten. Unter „Geteilte Signale“ kannst du empfangene Signale übernehmen. Im Support-Bereich kannst du Fragen, Probleme und Vorschläge senden.");
-  html+=step("🎓 Trainer-Status beantragen","Im Seitenmenü kannst du den Trainer-Status beantragen. Erst nach Freischaltung stehen die zusätzlichen Trainerfunktionen zur Verfügung.");
-  if(role==="trainer"||role==="admin"){
-    html+=step("🎓 Eigene Kurse erstellen","Unter „Kurse“ kannst du einen neuen Kurs anlegen, öffnen und Schüler per E-Mail hinzufügen. Im Kurs verwaltest du die Teilnehmer und Schulungsinhalte.");
-    html+=step("📄 Lernmaterial und Hausaufgaben","In deinen Kursen kannst du Aufgaben und Dokumente hochladen sowie Hausaufgaben mit Abgabefrist erstellen. Schüler können ihre Abgaben über den Kurs einreichen.");
-    html+=step("📢 Trainer-Nachrichten","Im Kurs kannst du Nachrichten und Bildschirm-Popups an Kursteilnehmer senden. Die zugehörigen Nachrichten findest du in der Kursansicht.");
-  }
-  if(role==="admin"){
-    html+=step("🛡️ Trainer-Anträge","In Verwaltung siehst du Anträge auf Trainer-Freischaltung. Du kannst sie bestätigen oder ablehnen.");
-    html+=step("📈 Nutzerstatistik","Im Administrationsbereich der Verwaltung findest du die Zahlen zu aktiven und registrierten Nutzern und kannst sie aktualisieren.");
-    html+=step("📨 Support verwalten","Unter Verwaltung kannst du eingegangene Support-Anfragen ansehen und beantworten.");
-    html+=step("📢 Bildschirm-Nachrichten senden","Über die Administrator-Funktion kannst du eine Nachricht an alle registrierten Nutzer oder an ausgewählte E-Mail-Adressen senden.");
-  }
-  content.innerHTML=html;
+  const step=(heading,body)=>`<article class="tutorial-step"><h4>${heading}</h4>${body}</article>`;
+  const group=(id,heading,children)=>`<section class="gc-tutorial-group" aria-labelledby="${id}"><h3 id="${id}">${heading}</h3><div class="gc-tutorial-grid">${children.join("")}</div></section>`;
+  const jump=(page,label)=>`<button type="button" class="gc-text-action" data-open-page="${page}">${label}</button>`;
+  title.textContent=role==="admin"?"Hilfe für Administratoren":role==="trainer"?"Hilfe für Ausbilder":"Hilfe für Lernende";
+  intro.textContent="Hier findest du Anleitungen zu den Funktionen, die für dein Konto verfügbar sind.";
+  const start=group("gcTutorialStart","Einrichten und anmelden",[
+    step("GleisCampus auf dem iPhone installieren",'<ol><li>Öffne diese GleisCampus-Seite in <strong>Safari</strong>.</li><li>Tippe auf <strong>Teilen</strong>. Je nach Safari-Ansicht findest du es zuerst unter <strong>Mehr (…)</strong>.</li><li>Wähle <strong>Zu Home-Bildschirm hinzufügen</strong>. Wenn <strong>Als Web-App öffnen</strong> angezeigt wird, schalte es ein. Tippe auf <strong>Hinzufügen</strong>.</li></ol><p>Starte GleisCampus anschließend über das Symbol auf deinem Home-Bildschirm. <a href="https://support.apple.com/de-de/guide/iphone/iphea86e5236/ios" target="_blank" rel="noopener noreferrer">Anleitung von Apple</a></p>'),
+    step("GleisCampus auf Android installieren",'<ol><li>Öffne diese GleisCampus-Seite in <strong>Chrome</strong>.</li><li>Tippe auf <strong>⋮</strong> neben der Adressleiste.</li><li>Wähle <strong>Installieren und Verknüpfung erstellen</strong> → <strong>Installieren</strong>. Je nach Version heißt der Eintrag <strong>App installieren</strong> oder <strong>Zum Startbildschirm hinzufügen</strong>.</li></ol><p>Öffne GleisCampus anschließend über das neue Symbol. Wird nur „Verknüpfung erstellen“ angeboten, kann sich die Seite weiter im Browser öffnen. <a href="https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid&amp;hl=de" target="_blank" rel="noopener noreferrer">Anleitung von Google</a></p>'),
+    step("Konto und Passwort",'<p>Neue Konten müssen zuerst ihre E-Mail-Adresse bestätigen. Unter <strong>Kontoeinstellungen</strong> änderst du dein Passwort oder deine E-Mail-Adresse. Beim Adresswechsel bestätigst du den Link sowohl im alten als auch im neuen Postfach. Bis dahin gilt die alte Adresse.</p><p>Passwort vergessen? Wähle auf der Anmeldeseite <strong>Passwort vergessen?</strong> und öffne den Link aus der E-Mail.</p>'+jump("accountSettings","Zu den Kontoeinstellungen"))
+  ]);
+  const learning=group("gcTutorialLearning","Lernen, Aufgaben und Prüfungen",[
+    step("Meine Aufgaben",'<p>Unter <strong>Lernen → Meine Aufgaben</strong> siehst du offene und überfällige Hausaufgaben sowie Aufgaben, die du überarbeiten sollst. Über <strong>Aufgabe öffnen</strong> gelangst du direkt zur passenden Aufgabe im Kurs.</p>'+jump("learningHub","Zur Lernübersicht")),
+    step("Hausaufgaben abgeben und Feedback lesen",'<p>Unter <strong>Kurse → Hausaufgaben</strong> findest du die Abgabefrist und deinen Status. Wenn dein Ausbilder Feedback hinterlegt hat, steht es an deiner Abgabe. Bei <strong>Überarbeitung nötig</strong> kannst du über <strong>Erneut einreichen</strong> deine Abgabe aktualisieren.</p>'+jump("courses","Zu meinen Kursen")),
+    step("Signale lernen",'<p>Öffne <strong>Lernen → Signale lernen</strong>, wähle Signalgruppen und bei Bedarf den Geltungsbereich. Du kannst Antworten selbst eingeben oder Auswahlaufgaben nutzen. Mit <strong>Nur falsch beantwortete Signale üben</strong> wiederholst du gezielt deine Fehler.</p>'),
+    step("Signalprüfung und Statistik",'<p>Unter <strong>Prüfung → Signalprüfung</strong> legst du Signalgruppen, Geltungsbereich und Fragenzahl fest. <strong>Prüfung abbrechen</strong> zählt nicht als abgeschlossene Prüfung. Ergebnisse findest du unter <strong>Statistik</strong>. „Statistik &amp; Fehlerliste zurücksetzen“ löscht auch deine Fehlerliste.</p>'),
+    step("Eigene Signale und Datensicherung",'<p>In <strong>Verwaltung</strong> kannst du eigene Signale mit Kategorien, Geltungsbereich und optionalem Bild anlegen. Unter <strong>Datensicherung</strong> exportierst oder importierst du deine Signale als JSON-Datei. Der Import ergänzt vorhandene Signale und kann Duplikate erzeugen.</p>'),
+    step("Karteikarten",'<p>Unter <strong>Karteikarten</strong> erstellst und lernst du private Kartensätze. Tippe beim Lernen auf eine Karte, um die Antwort zu sehen. Einen Kartensatz kannst du über <strong>Weitere Aktionen → Per E-Mail teilen</strong> gezielt freigeben.</p>')
+  ]);
+  const collaboration=group("gcTutorialTogether","Zusammen lernen und Hilfe bekommen",[
+    step("Freunde, Nachrichten und Lerngruppen",'<p>Unter <strong>Freunde</strong> findest du Einladungen und kannst Personen per E-Mail hinzufügen. Mit bestätigten Freunden schreibst du unter <strong>Nachrichten</strong>. Unter <strong>Lerngruppen</strong> kannst du Gruppen erstellen und Mitglieder einladen.</p>'),
+    step("Signale teilen und übernehmen",'<p>Wähle in <strong>Verwaltung</strong> ein oder mehrere eigene Signale und dann <strong>Teilen</strong>. Empfangene Signale findest du unter <strong>Geteilte Signale</strong> und kannst sie in deine Sammlung übernehmen.</p>'),
+    step("Postfach und Support",'<p>Im <strong>Postfach</strong> findest du Mitteilungen. Fragen, Probleme und Vorschläge kannst du im Bereich <strong>Support</strong> senden.</p>'),
+    ...(role==="user"?[step("Als Trainer bewerben",'<p>Wähle im Seitenmenü <strong>Als Trainer bewerben</strong>. Nach der Freigabe erscheinen die zusätzlichen Funktionen für Ausbilder.</p>')]:[])
+  ]);
+  const trainer=(role==="trainer"||role==="admin")?group("gcTutorialTrainer","Für Ausbilder",[
+    step("Kurse anlegen und Azubis hinzufügen",'<p>Öffne <strong>Kurse</strong>, erstelle einen Kurs und füge die Teilnehmer per E-Mail hinzu. Im Kurs kannst du Materialien, Hausaufgaben und Mitteilungen verwalten.</p>'),
+    step("Hausaufgaben zuweisen",'<p>Beim Erstellen wählst du <strong>Ganzer Kurs</strong> oder <strong>Einzelne Azubis</strong>. Du kannst eine Frist und eine Datei hinzufügen. Eine Einzelzuweisung erscheint nur bei den ausgewählten Azubis.</p>'),
+    step("Abgaben prüfen und Feedback geben",'<p>Öffne bei der Hausaufgabe <strong>Abgaben ansehen</strong> und wähle <strong>Bewertung &amp; Feedback</strong>. Setze den Status und schreibe bei Bedarf einen Kommentar unter <strong>Schriftliches Feedback</strong>. Setze <strong>Überarbeiten</strong>, wenn die Person erneut einreichen soll. Andere Lernende sehen weder die Abgabe noch den Kommentar.</p>')
+  ]):"";
+  const admin=role==="admin"?group("gcTutorialAdmin","Für Administratoren",[
+    step("Trainer-Anträge und Nutzerstatistik",'<p>In <strong>Verwaltung</strong> prüfst du Anträge auf Trainer-Freischaltung und findest die Übersicht über aktive und registrierte Nutzer.</p>'),
+    step("Support und Bildschirm-Nachrichten",'<p>In <strong>Verwaltung</strong> kannst du Support-Anfragen beantworten. Mit <strong>Bildschirm-Nachricht senden</strong> erreichst du alle oder ausgewählte registrierte Konten.</p>')
+  ]):"";
+  content.innerHTML=start+learning+collaboration+trainer+admin;
 }
 
 /* KARTEIKARTEN: private Sets, gezielte E-Mail-Freigabe */

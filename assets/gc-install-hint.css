@@ -1,0 +1,26 @@
+.gc-install-hint {
+  box-sizing: border-box;
+  width: min(100%, 30rem);
+  margin: 0 auto 1rem;
+  padding: 1rem;
+  border: 1px solid #3c5974;
+  border-radius: 16px;
+  background: #192b3d;
+  color: #f3f6fa;
+}
+.gc-install-hint[hidden],
+.gc-install-hint [hidden] {display: none !important;}
+.gc-install-top {display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .75rem;}
+.gc-install-icon {width: 40px; height: 40px; border-radius: 10px; object-fit: cover;}
+.gc-install-intro h2 {margin: 0; font-size: 1.05rem;}
+.gc-install-intro p {margin: .2rem 0 0; color: #c4d2df; font-size: .9rem;}
+.gc-install-hint .gc-install-dismiss {min-width: 44px; min-height: 44px; padding: 0; background: transparent; color: #e7f2ff; border: 1px solid #53718d; border-radius: 12px; font-size: 1.25rem;}
+.gc-install-options {margin-top: .55rem;}
+.gc-install-hint summary {min-height: 44px; padding-block: .65rem; cursor: pointer; color: #95cdff; font-weight: 700;}
+.gc-install-hint ol {padding-inline-start: 1.4rem; margin-block: .25rem .4rem; line-height: 1.55; font-size: .9rem; overflow-wrap: anywhere;}
+.gc-install-hint li + li {margin-top: .4rem;}
+.gc-install-hint .gc-install-native {min-height: 44px; margin-block: .25rem;}
+.gc-install-hint :is(button, summary):focus-visible {outline: 2px solid #92ceff; outline-offset: 3px;}
+@media (display-mode: standalone), (display-mode: minimal-ui), (display-mode: fullscreen), (display-mode: window-controls-overlay) {
+  .gc-install-hint {display: none !important;}
+}
