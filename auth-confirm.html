@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QSh3XybaCLh2BtMMSSzNTV+dC+w/i9hJNXqt6UUNaDo='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Kontobestätigung · GleisCampus</title><style>html{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#101722;color:#edf4ff}body{margin:0;padding:2rem 1rem}main{max-width:34rem;margin:10vh auto 0;padding:1.75rem;background:#1a2535;border:1px solid #334661;border-radius:1rem}h1{font-size:1.6rem;line-height:1.2}p{color:#c6d3e2}button{padding:.75rem 1rem;border:0;border-radius:.5rem;background:#94c8ff;color:#12243a;font:inherit;font-weight:700;cursor:pointer}a{color:#94c8ff}button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px}[hidden]{display:none}</style></head>
+<body><main><p>GLEISCAMPUS · KONTO</p><h1>Kontobestätigung</h1><p id="message" aria-live="polite">Dieser Link ist unvollständig. Öffne den vollständigen Link aus deiner E-Mail erneut.</p><button type="button" hidden>Bestätigen</button><p><a href="./">Zur Anmeldung</a></p><noscript>Bitte aktiviere JavaScript, um den Link zu bestätigen.</noscript></main>
+<script>(()=>{
+  'use strict';
+  const base='https://gcgk6cvkvj-a11y.github.io/Test-Bereich/';
+  const auth='https://ssvlryttjoeywtzzhnrw.supabase.co';
+  const p=new URLSearchParams(location.hash.slice(1));
+  const types={recovery:['Passwort zurücksetzen','Zum neuen Passwort','recovery'],email_change:['E-Mail-Wechsel bestätigen','Diese Adresse bestätigen','email']};
+  const type=p.get('type');
+  const hash=p.get('token_hash')||'';
+  history.replaceState(null,'',location.pathname);
+  const title=document.querySelector('h1'),notice=document.querySelector('#message'),proceed=document.querySelector('button');
+  if(location.href!==base+'auth-confirm.html'||!Object.hasOwn(types,type)||p.getAll('type').length!==1||p.getAll('token_hash').length!==1||!/^[a-f0-9]{40,128}$/i.test(hash))return;
+  const [caption,button,route]=types[type];
+  title.textContent=caption;
+  notice.textContent='Erst wenn du auf die Schaltfläche klickst, wird der einmalige Code verwendet.';
+  proceed.textContent=button;
+  proceed.hidden=false;
+  proceed.addEventListener('click',()=>{
+    proceed.disabled=true;
+    notice.textContent='Die Bestätigung wird geprüft …';
+    const target=new URL('/auth/v1/verify',auth);
+    target.search=new URLSearchParams({token:hash,type,redirect_to:base+'?auth='+route});
+    location.replace(target);
+  },{once:true});
+})();</script></body></html>
