@@ -26,7 +26,7 @@ small{display:block}footer{margin-top:1.6rem;color:var(--muted);padding-bottom:1
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0" defer></script>
 </head>
 <body>
-<header><img width="38" height="38" src="assets/gleiscampus-app-192.png" alt=""><div><strong>Gleis Campus</strong><small class="muted">Lernplattform für Eisenbahnausbildungen</small></div><a href="index.html">Zum Test-Login</a></header>
+<header><img width="38" height="38" src="assets/gleiscampus-app-192.png" alt=""><div><strong>Gleis Campus</strong><small class="muted">Lernplattform für Eisenbahnausbildungen</small></div><a id="personal-area" href="index.html?bereich=persoenlich" hidden>Persönlicher Bereich</a></header>
 <main>
 <section class="intro"><span class="chip">Test-Bereich · auf Einladung</span><h1>Schulbereich</h1><p class="muted">Kurse und Aufgaben zuweisen, Antworten einreichen und privates Feedback geben. Diese Vorschau ist nur für Testkonten. Bitte keine echten Teilnehmerdaten oder Ausbildungsunterlagen eingeben.</p></section>
 <p id="status" class="status" role="status" aria-live="polite"></p>
@@ -40,7 +40,10 @@ const app=document.querySelector('#app'), status=document.querySelector('#status
 const table=n=>'gc_pilot_'+n;
 const authUrl='https://ssvlryttjoeywtzzhnrw.supabase.co';
 const clientKey='sb_publishable_-8nCQeiNw-LbT2eF8o41rg_wcvq-TVk';
-let d, user=null, schoolId=null, generation=0, loading=false;
+let d, user=null, schoolId=null, generation=0, loading=false, authCheck=0, pendingUser=null;
+const personal=document.querySelector('#personal-area');
+const scopeLogin='index.html?bereich=schule#loginView';
+const recoveryKey='gleiscampus-recovery:'+authUrl;
 const roles={school_admin:'Schulverwaltung',trainer:'Ausbilder',learner:'Teilnehmer'};
 function el(tag,props,...children){
  const node=document.createElement(tag);
@@ -71,22 +74,58 @@ async function need(result,note='Daten konnten nicht geladen werden.'){
  const {data,error}=await result;if(error)throw new Error(note);return data;
 }
 function toggleBusy(v){app.setAttribute('aria-busy',String(v));loading=v;}
-function authView(){
- schoolId=null;user=null;++generation;toggleBusy(false);
- app.replaceChildren(section('Mit Testkonto anmelden',p('Die Schule und Rolle werden beim Einrichten des Testkontos zugewiesen. Hier gibt es keine öffentliche Registrierung.','muted'),
- form('Anmelden',[field('E-Mail-Adresse','email','input',{type:'email',autocomplete:'username',required:true}),field('Passwort','password','input',{type:'password',autocomplete:'current-password',required:true})],async f=>{
-  const result=await d.auth.signInWithPassword({email:String(f.get('email')).trim(),password:String(f.get('password'))});
-  if(result.error||!result.data.user)throw new Error('Anmeldung fehlgeschlagen. Prüfe E-Mail und Passwort deines Testkontos.');
-  user=result.data.user;await home();
- })));
+
+function signInAgain(){
+ ++authCheck;++generation;pendingUser=null;schoolId=null;user=null;personal.hidden=true;toggleBusy(false);
+ app.replaceChildren(section('Zum gemeinsamen Login',el('a',{href:scopeLogin},'Jetzt anmelden')));
+ location.replace(scopeLogin);
+}
+function sharedRecovery(session){
+ const raw=session?.access_token?.split('.')[1];if(!raw)return false;
+ try{
+  const id=JSON.parse(atob(raw.replace(/-/g,'+').replace(/_/g,'/'))).session_id;
+  if(!id)return false;
+  return ['sessionStorage','localStorage'].some(key=>{
+    try{const marker=JSON.parse(window[key].getItem(recoveryKey)||'null');
+    return marker?.id===session.user.id && marker?.sid===id;}catch{return false;}
+  });
+ }catch{return false;}
 }
 function logoutButton(){
  const b=button('Abmelden','outline');b.addEventListener('click',async ()=>{
   if(b.disabled)return;b.disabled=true;
   const r=await d.auth.signOut({scope:'local'});
   if(r.error){msg('Abmeldung fehlgeschlagen. Bitte erneut probieren.',true);b.disabled=false;return;}
-  msg('Abgemeldet.');authView();
+  if(user||pendingUser)signInAgain();
  });return b;
+}
+async function resolveScope(session){
+ if(!session?.user?.id){signInAgain();return;}
+ if(sharedRecovery(session)){location.replace('index.html?auth=recovery');return;}
+ const check=++authCheck;
+ pendingUser=session.user.id;
+ ++generation;schoolId=null;user=null;personal.hidden=true;
+ toggleBusy(true);msg();
+ app.replaceChildren(p('Dein Schulzugang wird geprüft …','muted'));
+ const signal=new AbortController();
+ const stop=setTimeout(()=>signal.abort(),8000);
+ let route;
+ try{const query=await d.rpc('gc_pilot_route').abortSignal(signal.signal);
+ if(!query.error)route=query.data;}catch{}finally{clearTimeout(stop);}
+ if(check!==authCheck)return;
+ toggleBusy(false);
+ if(route==='school'||route==='dual'){
+  user=session.user;personal.hidden=route!=='dual';await home();return;
+ }
+ if(route==='legacy'){
+  app.replaceChildren(section('Kein Schulzugang für dieses Konto',
+   p('Dein persönlicher Lernbereich bleibt verfügbar.','muted'),el('a',{href:'index.html?bereich=persoenlich'},'Zum persönlichen Bereich'),logoutButton()));
+  return;
+ }
+ const retry=button('Schulzugang erneut prüfen','outline');
+ retry.addEventListener('click',async ()=>{const {data}=await d.auth.getSession();await resolveScope(data?.session);});
+ app.replaceChildren(section(route==='locked'?'Kein aktiver Schulzugang':'Schulzugang nicht verfügbar',
+ p(route==='locked'?'Für dieses Konto ist aktuell keine Schule freigeschaltet.':'Die Verbindung konnte nicht geprüft werden. Probiere es erneut.','muted'),el('div',{class:'row'},retry,logoutButton())));
 }
 async function home(preferred=null,feedback=''){
  const ident=++generation;msg(feedback);toggleBusy(true);
@@ -192,10 +231,10 @@ function download(name,data,type='application/octet-stream'){
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
 async function getFile(s,sub,b){
- b.disabled=true;msg();const org=schoolId;
+ b.disabled=true;msg();const org=schoolId,owner=user?.id;
  try{
   const f=await need(d.from(table('attachments')).select('filename,payload').eq('school_id',s.id).eq('submission_id',sub.id).single(),'Datei nicht verfügbar.');
-  if(schoolId===org)download(f.filename,hexDecode(f.payload));
+  if(schoolId===org&&user?.id===owner)download(f.filename,hexDecode(f.payload));
  }catch(e){if(schoolId===org)msg(e.message,true);}finally{b.disabled=false;}
 }
 async function collect(t,cols,school,sort) {
@@ -209,7 +248,7 @@ async function collect(t,cols,school,sort) {
  return result;
 }
 async function exportSchool(s,b){
- b.disabled=true;msg();
+ b.disabled=true;msg();const owner=user?.id;
  try{
   const [members,courses,assignments,submissions,feedback,attachments]=await Promise.all([
    collect('memberships','user_id,display_label,role',s.id,'user_id'),
@@ -220,11 +259,11 @@ async function exportSchool(s,b){
   if(attachments.length>20)throw new Error('Für mehr als 20 Testdateien ist ein betreuter Export nötig.');
   const files=[];
   for(const a of attachments){
-   if(schoolId!==s.id)return;
+   if(schoolId!==s.id||user?.id!==owner)return;
    const data=await need(d.from(table('attachments')).select('payload').eq('school_id',s.id).eq('submission_id',a.submission_id).single(),'Export fehlgeschlagen.');
    files.push({...a,encoding:'hex',content:data.payload.slice(2)});
   }
-  if(schoolId===s.id){
+  if(schoolId===s.id&&user?.id===owner){
    const report={format:'gleis-campus-schulpilot/v1',generated_at:new Date().toISOString(),school:{id:s.id,title:s.title},members,courses,assignments,submissions,feedback,files};
    download('gleis-campus-schulpilot-'+s.id+'.json',JSON.stringify(report,null,2),'application/json;charset=utf-8');msg('Schul-Pilotdaten exportiert.');
   }
@@ -232,8 +271,17 @@ async function exportSchool(s,b){
 }
 (async()=>{
  if(!window.supabase?.createClient){msg('Die Anmeldung konnte nicht geladen werden. Bitte lade die Seite neu.',true);app.replaceChildren();return;}
- d=window.supabase.createClient(authUrl,clientKey,{auth:{storageKey:'gc-school-pilot-session-v1',detectSessionInUrl:false}});
- const {data}=await d.auth.getSession();if(data?.session?.user){user=data.session.user;await home();}else authView();
+ d=window.supabase.createClient(authUrl,clientKey,{auth:{detectSessionInUrl:false}});
+ try{localStorage.removeItem('gc-school-pilot-session-v1');}catch{}
+ window.addEventListener('pagehide',e=>{if(e.persisted){app.replaceChildren();personal.hidden=true;}});
+ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+ d.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT')setTimeout(()=>{if(user||pendingUser)signInAgain();},0);
+  if(event==='PASSWORD_RECOVERY')setTimeout(()=>{app.replaceChildren();location.replace('index.html?auth=recovery');},0);
+  if(event==='SIGNED_IN'&&session?.user?.id&&pendingUser&&session.user.id!==pendingUser)
+   setTimeout(()=>resolveScope(session),0);
+ });
+ const {data}=await d.auth.getSession();await resolveScope(data?.session);
 })().catch(()=>{msg('Anmeldung nicht verfügbar. Bitte lade die Seite neu.',true);app.replaceChildren();});
 });
 </script>

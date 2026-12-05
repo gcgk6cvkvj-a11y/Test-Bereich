@@ -374,7 +374,7 @@ nav#mainNav button.active{color:var(--accent);background:rgba(72,166,255,.12);bo
 .gc-auth-pills span{border:1px solid rgba(72,166,255,.35);background:rgba(11,24,37,.62);
  color:#eaf4fc;padding:8px 11px;border-radius:999px;font-size:12px;font-weight:650;
  backdrop-filter:blur(8px)}
-#authPanel #loginView,#authPanel #registerView,#authPanel #forgotView,#authPanel #newPasswordView{
+#authPanel #loginView,#authPanel #registerView,#authPanel #forgotView,#authPanel #newPasswordView,#authPanel #gcAccessView{
  position:relative;z-index:1;padding:24px!important}
 #authPanel h2{font-size:clamp(25px,4vw,31px);font-weight:850;letter-spacing:-.035em;margin:0 0 8px}
 #authPanel label{margin-top:15px;color:#b9c9d8;font-weight:650}
@@ -393,7 +393,7 @@ button:hover:not(:disabled){border-color:#527493;box-shadow:0 5px 16px rgba(0,0,
  .gc-auth-brandline strong{font-size:18px}
  .gc-auth-hero-copy h1{font-size:34px}
  .gc-auth-hero-copy p{font-size:15px}
- #authPanel #loginView,#authPanel #registerView,#authPanel #forgotView,#authPanel #newPasswordView{padding:20px!important}
+ #authPanel #loginView,#authPanel #registerView,#authPanel #forgotView,#authPanel #newPasswordView,#authPanel #gcAccessView{padding:20px!important}
 }
 
 
@@ -1392,6 +1392,7 @@ textarea{min-height:110px}
   <div class="gc-sidebar-footer">
     <div id="trainerStatusContainer" class="gc-trainer-status"></div>
     <small id="sidebarUserEmail" class="muted gc-sidebar-email"></small>
+    <a id="gcSchoolAreaLink" href="./schulbereich.html" hidden>Zum Schulbereich</a>
   </div>
 </aside>
 
@@ -1465,6 +1466,7 @@ textarea{min-height:110px}
   </div>
   <form id="loginView">
     <h2>Anmelden</h2>
+    <p class="muted" id="gcSchoolSigninHint" hidden>Hier meldest du dich auch für den Schulbereich an. Nutze das zugewiesene Testkonto.</p>
     <label for="loginEmail">E-Mail Adresse</label>
     <input type="email" id="loginEmail" name="email" placeholder="deine@email.de" autocomplete="username" required>
     <label for="loginPassword">Passwort</label>
@@ -1475,6 +1477,13 @@ textarea{min-height:110px}
     <p class="muted" style="text-align:center;font-size:13px;">Noch keinen Zugang?</p>
     <button type="button" id="showRegisterBtn" style="width:100%;">Registrieren</button>
   </form>
+
+  <div id="gcAccessView" hidden>
+    <h2>Zugang zum Test-Bereich</h2>
+    <p class="gc-auth-message" id="gcAccessStatus" role="status"></p>
+    <button type="button" class="primary" id="gcRetryAccess">Zugang erneut prüfen</button>
+    <button type="button" class="link-btn" id="gcSignoutAccess">Abmelden</button>
+  </div>
 
   <div id="registerView" hidden>
     <h2>Konto registrieren</h2>
@@ -2287,7 +2296,11 @@ const gcAuthFlow=gcAuthLanding.searchParams.get("auth");
 const gcAuthLinkError=gcAuthLanding.searchParams.has("error")||gcAuthFragment.has("error");
 const gcRecoveryArrival=gcAuthFragment.get("type")==="recovery" && gcAuthFragment.has("access_token");
 const gcRecoveryKey="gleiscampus-recovery:"+SUPABASE_URL;
+const gcRequestedArea=gcAuthLanding.searchParams.get("bereich");
 let gcRecoveryUserId=null;
+let gcRouteCheck=0;
+let gcRoutingUserId=null;
+let gcLogoutInProgress=false;
 function gcAuthSessionId(session){
   try{
     const part=session.access_token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
@@ -2299,7 +2312,24 @@ const _supabase=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 _supabase.auth.onAuthStateChange((event,session)=>{
   if(event==="PASSWORD_RECOVERY"&&gcRecoveryArrival&&session?.user?.id){
     gcRecoveryUserId=session.user.id;
-    try{sessionStorage.setItem(gcRecoveryKey,JSON.stringify({id:gcRecoveryUserId,sid:gcAuthSessionId(session),exp:Math.min(Date.now()+15*60*1000,(session.expires_at||Infinity)*1000)}));}catch{}
+    const recovery=JSON.stringify({id:gcRecoveryUserId,sid:gcAuthSessionId(session),exp:Math.min(Date.now()+15*60*1000,(session.expires_at||Infinity)*1000)});
+    try{sessionStorage.setItem(gcRecoveryKey,recovery);}catch{}
+    try{localStorage.setItem(gcRecoveryKey,recovery);}catch{}
+  }
+  if(event==="SIGNED_OUT"){
+    ++gcRouteCheck;
+    setTimeout(()=>{
+      if(!gcLogoutInProgress&&(currentUser||gcRoutingUserId))gcRenderSignedOut();
+    },0);
+  }
+  if(event==="SIGNED_IN"&&session?.user?.id){
+    setTimeout(()=>{
+      const previous=currentUser?.id||gcRoutingUserId;
+      if(previous&&previous!==session.user.id){
+        gcRenderSignedOut();
+        location.reload();
+      }
+    },0);
   }
 });
 
@@ -2494,7 +2524,7 @@ async function loadRegisteredUsersList(){
 
 /* AUTHENTIFIZIERUNG & TRAINER-STATUS */
 function switchAuthView(viewName){
-  ["loginView","registerView","forgotView","newPasswordView"].forEach(id=>{
+  ["loginView","registerView","forgotView","newPasswordView","gcAccessView"].forEach(id=>{
     $(id).hidden=(id!==viewName);
   });
 }
@@ -2510,9 +2540,9 @@ async function handleLogin(event){
   try{
     const {data,error}=await _supabase.auth.signInWithPassword({email,password});
     if(error)return notify("Login fehlgeschlagen: "+error.message);
-    currentUser=data.user;
-    initUserSession();
-    notify("Erfolgreich angemeldet!");
+    if(!data.session)throw new Error("Keine Sitzung erhalten.");
+    gcForgetRecovery();
+    if(await gcRouteSession(data.session)==="legacy"&&gcRequestedArea!=="schule")notify("Erfolgreich angemeldet!");
   }catch{
     notify("Anmeldung fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.");
   }finally{button.disabled=false;}
@@ -2542,6 +2572,19 @@ async function handleRegister(){
 }
 
 async function handleLogout(message="Erfolgreich abgemeldet."){
+  gcLogoutInProgress=true;
+  ++gcRouteCheck;
+  try{
+    const {error}=await _supabase.auth.signOut();
+    if(error){notify("Die Abmeldung ist fehlgeschlagen. Bitte versuche es erneut.");return;}
+    gcRenderSignedOut(message);
+  }catch{notify("Die Abmeldung ist fehlgeschlagen. Bitte versuche es erneut.");}
+  finally{gcLogoutInProgress=false;}
+}
+function gcRenderSignedOut(message="Erfolgreich abgemeldet."){
+  ++gcRouteCheck;
+  gcRoutingUserId=null;
+  $("gcSchoolAreaLink").hidden=true;
   gcClearHomeworkOverview();
   gcClearTrainerReviewQueue();
   if(activityInterval){
@@ -2549,7 +2592,6 @@ async function handleLogout(message="Erfolgreich abgemeldet."){
     activityInterval=null;
   }
 
-  await _supabase.auth.signOut();
   currentUser=null;gcAccountIsAdmin=false;userRole="user";renderRoleTutorial();
   if(friendRefreshTimer){clearInterval(friendRefreshTimer);friendRefreshTimer=null;}
   confirmedFriendEmails=[];
@@ -2611,14 +2653,22 @@ async function gcRequestReset(){
 function gcForgetRecovery(){
   gcRecoveryUserId=null;
   try{sessionStorage.removeItem(gcRecoveryKey);}catch{}
+  try{localStorage.removeItem(gcRecoveryKey);}catch{}
+}
+function gcRecoveryMarker(session){
+  if(!session?.user?.id)return null;
+  const sid=gcAuthSessionId(session);
+  if(!sid)return null;
+  for(const storageName of ["sessionStorage","localStorage"]){
+    try{
+      const marker=JSON.parse(window[storageName].getItem(gcRecoveryKey)||"null");
+      if(marker?.sid===sid&&marker.id===session.user.id)return marker;
+    }catch{}
+  }
+  return null;
 }
 function gcRecoveryMatches(session){
-  if(!session?.user?.id)return false;
-  if(gcRecoveryUserId===session.user.id)return true;
-  try{
-    const marker=JSON.parse(sessionStorage.getItem(gcRecoveryKey)||"null");
-    return Boolean(marker?.sid && marker.sid===gcAuthSessionId(session) && marker.id===session.user.id && marker.exp>Date.now());
-  }catch{return false;}
+  return Boolean(session?.user?.id&&(gcRecoveryUserId===session.user.id||gcRecoveryMarker(session)?.exp>Date.now()));
 }
 function gcClearCallback(){
   const clean=new URL(location.href);
@@ -2690,6 +2740,11 @@ async function checkSession(){
   if(gcRecoveryMatches(session)){
     gcClearCallback();switchAuthView("newPasswordView");$("newPasswordInput").focus();return;
   }
+  if(gcRecoveryMarker(session)){
+    await handleLogout("Fordere bitte einen neuen Link zum Zurücksetzen deines Passworts an.");
+    gcClearCallback();switchAuthView("forgotView");
+    gcAuthMessage("forgotMessage","Der Link ist ungültig oder abgelaufen. Fordere einen neuen an.",true);return;
+  }
   if(gcAuthFlow==="recovery"||gcRecoveryArrival){
     gcClearCallback();switchAuthView("forgotView");gcAuthMessage("forgotMessage","Der Link ist ungültig oder abgelaufen. Fordere einen neuen Link an.",true);return;
   }
@@ -2701,12 +2756,40 @@ async function checkSession(){
     gcClearCallback();
     notify("Wenn du beide E-Mail-Links bestätigt hast, kannst du dich mit der neuen Adresse anmelden.");
   }
-  if(session){
-    currentUser=session.user;
-    initUserSession();
-  }
+  if(session)await gcRouteSession(session);
 }
 
+async function gcRouteSession(session){
+  if(!session?.user?.id)return null;
+  const sequence=++gcRouteCheck;
+  gcRoutingUserId=session.user.id;
+  const pending="Dein Zugang wird geprüft …";
+  switchAuthView("gcAccessView");
+  gcAuthMessage("gcAccessStatus",pending);
+  $("gcRetryAccess").disabled=true;
+  let route;
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),8000);
+  try{
+    const response=await _supabase.rpc("gc_pilot_route").abortSignal(controller.signal);
+    if(!response.error)route=response.data;
+  }catch{}finally{clearTimeout(timeout);}
+  if(sequence!==gcRouteCheck)return null;
+  $("gcRetryAccess").disabled=false;
+  if(route==="school"||(route==="dual"&&gcRequestedArea!=="persoenlich")){
+    location.replace("./schulbereich.html");
+    return "school";
+  }
+  if(route==="legacy"||route==="dual"){
+    $("gcSchoolAreaLink").hidden=route!=="dual";
+    currentUser=session.user;
+    initUserSession().catch(error=>console.error("Sitzung konnte nicht vollständig geladen werden",error));
+    if(gcRequestedArea==="schule"&&route==="legacy")notify("Dieses Konto hat noch keinen Schulzugang. Du bist im persönlichen Bereich.");
+    return "legacy";
+  }
+  gcAuthMessage("gcAccessStatus",route==="locked"?"Für dieses Konto ist kein aktiver Schulzugang hinterlegt.":"Dein Zugang konnte gerade nicht geprüft werden. Prüfe deine Verbindung und versuche es erneut.",true);
+  return null;
+}
 
 async function initUserSession(){
   const signedInId=currentUser?.id;
@@ -4920,6 +5003,11 @@ function initEvents(){
   $("backToLoginFromForgot").addEventListener("click",()=>switchAuthView("loginView"));
 
   $("loginView").addEventListener("submit",handleLogin);
+$("gcSchoolSigninHint").hidden=gcRequestedArea!=="schule";
+$("gcRetryAccess").addEventListener("click",()=>checkSession());
+$("gcSignoutAccess").addEventListener("click",()=>handleLogout());
+window.addEventListener("pagehide",e=>{if(e.persisted){$("appMain").hidden=true;$("mainNav").hidden=true;}});
+window.addEventListener("pageshow",e=>{if(e.persisted)location.reload();});
   $("registerBtn").addEventListener("click",handleRegister);
   $("logoutBtn").addEventListener("click",handleLogout);
 
