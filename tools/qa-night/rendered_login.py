@@ -24,8 +24,14 @@ MOCK_SDK = r"""
     email: 'learn@campus-smoke.invalid'
   };
   window.qaSignInRequests = 0;
-  let session = null;
+  const fakeRecovery = location.hash === "#type=recovery&access_token=qa-recovery-fixture";
+  const marker = btoa(JSON.stringify({session_id:"synthetic-recovery-session"}));
+  let session = fakeRecovery ? {user:identity, access_token:"offline-only."+marker+".not-signed",
+    expires_at:Math.floor(Date.now()/1000)+3600} : null;
   let listener = null;
+  window.qaPasswordUpdates = 0;
+  window.qaSignOuts = 0;
+  window.qaResetCalls = [];
   const empty = {data: [], error: null, count: 0};
   function result(payload) {
     return {
@@ -68,6 +74,7 @@ MOCK_SDK = r"""
       getSession: async () => ({data:{session},error:null}),
       onAuthStateChange(fn) {
         listener = fn;
+        if(fakeRecovery) queueMicrotask(()=>listener?.("PASSWORD_RECOVERY",session));
         return {data:{subscription:{unsubscribe(){listener=null;}}}};
       },
       async signInWithPassword({email,password}) {
@@ -80,7 +87,19 @@ MOCK_SDK = r"""
         if (listener) listener('SIGNED_IN',session);
         return {data:{session,user:identity},error:null};
       },
+      updateUser: async ({password}) => {
+        if(!fakeRecovery || !session || password !== "a-fake-new-password") {
+          return {error:{code:"validation_failed"}};
+        }
+        ++window.qaPasswordUpdates;
+        return {data:{user:identity},error:null};
+      },
+      resetPasswordForEmail: async (email,options) => {
+        window.qaResetCalls.push({email,redirectTo:options.redirectTo});
+        return email.startsWith("unknown") ? {error:{code:"user_not_found"}} : {error:null};
+      },
       signOut: async () => {
+        ++window.qaSignOuts;
         session = null;
         if (listener) listener('SIGNED_OUT',null);
         return {error:null};
@@ -106,6 +125,7 @@ def main():
     parser.add_argument("--assets", required=True, type=Path)
     parser.add_argument("--browser", required=True, type=Path)
     parser.add_argument("--expected-sha")
+    parser.add_argument("--include-recovery", action="store_true")
     args = parser.parse_args()
     original = args.html.read_bytes()
     blob_sha = hashlib.sha1(b"blob " + str(len(original)).encode() + b"\0" + original).hexdigest()
@@ -174,6 +194,62 @@ def main():
             expect(page.locator("#gcSchoolAreaLink")).to_be_hidden()
             context.close()
             print("PASS " + label + ": invalid input blocked, valid Enter signed in, synthetic lesson opened, no overflow")
+        if args.include_recovery:
+            def recovery_page(path):
+                c = browser.new_context(**pw.devices["iPhone 13"], locale="de-DE", service_workers="block")
+                c.route("**/*", offline)
+                p = c.new_page()
+                p.on("pageerror", lambda error: errors.append(str(error)))
+                p.goto(FAKE_SITE + path, wait_until="domcontentloaded")
+                return c, p
+
+            recovery_path = "?auth=recovery#type=recovery&access_token=qa-recovery-fixture"
+            context, page = recovery_page(recovery_path)
+            expect(page.locator("#newPasswordView")).to_be_visible(timeout=5000)
+            expect(page.locator("#newPasswordInput")).to_be_focused()
+            expect(page.locator("#gcInstallHint")).to_be_hidden()
+            expect(page.locator("#appMain")).to_be_hidden()
+            assert not urlsplit(page.url).query and not urlsplit(page.url).fragment, "Callback URL still carries state"
+            page.locator("#newPasswordInput").fill("a-fake-new-password")
+            page.locator("#newPasswordConfirm").fill("a-fake-mismatch-password")
+            page.locator("#saveNewPasswordBtn").click()
+            expect(page.locator("#recoveryMessage")).to_contain_text("stimmen nicht überein")
+            assert page.evaluate("window.qaPasswordUpdates") == 0
+            page.locator("#newPasswordConfirm").fill("a-fake-new-password")
+            page.locator("#newPasswordConfirm").press("Enter")
+            expect(page.locator("#loginView")).to_be_visible()
+            assert page.evaluate("window.qaPasswordUpdates") == 1
+            assert page.evaluate("window.qaSignOuts") == 1
+            expect(page.locator("#appMain")).to_be_hidden()
+            context.close()
+            print("PASS recovery: focus, callback URL cleaned, mismatch refused, synthetic save and logout")
+
+            context, page = recovery_page(recovery_path)
+            expect(page.locator("#newPasswordView")).to_be_visible(timeout=5000)
+            page.locator("#cancelRecoveryBtn").click()
+            expect(page.locator("#loginView")).to_be_visible()
+            assert page.evaluate("window.qaPasswordUpdates") == 0
+            assert page.evaluate("window.qaSignOuts") == 1
+            context.close()
+            print("PASS recovery cancellation signs out without changing password")
+
+            messages = []
+            for email in ["unknown@campus-smoke.invalid", "learn@campus-smoke.invalid"]:
+                context, page = recovery_page("?auth=recovery&error=access_denied&error_code=otp_expired")
+                expect(page.locator("#forgotView")).to_be_visible(timeout=5000)
+                expect(page.locator("#forgotMessage")).to_contain_text("ungültig oder abgelaufen")
+                expect(page.locator("#appMain")).to_be_hidden()
+                expect(page.locator("#gcInstallHint")).to_be_hidden()
+                page.locator("#forgotEmail").fill(email)
+                page.locator("#sendResetBtn").click()
+                expect(page.locator("#forgotMessage")).to_contain_text("Wenn ein Konto zu dieser Adresse existiert")
+                messages.append(page.locator("#forgotMessage").inner_text())
+                reset_calls = page.evaluate("window.qaResetCalls")
+                assert reset_calls == [{"email":email,"redirectTo":FAKE_SITE + "?auth=recovery"}]
+                context.close()
+            assert messages[0] == messages[1], "Different public message for unknown account"
+            print("PASS expired recovery: safe recovery view and neutral mocked reset response")
+
         browser.close()
     assert not errors, "Browser JS errors: " + repr(errors)
     assert not blocked, "Browser attempted a live/non-GET request (blocked): " + repr(blocked)
