@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101722">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/gleiscampus-app-192.png">
+  <title>GleisCampus als Web-App installieren · Hilfe zum Test-Bereich</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101722;--panel:#192638;--quiet:#142131;--border:#37506a;--text:#f0f5fc;--soft:#bfcbda;--accent:#92cfff;--warm:#ffda8b;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at 75% 0%,#1a324a 0,transparent 58rem),var(--bg);color:var(--text);font-size:1rem;line-height:1.55}
+    a{color:var(--accent);text-decoration-thickness:.1em;text-underline-offset:.18em;overflow-wrap:anywhere}
+    a:hover{text-decoration-thickness:.15em}
+    a:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:.2rem}
+    .frame{width:min(100%,68rem);margin-inline:auto;padding-inline:clamp(1rem,4vw,2.5rem)}
+    header{padding-block:clamp(1rem,4vw,2rem)}
+    header .frame{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.45rem 1rem}
+    .brand,.back{display:inline-flex;align-items:center;gap:.6rem;min-height:44px}
+    .brand{font-weight:750}.brand img{border-radius:8px;display:block}
+    .back{font-weight:650}
+    main{padding-block:0 2.5rem}
+    .hero{padding-block:1.35rem 1.65rem;max-width:48rem}
+    .eyebrow{display:inline-block;margin:0 0 .45rem;border:1px solid #756342;border-radius:999px;padding:.2rem .65rem;background:#3d3221;color:var(--warm);font-size:.77rem;font-weight:750;letter-spacing:.07em;text-transform:uppercase}
+    h1,h2,h3,p{margin:0}.hero p:not(.eyebrow){margin-top:.65rem}
+    h1{max-width:19ch;font-size:clamp(2rem,6vw,3.8rem);line-height:1.13;letter-spacing:-.03em}
+    h2{font-size:1.4rem;line-height:1.25}h3{font-size:1.07rem;line-height:1.35}
+    .subtle,.muted{color:var(--soft)}
+    .device-nav{display:flex;flex-wrap:wrap;gap:.6rem;margin-block:1.1rem .25rem}
+    .device-nav a,.back-bottom{display:inline-flex;align-items:center;min-height:44px;padding:.45rem .8rem;border:1px solid #5783a8;background:#20384e;border-radius:.65rem;font-weight:700}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+    .panel{min-width:0;border:1px solid var(--border);background:var(--panel);border-radius:1rem;padding:clamp(1rem,4vw,1.45rem);box-shadow:0 .5rem 1.4rem #07111c44;scroll-margin-top:1rem}
+    .panel:target{outline:2px solid var(--accent);outline-offset:3px}
+    .label{margin-bottom:.4rem;color:var(--accent);font-size:.8rem;font-weight:750;text-transform:uppercase;letter-spacing:.075em}
+    .steps{padding-inline-start:1.55rem;margin-block:1rem 0}
+    .steps li{padding-inline-start:.26rem}.steps li::marker{font-weight:750;color:var(--accent)}
+    .steps li+li{margin-top:.65rem}
+    .tip{margin-top:1rem;padding:.7rem .8rem;border-radius:.6rem;border-left:3px solid #6192b7;background:var(--quiet);color:var(--soft)}
+    .troubleshoot{margin-top:1rem}.troubleshoot h2{margin-bottom:.5rem}
+    details{border-top:1px solid var(--border)}
+    details:first-of-type{margin-top:.8rem}
+    summary{cursor:pointer;min-height:44px;padding:.65rem .15rem;color:var(--text);font-weight:700;overflow-wrap:anywhere}
+    details p{padding:0 .15rem .8rem;color:var(--soft)}
+    .environments{margin-top:1rem;border-color:#756342;background:#282719}.environments h2{color:var(--warm)}
+    .environments p{margin-top:.65rem}
+    footer{border-top:1px solid var(--border);padding-block:1.15rem 2rem;color:var(--soft)}
+    .sources{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;margin:.5rem 0 1rem;padding:0;list-style:none}
+    .sources a{display:inline-flex;align-items:center;min-height:44px}
+    @media(max-width:46rem){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="frame">
+      <div class="brand"><img src="./assets/gleiscampus-app-192.png" alt="" width="34" height="34"><span>GleisCampus Hilfe</span></div>
+      <a class="back" href="./">← Zum Test-Bereich</a>
+    </div>
+  </header>
+  <main class="frame" id="inhalt">
+    <div class="hero">
+      <p class="eyebrow">Installationshilfe · Test-Bereich</p>
+      <h1>GleisCampus als Web-App installieren</h1>
+      <p class="subtle">Öffne GleisCampus direkt über ein Symbol auf deinem Startbildschirm. Du brauchst keinen App Store und kannst den Browser auch weiterhin benutzen.</p>
+      <nav class="device-nav" aria-label="Anleitung nach Gerät">
+        <a href="#iphone">iPhone und iPad</a>
+        <a href="#android">Android</a>
+        <a href="#hilfe">Wenn es nicht klappt</a>
+      </nav>
+    </div>
+
+    <div class="grid">
+      <section class="panel" id="iphone" aria-labelledby="iphone-title">
+        <p class="label">iPhone und iPad</p>
+        <h2 id="iphone-title">In Safari hinzufügen</h2>
+        <ol class="steps">
+          <li>Öffne die gewünschte GleisCampus-Startseite in <strong>Safari</strong>, nicht diese Hilfeseite.</li>
+          <li>Tippe auf <strong>Teilen</strong>. Je nach Layout steckt die Funktion im Menü <strong>Mehr</strong> (…).</li>
+          <li>Scrolle im Menü nach unten und wähle <strong>Zu Home-Bildschirm hinzufügen</strong>.</li>
+          <li>Schalte <strong>Als Web-App öffnen</strong> ein, falls Safari es anbietet. Tippe auf <strong>Hinzufügen</strong>.</li>
+        </ol>
+        <p class="tip">Öffne GleisCampus künftig über das neue Symbol auf deinem Home-Bildschirm.</p>
+      </section>
+
+      <section class="panel" id="android" aria-labelledby="android-title">
+        <p class="label">Android</p>
+        <h2 id="android-title">In Chrome installieren</h2>
+        <ol class="steps">
+          <li>Rufe die gewünschte GleisCampus-Startseite in <strong>Chrome</strong> auf, nicht diese Hilfeseite.</li>
+          <li>Wenn GleisCampus <strong>App installieren</strong> anzeigt, tippe darauf und bestätige im Browser. Sonst öffne das <strong>Dreipunkt-Menü</strong> (⋮).</li>
+          <li>Wähle <strong>Installieren und Verknüpfung erstellen</strong> → <strong>Installieren</strong>. Je nach Chrome-Version heißt der Eintrag auch <strong>App installieren</strong> oder <strong>Zum Startbildschirm hinzufügen</strong>.</li>
+          <li>Bestätige die Installation und öffne GleisCampus über das neue Symbol.</li>
+        </ol>
+        <p class="tip">Wird nur <strong>Verknüpfung erstellen</strong> angeboten, startet das Symbol die Webseite gegebenenfalls im Browser statt in einem eigenen App-Fenster.</p>
+      </section>
+    </div>
+
+    <section class="panel troubleshoot" id="hilfe" aria-labelledby="hilfe-title">
+      <h2 id="hilfe-title">Wenn es nicht klappt</h2>
+      <details>
+        <summary>Der Link wurde in Instagram oder einer anderen App geöffnet.</summary>
+        <p>Öffne das Menü des eingebauten Browsers und wähle, falls vorhanden, <strong>Im Browser öffnen</strong>. Ist das nicht möglich, kopiere die Adresse und öffne sie direkt in Safari (iPhone/iPad) oder Chrome (Android). Führe erst dort die Schritte aus.</p>
+      </details>
+      <details>
+        <summary>Der Menüpunkt zur Installation fehlt.</summary>
+        <p>In Safari findest du den Eintrag unter Umständen ganz unten bei <strong>Aktionen bearbeiten</strong>. In Chrome kann der Name je nach Version abweichen. Prüfe, dass du auf der GleisCampus-Startseite bist, und probiere es in einem normalen Tab statt im privaten Modus. Ist nur eine Verknüpfung verfügbar, kannst du sie nutzen oder GleisCampus wie gewohnt im Browser öffnen.</p>
+      </details>
+      <details>
+        <summary>Das Symbol öffnet GleisCampus im Browser.</summary>
+        <p>Dann hast du wahrscheinlich eine Verknüpfung hinzugefügt. Öffne GleisCampus erneut im passenden Browser und wähle diesmal die Installation oder <strong>Als Web-App öffnen</strong>, sofern der Browser das anbietet.</p>
+      </details>
+      <details>
+        <summary>Kann ich GleisCampus ohne Internet nutzen?</summary>
+        <p>Nein. Die Installation ist ein schneller Zugang, kein Offline-Download. Anmeldung, Kurse und andere Funktionen brauchen eine Internetverbindung.</p>
+      </details>
+    </section>
+
+    <section class="panel environments" aria-labelledby="umgebung-title">
+      <h2 id="umgebung-title">Test-Bereich oder Live?</h2>
+      <p>Diese Hilfe liegt im <strong>Test-Bereich</strong>. Für den regulären Unterricht öffne <a href="https://gleiscampus.de/">gleiscampus.de</a> und füge diese Adresse hinzu. Für Tests gehst du zurück zur <a href="./">Startseite des Test-Bereichs</a> und installierst von dort. Die Installation wechselt nicht zwischen beiden Umgebungen.</p>
+    </section>
+  </main>
+  <footer>
+    <div class="frame">
+      <p>Offizielle Browser-Hilfe:</p>
+      <ul class="sources">
+        <li><a href="https://support.apple.com/de-de/guide/iphone/iphea86e5236/ios" rel="noreferrer">Apple: Web-App in Safari hinzufügen</a></li>
+        <li><a href="https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid&amp;hl=de-DE" rel="noreferrer">Google: Web-Apps in Chrome installieren</a></li>
+      </ul>
+      <a class="back-bottom" href="./">← Zurück zu GleisCampus im Test-Bereich</a>
+    </div>
+  </footer>
+</body>
+</html>
