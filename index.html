@@ -1280,6 +1280,27 @@ textarea{min-height:110px}
 .gc-auth-message:empty{display:none}
 .gc-auth-message[data-error="true"]{color:#ffbdb2}
 @media(max-width:680px){.gc-account-grid{grid-template-columns:1fr}}
+
+.gc-my-homework{margin:0 0 24px;padding:clamp(14px,2.4vw,22px);border:1px solid #3a526a;border-radius:17px;background:#142638}
+.gc-my-homework h3{margin:0;font-size:clamp(19px,2.8vw,23px)}
+.gc-my-homework p{margin:6px 0 0;overflow-wrap:anywhere}
+.gc-overview-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.gc-overview-counts div{min-width:0;background:#1f354a;border:1px solid #405974;border-radius:10px;padding:8px 10px}
+.gc-overview-counts dt{font-size:.77rem;overflow-wrap:anywhere;color:#d9e7f6}
+.gc-overview-counts dd{margin:1px 0 0;font-size:1.28rem;font-weight:750;color:#fff}
+.gc-my-homework-list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.gc-my-homework-list li{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;border:1px solid #3c536c;border-radius:12px;background:#172b3e;padding:12px}
+.gc-overview-task{min-width:0;overflow-wrap:anywhere}
+.gc-overview-task strong{display:block;color:#f1f6fc;font-size:1rem}
+.gc-overview-task small{display:block;margin:3px 0 6px;color:#c0d0e0}
+.gc-overview-task time{font-size:.78rem;color:#c8d6e5}
+.gc-my-homework .gc-overview-overdue{color:#ffd4d4;background:#572b37;border-color:#a75c6f}
+.gc-overview-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px}
+.gc-overview-actions button,.gc-my-homework-list button{min-height:44px}
+.gc-my-homework [hidden]{display:none!important}
+.gc-course-resource[data-course-homework]{scroll-margin-top:106px}
+.gc-course-resource[data-course-homework]:focus,.gc-my-homework :focus-visible{outline:2px solid #89c9ff;outline-offset:3px}
+@media(max-width:550px){.gc-my-homework-list li{grid-template-columns:minmax(0,1fr);gap:8px}.gc-my-homework-list button{justify-self:start}.gc-overview-counts div{padding:7px 5px}}
 </style>
 </head>
 
@@ -1425,6 +1446,28 @@ textarea{min-height:110px}
     <div class="gc-page-kicker">GLEISCAMPUS · LERNEN</div>
     <h2>Dein Lernbereich</h2>
     <p class="muted">Wähle aus, womit du dich heute beschäftigen möchtest.</p>
+    <section class="gc-my-homework" id="gcLearnerHomework" aria-labelledby="gcLearnerHomeworkTitle" hidden>
+      <h3 id="gcLearnerHomeworkTitle" tabindex="-1">Meine Aufgaben</h3>
+      <p class="muted">Deine offenen Hausaufgaben und angeforderten Überarbeitungen aus deinen Kursen.</p>
+      <p id="gcHomeworkNotice" class="muted" role="status"></p>
+      <div id="gcHomeworkResults" hidden>
+        <dl class="gc-overview-counts">
+          <div><dt>Offen</dt><dd id="gcHomeworkOpen">0</dd></div>
+          <div><dt>Überfällig</dt><dd id="gcHomeworkOverdue">0</dd></div>
+          <div><dt>Überarbeiten</dt><dd id="gcHomeworkRevision">0</dd></div>
+        </dl>
+        <ul class="gc-my-homework-list" id="gcHomeworkList"></ul>
+        <nav class="gc-overview-actions" id="gcHomeworkPages" aria-label="Aufgabenseiten" hidden>
+          <button type="button" id="gcHomeworkPrev">Zurück</button>
+          <span id="gcHomeworkPageLabel" class="muted"></span>
+          <button type="button" id="gcHomeworkNext">Weitere Aufgaben</button>
+        </nav>
+      </div>
+      <div class="gc-overview-actions">
+        <button type="button" id="gcHomeworkRetry" hidden>Erneut versuchen</button>
+        <button type="button" data-open-page="courses">Zu meinen Kursen</button>
+      </div>
+    </section>
     <div class="gc-hub-grid">
       <button type="button" class="gc-hub-card" data-open-page="learn">
         <span class="gc-hub-card-icon">▤</span>
@@ -2382,6 +2425,7 @@ async function handleRegister(){
 }
 
 async function handleLogout(message="Erfolgreich abgemeldet."){
+  gcClearHomeworkOverview();
   if(activityInterval){
     clearInterval(activityInterval);
     activityInterval=null;
@@ -3167,6 +3211,94 @@ document.addEventListener("click",async e=>{
   try{await action();}catch(err){groupError(err);}finally{button.disabled=false;}
 });
 
+/* PERSÖNLICHE AUFGABENÜBERSICHT */
+
+let gcHomeworkRequest=0;
+let gcHomeworkPage=1;
+function gcClearHomeworkOverview(){
+  ++gcHomeworkRequest;
+  gcHomeworkPage=1;
+  $("gcLearnerHomework").hidden=true;
+  $("gcHomeworkResults").hidden=true;
+  $("gcHomeworkList").replaceChildren();
+  $("gcHomeworkNotice").textContent="";
+}
+function gcHomeworkDeadline(item){
+  if(!item.due_date)return "Keine Frist";
+  const due=new Date(item.due_date);
+  if(!Number.isFinite(due.getTime()))return "Keine Frist";
+  const date=new Intl.DateTimeFormat("de-DE",{dateStyle:"medium",timeStyle:"short"}).format(due);
+  return (item.state==="revision"?"Ursprüngliche Frist: ":"Frist: ")+date;
+}
+async function gcLoadHomeworkOverview(page=1){
+  const userId=currentUser?.id;
+  if(!userId){gcClearHomeworkOverview();return;}
+  const request=++gcHomeworkRequest;
+  const panel=$("gcLearnerHomework"), notice=$("gcHomeworkNotice"), results=$("gcHomeworkResults"), retry=$("gcHomeworkRetry"), list=$("gcHomeworkList");
+  const isCurrent=()=>request===gcHomeworkRequest&&currentUser?.id===userId;
+  panel.hidden=false;panel.setAttribute("aria-busy","true");
+  retry.hidden=true;results.hidden=true;list.replaceChildren();
+  notice.textContent="Aufgaben werden geladen …";
+  try{
+    const {data,error}=await _supabase.rpc("gc_my_homework_overview",{p_page:page});
+    if(!isCurrent())return;
+    if(error||!data||!Array.isArray(data.items))throw Error("Aufgaben nicht verfügbar");
+    const counts=[data.open,data.overdue,data.revision].map(Number);
+    if(counts.some(n=>!Number.isSafeInteger(n)||n<0))throw Error("Ungültige Aufgabenzahl");
+    const total=counts.reduce((sum,n)=>sum+n,0), pages=Math.max(1,Math.ceil(total/6));
+    if(page>pages)return gcLoadHomeworkOverview(pages);
+    gcHomeworkPage=page;
+    ["gcHomeworkOpen","gcHomeworkOverdue","gcHomeworkRevision"].forEach((id,i)=>{$(id).textContent=String(counts[i]);});
+    if(!total){
+      notice.textContent="Aktuell hast du keine offenen Aufgaben oder Überarbeitungen.";
+      $("gcHomeworkPages").hidden=true;
+      results.hidden=false;
+      return;
+    }
+    const meta={open:{label:"Offen",cls:"is-open"},overdue:{label:"Überfällig",cls:"gc-overview-overdue"},revision:{label:"Überarbeiten",cls:"is-revise"}};
+    const safeId=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+    if(data.items.some(item=>!Object.hasOwn(meta,item.state)||!safeId.test(item.id)||!safeId.test(item.course_id)))throw Error("Ungültige Aufgabe");
+    for(const item of data.items){
+      const li=document.createElement("li"), group=document.createElement("div"), title=document.createElement("strong"), course=document.createElement("small");
+      group.className="gc-overview-task";title.textContent=item.title;course.textContent=item.course_name;
+      const state=document.createElement("span");state.className="gc-homework-status "+meta[item.state].cls;state.textContent=meta[item.state].label;
+      const deadline=document.createElement("time");deadline.textContent=gcHomeworkDeadline(item);
+      if(item.due_date)deadline.dateTime=item.due_date;
+      group.append(title,course,state," ",deadline);
+      const button=document.createElement("button");button.type="button";button.className="primary gc-small-action";
+      button.textContent="Aufgabe öffnen";button.setAttribute("aria-label","Aufgabe öffnen: "+item.title);
+      button.addEventListener("click",async()=>{
+        button.disabled=true;const owner=currentUser?.id;activeCourseId=item.course_id;
+        try{
+          await openCourse(item.course_id);
+          if(currentUser?.id!==owner||activeCourseId!==item.course_id||$("courseDetail").hidden)return;
+          const destination=$("courseHomeworkList").querySelector('[data-course-homework="'+item.id+'"]');
+          if(destination){destination.focus({preventScroll:true});destination.scrollIntoView({block:"start"});}
+          else notify("Die Aufgabe ist nicht mehr verfügbar. Prüfe die aktuellen Aufgaben im Kurs.");
+        }finally{button.disabled=false;}
+      });
+      li.append(group,button);list.append(li);
+    }
+    notice.textContent=total===1?"1 Aufgabe zu erledigen":total+" Aufgaben zu erledigen";
+    $("gcHomeworkPages").hidden=pages===1;
+    $("gcHomeworkPrev").disabled=page===1;
+    $("gcHomeworkNext").disabled=page>=pages;
+    $("gcHomeworkPageLabel").textContent="Seite "+page+" von "+pages;
+    results.hidden=false;
+  }catch{
+    if(!isCurrent())return;
+    notice.textContent="Deine Aufgaben konnten nicht geladen werden.";
+    retry.hidden=false;
+  }finally{if(isCurrent())panel.setAttribute("aria-busy","false");}
+}
+function gcNavigateHomeworkOverview(page){
+  $("gcLearnerHomeworkTitle").focus({preventScroll:true});
+  gcLoadHomeworkOverview(page);
+}
+$("gcHomeworkPrev").addEventListener("click",()=>gcNavigateHomeworkOverview(Math.max(1,gcHomeworkPage-1)));
+$("gcHomeworkNext").addEventListener("click",()=>gcNavigateHomeworkOverview(gcHomeworkPage+1));
+$("gcHomeworkRetry").addEventListener("click",()=>gcNavigateHomeworkOverview(gcHomeworkPage));
+
 /* KURSE */
 async function createCourse(){
   if(userRole!=="trainer" && userRole!=="admin")return notify("Nur freigeschaltete Trainer können Kurse erstellen.");
@@ -3286,7 +3418,7 @@ async function loadCourseMaterials(courseId,isTrainer){
       const audience=m.is_homework&&m.homework_scope==="selected"
         ? `<span class="gc-homework-status is-audience">${isTrainer?(selectedCountsAvailable?`Einzelzuweisung · ${selectedCount} ${selectedCount===1?"Azubi":"Azubis"}`:"Einzelzuweisung"):"Dir zugewiesen"}</span>`:"";
       const learnerAction=state&&(!own||state.canRevise)?`<button type="button" class="primary btn-submit-hw gc-small-action" data-id="${esc(m.id)}">${own?"Erneut einreichen":"Abgabe einreichen"}</button>`:"";
-      return `<article class="gc-course-resource">
+      return `<article class="gc-course-resource"${m.is_homework?` data-course-homework="${esc(m.id)}" tabindex="-1"`:""}>
       <div class="gc-resource-main">
         <div class="gc-resource-meta"><span class="gc-resource-type ${m.is_homework?"is-homework":"is-material"}">${m.is_homework?"HAUSAUFGABE":"LERNMATERIAL"}</span>${m.due_date?`<span class="gc-resource-due">Frist: ${new Date(m.due_date).toLocaleString("de-DE")}</span>`:""}${statusBadge}${audience}</div>
         <h3>${esc(m.title)}</h3>${m.description?`<p>${esc(m.description)}</p>`:`<p class="gc-resource-empty">Keine weitere Beschreibung</p>`}
@@ -4270,6 +4402,7 @@ function showPage(page){
   document.querySelectorAll("#mainNav button[data-page], .sidebar-link[data-page]").forEach(btn=>{
     btn.classList.toggle("active",btn.dataset.page===activePage);
   });
+  if(page==="learningHub")gcLoadHomeworkOverview();
   if(page==="accountSettings")gcOpenAccount();
   if(page==="friends")loadFriends();
   if(page==="friendChat"){loadFriends().then(loadFriendChat);}
