@@ -1301,6 +1301,11 @@ textarea{min-height:110px}
 .gc-course-resource[data-course-homework]{scroll-margin-top:106px}
 .gc-course-resource[data-course-homework]:focus,.gc-my-homework :focus-visible{outline:2px solid #89c9ff;outline-offset:3px}
 @media(max-width:550px){.gc-my-homework-list li{grid-template-columns:minmax(0,1fr);gap:8px}.gc-my-homework-list button{justify-self:start}.gc-overview-counts div{padding:7px 5px}}
+
+.gc-homework-feedback{margin:12px 0 0;padding:10px 12px;border:1px solid #496785;border-left:3px solid #79baff;border-radius:10px;background:#1a3047}
+.gc-homework-feedback strong{display:block;color:#e3efff;font-size:.88rem}
+.gc-homework-feedback time{display:block;color:#bed3e8;font-size:.75rem;margin-top:3px}
+.gc-homework-feedback p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#f0f6ff}
 </style>
 </head>
 
@@ -3375,6 +3380,18 @@ function baHomeworkStatus(submission){
     default: return {label:"Abgegeben",tone:"submitted",canRevise:false};
   }
 }
+function baFeedbackRecord(submission){
+  const entry=submission?.review_feedback;
+  return Array.isArray(entry)?entry[0]??null:entry??null;
+}
+function baRenderHomeworkFeedback(submission){
+  const entry=baFeedbackRecord(submission);
+  if(!entry?.feedback)return "";
+  const time=new Date(entry.updated_at);
+  const date=Number.isFinite(time.getTime())?new Intl.DateTimeFormat("de-DE",{dateStyle:"medium",timeStyle:"short"}).format(time):"";
+  return `<aside class="gc-homework-feedback" aria-label="Schriftliches Feedback"><strong>Feedback der Ausbilder</strong>${date?`<time datetime="${esc(time.toISOString())}">${esc(date)}</time>`:""}<p>${esc(entry.feedback)}</p></aside>`;
+}
+const baFeedbackRelation="review_feedback:course_submission_feedback(feedback,updated_at)";
 async function loadCourseMaterials(courseId,isTrainer){
   const mc=$("courseMaterialsList"), hc=$("courseHomeworkList");
   const learnerEmail=String(currentUser?.email||"").toLowerCase();
@@ -3399,7 +3416,7 @@ async function loadCourseMaterials(courseId,isTrainer){
       if(!learnerEmail)statusAvailable=false;
       else{
         const {data:own,error:ownError}=await _supabase.from("course_submissions")
-          .select("id,material_id,status,submission_text,original_filename")
+          .select("id,material_id,status,submission_text,original_filename,"+baFeedbackRelation)
           .eq("user_email",learnerEmail).in("material_id",homework.map(m=>m.id));
         if(ownError)statusAvailable=false;
         else for(const entry of own||[])submissions.set(entry.material_id,entry);
@@ -3421,7 +3438,7 @@ async function loadCourseMaterials(courseId,isTrainer){
       return `<article class="gc-course-resource"${m.is_homework?` data-course-homework="${esc(m.id)}" tabindex="-1"`:""}>
       <div class="gc-resource-main">
         <div class="gc-resource-meta"><span class="gc-resource-type ${m.is_homework?"is-homework":"is-material"}">${m.is_homework?"HAUSAUFGABE":"LERNMATERIAL"}</span>${m.due_date?`<span class="gc-resource-due">Frist: ${new Date(m.due_date).toLocaleString("de-DE")}</span>`:""}${statusBadge}${audience}</div>
-        <h3>${esc(m.title)}</h3>${m.description?`<p>${esc(m.description)}</p>`:`<p class="gc-resource-empty">Keine weitere Beschreibung</p>`}
+        <h3>${esc(m.title)}</h3>${m.description?`<p>${esc(m.description)}</p>`:`<p class="gc-resource-empty">Keine weitere Beschreibung</p>`}${learnerHomework?baRenderHomeworkFeedback(own):""}
       </div>
       <div class="gc-resource-actions">${m.storage_path||m.file_data?`<button class="btn-course-file gc-small-action" data-id="${esc(m.id)}">↗ Datei öffnen</button>`:""}${learnerAction}${m.is_homework&&isTrainer?`<button class="btn-review-hw gc-small-action" data-id="${esc(m.id)}">Abgaben ansehen</button>`:""}${isTrainer?`<button class="danger btn-delete-material gc-icon-action" aria-label="Material entfernen" title="Entfernen" data-id="${esc(m.id)}">×</button>`:""}</div>
     </article>`;};
@@ -3586,8 +3603,27 @@ async function baRenderChat(threadId){
  $("baChatForm").onsubmit=async e=>{e.preventDefault();const body=new FormData(e.currentTarget).get("body").trim();if(!body)return;const {error}=await _supabase.from("course_messages").insert({thread_id:threadId,sender_user_id:currentUser.id,body});if(error)alert(error.message);else baRenderChat(threadId);};
 }
 async function baReview(materialId){
- const {data,error}=await _supabase.from("course_submissions").select("*").eq("material_id",materialId).order("created_at",{ascending:false});if(error)throw error;
- const el=$("baChat");el.innerHTML='<h3>Abgaben für diese Hausaufgabe</h3>'+((data||[]).map(x=>`<div class="signal-card"><b>${esc(x.user_email)}</b><p>${esc(x.submission_text)}</p><small>Status: ${esc(x.status||"eingereicht")}</small><div class="actions">${x.storage_path||x.file_data?`<button class="btn-review-file" data-id="${esc(x.id)}">Datei öffnen</button>`:""}<button class="btn-review-status" data-id="${esc(x.id)}">Status ändern</button></div></div>`).join("")||"<p>Keine Abgaben.</p>");window.baSubmissions=new Map((data||[]).map(x=>[x.id,x]));
+ const courseId=activeCourseId,userId=currentUser?.id;
+ const {data,error}=await _supabase.from("course_submissions").select("*,"+baFeedbackRelation).eq("material_id",materialId).order("created_at",{ascending:false});
+ if(error)throw error;
+ if(activeCourseId!==courseId||currentUser?.id!==userId||$("courseDetail").hidden)return;
+ const el=$("baChat");el.innerHTML='<h3>Abgaben für diese Hausaufgabe</h3>'+((data||[]).map(x=>`<div class="signal-card"><b>${esc(x.user_email)}</b><p>${esc(x.submission_text)}</p><small>Status: ${esc(baHomeworkStatus(x).label)}</small>${baRenderHomeworkFeedback(x)}<div class="actions">${x.storage_path||x.file_data?`<button type="button" class="btn-review-file" data-id="${esc(x.id)}">Datei öffnen</button>`:""}<button type="button" class="btn-review-status" data-id="${esc(x.id)}">Bewertung &amp; Feedback</button></div></div>`).join("")||"<p>Keine Abgaben.</p>");window.baSubmissions=new Map((data||[]).map(x=>[x.id,x]));
+}
+function baOpenHomeworkReview(submission){
+ if(!submission)throw Error("Abgabe nicht mehr verfügbar. Öffne die Abgaben erneut.");
+ const feedback=baFeedbackRecord(submission);
+ const states=[["eingereicht","Eingereicht"],["geprüft","Geprüft"],["angenommen","Angenommen"],["überarbeiten","Überarbeiten"]];
+ const initial=states.some(([id])=>id===submission.status)?submission.status:"eingereicht";
+ const options=states.map(([id,label])=>`<option value="${id}"${id===initial?" selected":""}>${label}</option>`).join("");
+ baDialog("Abgabe bewerten",`<label>Status<select name="status">${options}</select></label><label>Schriftliches Feedback<textarea name="feedback" aria-describedby="baHomeworkFeedbackHint" rows="5" maxlength="2000">${esc(feedback?.feedback||"")}</textarea></label><p class="muted" id="baHomeworkFeedbackHint">Sichtbar für die Person, die abgegeben hat, und die zuständigen Ausbilder. Maximal 2.000 Zeichen. Ein leeres Feld entfernt den bisherigen Kommentar.</p>`,async f=>{
+   const note=String(f.get("feedback")||"").trim();
+   const {error}=await _supabase.rpc("gc_review_homework",{
+      p_submission_id:submission.id,p_expected_status:submission.status,
+      p_expected_feedback_at:feedback?.updated_at??null,p_status:f.get("status"),p_feedback:note
+   });
+   if(error?.code==="40001")throw Error("Die Abgabe wurde seitdem geändert. Lade die Abgaben erneut und überprüfe deine Bewertung.");
+   if(error)throw Error("Die Bewertung konnte nicht gespeichert werden. Prüfe deine Berechtigung und versuche es erneut.");
+ });
 }
 document.addEventListener("click",async e=>{
  const b=e.target.closest("button");if(!b||!activeCourseId||!$("courseDetail")||$("courseDetail").hidden)return;
@@ -3660,7 +3696,7 @@ document.addEventListener("click",async e=>{
  }
  if(b.classList.contains("btn-review-hw"))await baReview(b.dataset.id);
  if(b.classList.contains("btn-review-file"))await baOpenFile(window.baSubmissions.get(b.dataset.id));
- if(b.classList.contains("btn-review-status"))baDialog("Abgabe bewerten",'<label>Status<select name="status"><option value="eingereicht">Eingereicht</option><option value="geprüft">Geprüft</option><option value="angenommen">Angenommen</option><option value="überarbeiten">Überarbeiten</option></select></label>',async f=>{const {error}=await _supabase.from("course_submissions").update({status:f.get("status")}).eq("id",b.dataset.id);if(error)throw error;});
+ if(b.classList.contains("btn-review-status"))baOpenHomeworkReview(window.baSubmissions?.get(b.dataset.id));
  if(b.classList.contains("btn-course-file"))await baOpenFile(window.baMaterials.get(b.dataset.id));
  if(b.classList.contains("btn-delete-material")&&confirm("Material wirklich entfernen?")){const {error}=await _supabase.from("course_materials").delete().eq("id",b.dataset.id);if(error)throw error;openCourse(activeCourseId);}
  if(b.classList.contains("btn-delete-course-signal")&&confirm("Kurssignal entfernen?")){const {error}=await _supabase.from("course_signals").delete().eq("id",b.dataset.id);if(error)throw error;openCourse(activeCourseId);}
