@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=gc1">
 <link rel="icon" type="image/png" href="./apple-touch-icon.png?v=gc1">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0"></script>
 
 <style>
 :root {
@@ -1270,6 +1270,16 @@ textarea{min-height:110px}
   #manage #adminStatsPanel .stat-grid{grid-template-columns:1fr 1fr}
 }
 
+
+.gc-account-shell{max-width:980px;margin-inline:auto}
+.gc-account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.gc-account-card{min-width:0;margin:0;align-self:start}
+.gc-account-card input{width:100%;margin-bottom:12px}
+#accountEmailNow{overflow-wrap:anywhere}
+.gc-auth-message{min-height:1em;font-size:13px;margin:12px 0 0;overflow-wrap:anywhere;color:#afe6cd}
+.gc-auth-message:empty{display:none}
+.gc-auth-message[data-error="true"]{color:#ffbdb2}
+@media(max-width:680px){.gc-account-grid{grid-template-columns:1fr}}
 </style>
 </head>
 
@@ -1315,6 +1325,7 @@ textarea{min-height:110px}
       <button type="button" class="sidebar-link" data-page="tutorial"><span class="gc-nav-icon">?</span><span>Tutorial</span></button>
       <button type="button" class="sidebar-link" data-page="support"><span class="gc-nav-icon">♡</span><span>Support</span></button>
       <button type="button" class="sidebar-link" data-page="inbox"><span class="gc-nav-icon">▱</span><span>Postfach</span><span id="inboxUnreadBadge" class="pill-count" hidden>0</span></button>
+      <button type="button" class="sidebar-link" data-page="accountSettings"><span class="gc-nav-icon" aria-hidden="true">⚙</span><span>Kontoeinstellungen</span></button>
       <button type="button" class="sidebar-link" data-page="imprint"><span class="gc-nav-icon">i</span><span>Impressum</span></button>
     </div>
   </nav>
@@ -1383,17 +1394,26 @@ textarea{min-height:110px}
 
   <div id="forgotView" hidden>
     <h2>Passwort zurücksetzen</h2>
-    <label for="forgotEmail">E-Mail Adresse</label>
-    <input type="email" id="forgotEmail" placeholder="deine@email.de" autocomplete="email">
-    <button type="button" class="primary" id="sendResetBtn" style="width:100%;">Link anfordern</button>
+    <form id="gcForgotForm">
+      <label for="forgotEmail">E-Mail-Adresse</label>
+      <input type="email" id="forgotEmail" autocomplete="email" required maxlength="254">
+      <button type="submit" class="primary" id="sendResetBtn" style="width:100%;">Link anfordern</button>
+      <p class="gc-auth-message" id="forgotMessage" role="status"></p>
+    </form>
     <button type="button" class="link-btn" id="backToLoginFromForgot">← Zurück zum Login</button>
   </div>
 
   <div id="newPasswordView" hidden>
     <h2>Neues Passwort festlegen</h2>
-    <label for="newPasswordInput">Neues Passwort (mind. 6 Zeichen)</label>
-    <input type="password" id="newPasswordInput" placeholder="••••••••" autocomplete="new-password">
-    <button type="button" class="primary" id="saveNewPasswordBtn" style="width:100%;">Passwort speichern</button>
+    <form id="gcRecoveryForm">
+      <label for="newPasswordInput">Neues Passwort (mindestens 10 Zeichen)</label>
+      <input type="password" id="newPasswordInput" autocomplete="new-password" minlength="10" required>
+      <label for="newPasswordConfirm">Neues Passwort wiederholen</label>
+      <input type="password" id="newPasswordConfirm" autocomplete="new-password" minlength="10" required>
+      <button type="submit" class="primary" id="saveNewPasswordBtn" style="width:100%;">Passwort speichern</button>
+      <p class="gc-auth-message" id="recoveryMessage" role="status"></p>
+    </form>
+    <button type="button" class="link-btn" id="cancelRecoveryBtn">Abbrechen und zur Anmeldung</button>
   </div>
 </section>
 
@@ -2051,6 +2071,44 @@ textarea{min-height:110px}
   <p class="muted">Vorschläge erscheinen beim Tippen für bestätigte Freunde.</p>
   <div class="actions"><button type="button" id="cancelShareDialog">Abbrechen</button><button type="button" class="primary" id="confirmShareDialog">Teilen</button></div>
 </dialog>
+
+<section id="accountSettings" class="page" hidden>
+ <div class="panel gc-account-shell">
+   <div class="gc-page-kicker">GLEISCAMPUS · KONTO</div>
+   <h2>Kontoeinstellungen</h2>
+   <p class="muted">Angemeldet als <strong id="accountEmailNow"></strong></p>
+   <div class="gc-account-grid">
+     <section class="panel gc-account-card" aria-labelledby="accountEmailHeading">
+       <h3 id="accountEmailHeading">E-Mail-Adresse ändern</h3>
+       <p id="accountEmailRestricted" class="muted" hidden>Melde dich erneut an, um deine Adresse zu ändern.</p>
+       <form id="gcEmailForm">
+         <p class="muted">Du bestätigst die Änderung über deine bisherige und deine neue E-Mail-Adresse.</p>
+         <label for="accountNewEmail">Neue E-Mail-Adresse</label>
+         <input id="accountNewEmail" type="email" autocomplete="email" required maxlength="254">
+         <label for="accountEmailPassword">Aktuelles Passwort</label>
+         <input id="accountEmailPassword" type="password" autocomplete="current-password" required>
+         <button type="submit" class="primary">Bestätigungslinks anfordern</button>
+       </form>
+       <p id="accountEmailMessage" class="gc-auth-message" role="status"></p>
+     </section>
+     <section class="panel gc-account-card" aria-labelledby="accountPasswordHeading">
+       <h3 id="accountPasswordHeading">Passwort ändern</h3>
+       <form id="gcAccountPasswordForm">
+         <p class="muted">Nach dem Speichern meldest du dich mit dem neuen Passwort wieder an.</p>
+         <label for="accountCurrentPassword">Aktuelles Passwort</label>
+         <input id="accountCurrentPassword" type="password" autocomplete="current-password" required>
+         <label for="accountNewPassword">Neues Passwort (mindestens 10 Zeichen)</label>
+         <input id="accountNewPassword" type="password" autocomplete="new-password" minlength="10" required>
+         <label for="accountConfirmPassword">Neues Passwort wiederholen</label>
+         <input id="accountConfirmPassword" type="password" autocomplete="new-password" minlength="10" required>
+         <button type="submit" class="primary">Passwort ändern</button>
+       </form>
+       <p id="accountPasswordMessage" class="gc-auth-message" role="status"></p>
+     </section>
+   </div>
+ </div>
+</section>
+
 </main>
 
 <!-- DATALIST FÜR E-MAIL AUTO-VERVOLLSTÄNDIGUNG -->
@@ -2069,10 +2127,32 @@ textarea{min-height:110px}
 
 const SUPABASE_URL="https://ssvlryttjoeywtzzhnrw.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_-8nCQeiNw-LbT2eF8o41rg_wcvq-TVk";
+
+const gcAuthLanding=new URL(location.href);
+const gcAuthFragment=new URLSearchParams(gcAuthLanding.hash.slice(1));
+const gcAuthFlow=gcAuthLanding.searchParams.get("auth");
+const gcAuthLinkError=gcAuthLanding.searchParams.has("error")||gcAuthFragment.has("error");
+const gcRecoveryArrival=gcAuthFragment.get("type")==="recovery" && gcAuthFragment.has("access_token");
+const gcRecoveryKey="gleiscampus-recovery:"+SUPABASE_URL;
+let gcRecoveryUserId=null;
+function gcAuthSessionId(session){
+  try{
+    const part=session.access_token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+    return JSON.parse(atob(part)).session_id||null;
+  }catch{return null;}
+}
+
 const _supabase=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+_supabase.auth.onAuthStateChange((event,session)=>{
+  if(event==="PASSWORD_RECOVERY"&&gcRecoveryArrival&&session?.user?.id){
+    gcRecoveryUserId=session.user.id;
+    try{sessionStorage.setItem(gcRecoveryKey,JSON.stringify({id:gcRecoveryUserId,sid:gcAuthSessionId(session),exp:Math.min(Date.now()+15*60*1000,(session.expires_at||Infinity)*1000)}));}catch{}
+  }
+});
+
 const $=id=>document.getElementById(id);
 
-const ADMIN_EMAIL="Dominique.aghabozorgi@yahoo.com";
+let gcAccountIsAdmin=false;
 let currentUser=null;
 let activityInterval=null;
 let activityErrorShown=false;
@@ -2205,8 +2285,7 @@ function startActivityTracking(){
    ===================================================== */
 
 async function loadAdminStats(){
-  if(String(currentUser?.email||"").toLowerCase()
-    !==ADMIN_EMAIL.toLowerCase())return;
+  if(!gcAccountIsAdmin)return;
 
   const ids=[
     "adminOnline",
@@ -2292,14 +2371,14 @@ async function handleRegister(){
   switchAuthView("loginView");
 }
 
-async function handleLogout(){
+async function handleLogout(message="Erfolgreich abgemeldet."){
   if(activityInterval){
     clearInterval(activityInterval);
     activityInterval=null;
   }
 
   await _supabase.auth.signOut();
-  currentUser=null;
+  currentUser=null;gcAccountIsAdmin=false;
   if(friendRefreshTimer){clearInterval(friendRefreshTimer);friendRefreshTimer=null;}
   confirmedFriendEmails=[];
   signals=[];
@@ -2310,18 +2389,147 @@ async function handleLogout(){
   $("logoutBtn").style.display="none";
   $("authPanel").hidden=false;
   switchAuthView("loginView");
-  notify("Erfolgreich abgemeldet.");
+  gcForgetRecovery();
+  $("loginPassword").value="";
+  $("gcEmailForm").reset();$("gcAccountPasswordForm").reset();
+  notify(typeof message==="string"?message:"Erfolgreich abgemeldet.");
+}
+
+
+/* KONTOSICHERHEIT: E-Mail-Links bleiben auf der Umgebung, die sie ausgestellt hat. */
+function gcAuthRedirect(flow){
+  const u=new URL(location.pathname,location.origin);
+  u.searchParams.set("auth",flow);
+  return u.href;
+}
+function gcAuthMessage(id,message,failed=false){
+  const box=$(id);box.textContent=message;box.dataset.error=String(failed);
+}
+function gcNewPassword(password,confirm){
+  if(password.length<10||password!==password.trim())throw Error("Mindestens 10 Zeichen, ohne Leerzeichen am Anfang oder Ende.");
+  if(password!==confirm)throw Error("Die neuen Passwörter stimmen nicht überein.");
+}
+async function gcAuthAction(event,status,task){
+  event.preventDefault();
+  const button=event.currentTarget.querySelector('button[type="submit"]');
+  if(button.disabled)return;
+  button.disabled=true;gcAuthMessage(status,"");
+  try{await task(event.currentTarget);}
+  catch(error){gcAuthMessage(status,error.gcMessage||error.message||"Das hat nicht geklappt. Bitte versuche es erneut.",true);}
+  finally{button.disabled=false;}
+}
+function gcAuthError(message){const error=new Error(message);error.gcMessage=message;return error;}
+function gcPasswordError(error){
+  if(error.code==="same_password")return gcAuthError("Wähle ein anderes Passwort als bisher.");
+  if(error.code==="weak_password")return gcAuthError("Das neue Passwort ist zu schwach. Verwende ein längeres, einzigartiges Passwort.");
+  if(error.code==="invalid_credentials"||error.code==="validation_failed")return gcAuthError("Das aktuelle Passwort ist falsch oder die Änderung konnte nicht bestätigt werden.");
+  if(error.code==="reauthentication_needed"||error.code==="session_not_found")return gcAuthError("Bitte melde dich erneut an und versuche es noch einmal.");
+  return gcAuthError("Das Passwort konnte nicht gespeichert werden. Bitte versuche es erneut.");
+}
+async function gcRequestReset(){
+  const email=$("forgotEmail").value.trim().toLowerCase();
+  const {error}=await _supabase.auth.resetPasswordForEmail(email,{redirectTo:gcAuthRedirect("recovery")});
+  if(error && !["user_not_found","email_address_not_authorized"].includes(error.code)){
+    if(error.status===429||error.code==="over_email_send_rate_limit")throw gcAuthError("Bitte warte kurz, bevor du einen neuen Link anforderst.");
+    throw gcAuthError("Der Link konnte gerade nicht angefordert werden. Bitte versuche es später erneut.");
+  }
+  gcAuthMessage("forgotMessage","Wenn ein Konto zu dieser Adresse existiert, erhältst du einen Link. Schau auch im Spamordner nach.");
+}
+function gcForgetRecovery(){
+  gcRecoveryUserId=null;
+  try{sessionStorage.removeItem(gcRecoveryKey);}catch{}
+}
+function gcRecoveryMatches(session){
+  if(!session?.user?.id)return false;
+  if(gcRecoveryUserId===session.user.id)return true;
+  try{
+    const marker=JSON.parse(sessionStorage.getItem(gcRecoveryKey)||"null");
+    return Boolean(marker?.sid && marker.sid===gcAuthSessionId(session) && marker.id===session.user.id && marker.exp>Date.now());
+  }catch{return false;}
+}
+function gcClearCallback(){
+  const clean=new URL(location.href);
+  for(const key of ["auth","code","error","error_code","error_description"])clean.searchParams.delete(key);
+  clean.hash="";
+  history.replaceState(null,"",clean.pathname+clean.search);
+}
+async function gcSaveRecovery(){
+  const {data:{session}}=await _supabase.auth.getSession();
+  if(!gcRecoveryMatches(session))throw gcAuthError("Dieser Link ist nicht mehr gültig. Fordere einen neuen an.");
+  const password=$("newPasswordInput").value;
+  gcNewPassword(password,$("newPasswordConfirm").value);
+  const {error}=await _supabase.auth.updateUser({password});
+  if(error)throw gcPasswordError(error);
+  gcForgetRecovery();gcClearCallback();
+  $("gcRecoveryForm").reset();
+  await handleLogout("Passwort gespeichert. Melde dich mit deinem neuen Passwort an.");
+}
+function gcOpenAccount(){
+  $("accountEmailNow").textContent=currentUser?.email||"";
+  const unavailable=!currentUser?.email;
+  $("gcEmailForm").hidden=unavailable;
+  $("accountEmailRestricted").hidden=!unavailable;
+  gcAuthMessage("accountEmailMessage","");
+  gcAuthMessage("accountPasswordMessage","");
+}
+async function gcChangePassword(){
+  if(!currentUser?.id)throw gcAuthError("Bitte melde dich erneut an.");
+  const current_password=$("accountCurrentPassword").value;
+  const password=$("accountNewPassword").value;
+  gcNewPassword(password,$("accountConfirmPassword").value);
+  if(current_password===password)throw gcAuthError("Wähle ein anderes Passwort als bisher.");
+  const {error}=await _supabase.auth.updateUser({password,current_password});
+  if(error)throw gcPasswordError(error);
+  $("gcAccountPasswordForm").reset();
+  await handleLogout("Passwort geändert. Melde dich mit deinem neuen Passwort an.");
+}
+async function gcChangeEmail(){
+  const user=currentUser;
+  if(!user?.email)throw gcAuthError("Bitte melde dich erneut an.");
+  const email=$("accountNewEmail").value.trim().toLowerCase();
+  const password=$("accountEmailPassword").value;
+  if(email===user.email.toLowerCase())throw gcAuthError("Das ist bereits deine aktuelle E-Mail-Adresse.");
+  const {data:allowed,error:check}=await _supabase.rpc("ba_account_email_change_allowed");
+  if(check||allowed!==true)throw gcAuthError("Diese E-Mail-Adresse kann nicht verwendet werden oder die Funktion ist gerade nicht verfügbar.");
+  const {data,error:loginError}=await _supabase.auth.signInWithPassword({email:user.email,password});
+  $("accountEmailPassword").value="";
+  if(loginError||data.user?.id!==user.id)throw gcAuthError("Das aktuelle Passwort konnte nicht bestätigt werden.");
+  const {error}=await _supabase.auth.updateUser({email},{emailRedirectTo:gcAuthRedirect("email")});
+  if(error)throw gcAuthError(error.status===429?"Bitte warte kurz, bevor du es erneut versuchst.":"Die Änderung konnte nicht gestartet werden. Bitte prüfe die Adresse oder versuche es später.");
+  $("gcEmailForm").reset();
+  gcAuthMessage("accountEmailMessage","Bestätige die Änderung in deiner bisherigen und in deiner neuen Mailbox. Bis dahin gilt deine bisherige E-Mail-Adresse.");
 }
 
 async function checkSession(){
-  const {data}=await _supabase.auth.getSession();
-  if(data.session){
-    currentUser=data.session.user;
+  const {data:{session}}=await _supabase.auth.getSession();
+  if(gcAuthLinkError && (gcAuthFlow==="recovery" || gcAuthFlow==="email")) {
+    gcClearCallback();
+    if(gcAuthFlow==="recovery"){switchAuthView("forgotView");gcAuthMessage("forgotMessage","Der Link ist ungültig oder abgelaufen. Fordere einen neuen Link an.",true);}
+    else notify("Die E-Mail-Bestätigung ist ungültig oder abgelaufen. Starte die Änderung bei Bedarf erneut.");
+    return;
+  }
+  if(gcRecoveryMatches(session)){
+    gcClearCallback();switchAuthView("newPasswordView");$("newPasswordInput").focus();return;
+  }
+  if(gcAuthFlow==="recovery"||gcRecoveryArrival){
+    gcClearCallback();switchAuthView("forgotView");gcAuthMessage("forgotMessage","Der Link ist ungültig oder abgelaufen. Fordere einen neuen Link an.",true);return;
+  }
+  if(gcAuthFlow==="email"){
+    gcClearCallback();
+    notify("Wenn du beide E-Mail-Links bestätigt hast, kannst du dich mit der neuen Adresse anmelden.");
+  }
+  if(session){
+    currentUser=session.user;
     initUserSession();
   }
 }
 
+
 async function initUserSession(){
+  const signedInId=currentUser?.id;
+  const {data:adminStatus}=await _supabase.rpc("ba_admin");
+  if(!signedInId||currentUser?.id!==signedInId)return;
+  gcAccountIsAdmin=adminStatus===true;
   $("authPanel").hidden=true;
   $("appMain").hidden=false;
   $("mainNav").hidden=false;
@@ -2334,7 +2542,7 @@ async function initUserSession(){
 
   startActivityTracking();
 
-  const admin=String(currentUser?.email||"").toLowerCase()===ADMIN_EMAIL.toLowerCase();
+  const admin=gcAccountIsAdmin;
   if($("adminStatsPanel"))$("adminStatsPanel").hidden=!admin;
   if($("adminSupportPanel"))$("adminSupportPanel").hidden=!admin;
   if($("adminBroadcastPanel"))$("adminBroadcastPanel").hidden=!admin;
@@ -2372,7 +2580,7 @@ async function checkTrainerStatus(){
   if(!currentUser)return;
   const container=$("trainerStatusContainer");
   const trainerBox=$("trainerActionBox");
-  const admin=String(currentUser?.email||"").toLowerCase()===ADMIN_EMAIL.toLowerCase();
+  const admin=gcAccountIsAdmin;
 
   try{
     const {data}=await _supabase.from("user_profiles").select("is_trainer, trainer_requested").eq("id",currentUser.id).maybeSingle();
@@ -2412,7 +2620,7 @@ async function requestTrainerRole(){
 }
 
 async function loadAdminTrainerRequests(){
-  if(String(currentUser?.email||"").toLowerCase()!==ADMIN_EMAIL.toLowerCase())return;
+  if(!gcAccountIsAdmin)return;
   const container=$("adminTrainerRequestsList");
   if(!container)return;
   try{
@@ -2451,7 +2659,7 @@ document.addEventListener("click", async e=>{
 /* ADMIN: Trainerübersicht, Trainerstatus, Kursverwaltung und getrennte Upload-Sperren */
 let adminTrainerCourseCache=[];
 async function loadAdminTrainerOverview(){
- if(String(currentUser?.email||"").toLowerCase()!==ADMIN_EMAIL.toLowerCase())return;
+ if(!gcAccountIsAdmin)return;
  const box=$("adminTrainerOverviewList");if(!box)return;
  box.textContent="Lade Trainer …";
  try{
@@ -2473,7 +2681,7 @@ function renderAdminTrainerOverview(){
  box.innerHTML=rows.map(t=>`<details class="signal-card" style="margin:8px 0"><summary style="cursor:pointer"><b>${esc(t.email||"Trainer ohne E-Mail")}</b> <span class="muted">· ${t.courses.length} Kurs(e)</span></summary><div style="padding-top:10px"><p class="muted">Trainerstatus: ${t.profile?"aktiv":"Profilstatus nicht gefunden"}</p>${t.profile?`<button type="button" class="danger admin-revoke-trainer" data-id="${esc(t.profile.id)}" data-email="${esc(t.email)}">Trainerstatus entfernen</button>`:""}${t.courses.map(c=>`<div class="signal-card"><b>${esc(c.name)}</b><p class="muted">${new Date(c.created_at).toLocaleDateString("de-DE")}</p><button type="button" class="primary admin-open-trainer-course" data-id="${esc(c.id)}">Kurs öffnen und verwalten</button></div>`).join("")||"<p class='muted'>Dieser Trainer verwaltet aktuell keine eigenen Kurse.</p>"}</div></details>`).join("")||"<p class='muted'>Keine passenden Trainer gefunden.</p>";
 }
 async function adminRevokeTrainer(profileId,email){
- if(String(currentUser?.email||"").toLowerCase()!==ADMIN_EMAIL.toLowerCase())throw new Error("Keine Admin-Berechtigung.");
+ if(!gcAccountIsAdmin)throw new Error("Keine Admin-Berechtigung.");
  if(!confirm(`Soll der Trainerstatus für ${email} wirklich entfernt werden? Die bestehenden Kurse bleiben erhalten.`))return;
  const {error}=await _supabase.from("user_profiles").update({is_trainer:false,trainer_requested:false}).eq("id",profileId);
  if(error)throw error;
@@ -2526,7 +2734,7 @@ document.addEventListener("click",async e=>{
  }catch(err){notify("Admin-Verwaltung: "+err.message);}
 });
 $("adminSaveCourseLocks")?.addEventListener("click",async()=>{
- if(String(currentUser?.email||"").toLowerCase()!==ADMIN_EMAIL.toLowerCase()||!activeCourseId)return;
+ if(!gcAccountIsAdmin||!activeCourseId)return;
  const {error}=await _supabase.from("course_upload_controls").upsert({
   course_id:activeCourseId,
   presentations_enabled:$("adminEnablePresentations").checked,
@@ -2977,7 +3185,7 @@ async function openCourse(courseId){
     $("courseDetailTitle").textContent=course.name;
     $("courseDetailTrainer").textContent="Trainer: "+course.trainer_email;
     const currentEmail=String(currentUser?.email||"").toLowerCase();
-    const isAdmin=String(currentUser?.email||"").toLowerCase()===ADMIN_EMAIL.toLowerCase() || userRole==="admin";
+    const isAdmin=gcAccountIsAdmin || userRole==="admin";
     const isCourseOwner=String(course.trainer_email||"").toLowerCase()===currentEmail;
     const {data:coTrainers,error:coError}=await _supabase.from("course_co_trainers").select("trainer_email").eq("course_id",courseId);
     if(coError)console.warn("Co-Trainer konnten nicht gelesen werden:",coError);
@@ -3409,7 +3617,7 @@ const SUPPORT_CATEGORIES={
   Bewertung:"⭐ Bewertung abgeben",
   Verbesserungsvorschlag:"💡 Verbesserungsvorschlag"
 };
-const isSupportAdmin=()=>String(currentUser?.email||"").toLowerCase()===ADMIN_EMAIL.toLowerCase();
+const isSupportAdmin=()=>gcAccountIsAdmin;
 
 async function getSupportReplies(ticketIds){
   if(!ticketIds.length)return [];
@@ -4032,7 +4240,7 @@ function fcStopStudySession(){
 /* NAVIGATION */
 function showPage(page){
   if(document.body.classList.contains("fc-studying") && page!=="flashcards")fcStopStudySession();
-  ["learningHub","examHub","learn","exam","stats","manage","tutorial","support","inbox","shared","friends","friendChat","studyGroups","groupDetail","courses","courseDetail","flashcards","imprint"].forEach(id=>{
+  ["learningHub","examHub","learn","exam","stats","manage","tutorial","support","inbox","shared","friends","friendChat","studyGroups","groupDetail","courses","courseDetail","flashcards","imprint","accountSettings"].forEach(id=>{
     const v=(id===page);
     const el=$(id);
     if(el){el.hidden=!v;el.style.display=v?"block":"none";}
@@ -4041,6 +4249,7 @@ function showPage(page){
   document.querySelectorAll("#mainNav button[data-page], .sidebar-link[data-page]").forEach(btn=>{
     btn.classList.toggle("active",btn.dataset.page===activePage);
   });
+  if(page==="accountSettings")gcOpenAccount();
   if(page==="friends")loadFriends();
   if(page==="friendChat"){loadFriends().then(loadFriendChat);}
   if(page==="studyGroups")loadStudyGroups();
@@ -4166,7 +4375,11 @@ async function importSignalData(file){
 
 function initEvents(){
   $("showRegisterBtn").addEventListener("click",()=>switchAuthView("registerView"));
-  $("showForgotBtn").addEventListener("click",()=>switchAuthView("forgotView"));
+  $("showForgotBtn").addEventListener("click",()=>{switchAuthView("forgotView");$("forgotEmail").value=$("loginEmail").value;gcAuthMessage("forgotMessage","");$("forgotEmail").focus();});
+  for(const [form,status,fn] of [["gcForgotForm","forgotMessage",gcRequestReset],["gcRecoveryForm","recoveryMessage",gcSaveRecovery],["gcEmailForm","accountEmailMessage",gcChangeEmail],["gcAccountPasswordForm","accountPasswordMessage",gcChangePassword]]){
+    $(form).addEventListener("submit",event=>gcAuthAction(event,status,fn));
+  }
+  $("cancelRecoveryBtn").addEventListener("click",async()=>{await handleLogout("Passwortänderung abgebrochen.");$("gcRecoveryForm").reset();});
   $("backToLoginFromReg").addEventListener("click",()=>switchAuthView("loginView"));
   $("backToLoginFromForgot").addEventListener("click",()=>switchAuthView("loginView"));
 
