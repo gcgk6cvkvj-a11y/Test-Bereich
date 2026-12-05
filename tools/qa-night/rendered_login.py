@@ -93,6 +93,10 @@ MOCK_SDK = r"""
     id:feedbackId, material_id:feedbackTask.id, status:"angenommen",
     review_feedback:{feedback:"Synthetisches Feedback der Testperson",updated_at:"2026-01-01T10:00:00Z",gc_learner_revision:revisionId}
   }] : [];
+  if(variant==="revision")submissionRows.push({
+    id:"00000000-0000-4000-8000-000000000091",material_id:revision.id,status:"überarbeiten",
+    review_feedback:{feedback:"Synthetischer Überarbeitungshinweis",updated_at:"2026-01-01T10:00:00Z"}
+  });
   window.qaRpcNames = [];
   let releaseFeedback;
   const gate = new Promise(resolve=>{releaseFeedback=resolve;});
@@ -349,13 +353,17 @@ def main():
                     action.click()
                     expect(page.locator("#courseDetailTitle")).to_have_text("Beispielkurs", timeout=5000)
                     if variant == "revision":
-                        expect(page.locator("#courseHomeworkList [data-course-homework]").filter(has_text=labels[variant])).to_be_focused()
+                        matching_task = page.locator("#courseHomeworkList [data-course-homework]").filter(has_text=labels[variant])
+                        expect(matching_task).to_be_focused()
+                        expect(matching_task).to_contain_text("Überarbeitung nötig")
                     else:
                         expect(page.locator("#courseHomeworkList .gc-homework-feedback")).to_be_focused()
                         assert page.evaluate("window.qaRpcNames").count("gc_mark_homework_feedback_read") == 1
                     page.locator("#backToCourses").click()
                     expect(page.locator("#learningHub")).to_be_visible()
                     expect(page.locator("#gcNextTitle")).to_be_focused()
+                    if variant == "feedback":
+                        expect(candidate).to_contain_text("Synthetisch offen")
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), variant
                 context.close()
                 print("PASS next learning step: " + variant)
