@@ -2128,7 +2128,7 @@ textarea{min-height:110px}
 const SUPABASE_URL="https://ssvlryttjoeywtzzhnrw.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_-8nCQeiNw-LbT2eF8o41rg_wcvq-TVk";
 
-const GC_ACCOUNT_MAIL_ENABLED=false;
+const GC_ACCOUNT_MAIL_ENABLED=true;
 const gcAuthLanding=new URL(location.href);
 const gcAuthFragment=new URLSearchParams(gcAuthLanding.hash.slice(1));
 const gcAuthFlow=gcAuthLanding.searchParams.get("auth");
@@ -2359,17 +2359,26 @@ async function handleLogin(){
 }
 
 async function handleRegister(){
+  const button=$("registerBtn");
+  if(button.disabled)return;
   const email=$("regEmail").value.trim();
-  const password=$("regPassword").value.trim();
-  const confirmPw=$("regPasswordConfirm").value.trim();
-  if(!email||!password)return notify("Bitte E-Mail und Passwort ausfüllen.");
-  if(password.length<6)return notify("Mindestens 6 Zeichen.");
-  if(password!==confirmPw)return notify("Passwörter stimmen nicht überein.");
-
-  const {data,error}=await _supabase.auth.signUp({email,password});
-  if(error)return notify("Registrierung fehlgeschlagen: "+error.message);
-  notify("Konto erstellt! Bitte einloggen.");
-  switchAuthView("loginView");
+  const password=$("regPassword").value;
+  const confirmation=$("regPasswordConfirm").value;
+  if(!$("regEmail").validity.valid||!email)return notify("Bitte gib eine gültige E-Mail-Adresse ein.");
+  try{gcNewPassword(password,confirmation);}catch(error){return notify(error.message);}
+  button.disabled=true;
+  try{
+    const {data,error}=await _supabase.auth.signUp({email,password,options:{emailRedirectTo:gcAuthRedirect("signup")}});
+    if(error){
+      return notify(error.code==="over_email_send_rate_limit"?"Zu viele E-Mails in kurzer Zeit. Bitte warte etwas und versuche es erneut.":"Die Registrierung war nicht möglich. Prüfe deine Angaben und versuche es erneut.");
+    }
+    $("loginEmail").value=email;
+    $("regPassword").value="";$("regPasswordConfirm").value="";
+    switchAuthView("loginView");
+    if(data.session)notify("Dein Konto wurde erstellt.");
+    else notify("Falls für diese Adresse eine Registrierung möglich ist, erhältst du eine Bestätigungsmail. Prüfe auch den Spam-Ordner.");
+  }catch{notify("Die Verbindung wurde unterbrochen. Versuche es bitte erneut.");}
+  finally{button.disabled=false;}
 }
 
 async function handleLogout(message="Erfolgreich abgemeldet."){
@@ -2509,9 +2518,10 @@ async function gcChangeEmail(){
 
 async function checkSession(){
   const {data:{session}}=await _supabase.auth.getSession();
-  if(gcAuthLinkError && (gcAuthFlow==="recovery" || gcAuthFlow==="email")) {
+  if(gcAuthLinkError && (gcAuthFlow==="recovery" || gcAuthFlow==="email" || gcAuthFlow==="signup")) {
     gcClearCallback();
     if(gcAuthFlow==="recovery"){switchAuthView("forgotView");gcAuthMessage("forgotMessage","Der Link ist ungültig oder abgelaufen. Fordere einen neuen Link an.",true);}
+    else if(gcAuthFlow==="signup")notify("Die Registrierungsbestätigung ist ungültig oder abgelaufen.");
     else notify("Die E-Mail-Bestätigung ist ungültig oder abgelaufen. Starte die Änderung bei Bedarf erneut.");
     return;
   }
@@ -2520,6 +2530,10 @@ async function checkSession(){
   }
   if(gcAuthFlow==="recovery"||gcRecoveryArrival){
     gcClearCallback();switchAuthView("forgotView");gcAuthMessage("forgotMessage","Der Link ist ungültig oder abgelaufen. Fordere einen neuen Link an.",true);return;
+  }
+  if(gcAuthFlow==="signup"){
+    gcClearCallback();
+    if(session)notify("Deine E-Mail-Adresse ist bestätigt.");
   }
   if(gcAuthFlow==="email"){
     gcClearCallback();
