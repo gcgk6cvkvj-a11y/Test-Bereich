@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#101722">
-<title>GleisCampus – Die digitale Lernplattform für die Eisenbahn</title>
+<title>GleisCampus – Signale lernen</title>
 <meta name="apple-mobile-web-app-title" content="GleisCampus">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -500,225 +500,6 @@ header h1{
  .gc-auth-hero-copy p{font-size:14.5px!important}
 }
 
-
-/* GleisCampus UI refinement — consistent hierarchy, controls and focused workspaces */
-:root{
- --gc-space-1:4px;--gc-space-2:8px;--gc-space-3:12px;--gc-space-4:16px;--gc-space-5:22px;
- --gc-radius-sm:10px;--gc-radius-md:15px;--gc-radius-lg:22px;
- --gc-surface:#142130;--gc-surface-raised:#1a2b3d;--gc-line:#2b4258;
-}
-body{font-size:15px;line-height:1.55;padding:18px 20px 104px;min-height:100vh;background-image:radial-gradient(ellipse at 50% -18%,rgba(72,166,255,.14),transparent 42%),linear-gradient(180deg,#0b131e,#101722 55%,#0d1621)}
-header,main{max-width:1120px}
-header{padding:14px 4px 20px;margin-bottom:22px;gap:18px}
-header h1{font-size:clamp(30px,3vw,40px)!important;letter-spacing:-.055em;line-height:1.02}
-.gc-brand-lockup{gap:14px}
-.gc-brand-symbol{width:52px;height:52px;flex-basis:52px;border-radius:15px;border:1px solid rgba(72,166,255,.32);box-shadow:0 6px 20px rgba(0,0,0,.24)}
-.gc-header-tagline{font-size:14px!important;margin-top:8px!important;color:#b5c5d5;letter-spacing:.01em}
-#menuBtn{width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;padding:0;border-radius:14px;font-size:19px}
-#logoutBtn{border-radius:11px!important;padding:9px 14px!important;font-size:13px!important}
-#notice{max-width:1120px!important;margin:0 auto 12px!important;font-size:14px}
-main{width:100%;}
-.page>.panel:first-child h2{font-size:clamp(23px,2.4vw,29px);font-weight:800;letter-spacing:-.035em;margin-bottom:7px}
-.gc-page-lead{font-size:14px;max-width:760px;margin:0 0 20px}
-.panel{padding:clamp(16px,2.3vw,26px);border-radius:var(--gc-radius-lg);margin-bottom:18px;background:linear-gradient(145deg,rgba(26,42,59,.98),rgba(17,30,44,.98));border:1px solid #2b4258;box-shadow:0 14px 34px rgba(0,0,0,.18)}
-.panel h3{font-size:17px;font-weight:750;letter-spacing:-.02em;margin:0 0 12px}
-hr{border-color:rgba(78,111,143,.28);margin:22px 0}
-button{border-radius:12px;padding:10px 14px;min-height:40px;font-size:14px;font-weight:700;letter-spacing:-.01em;transition:background .16s,border-color .16s,box-shadow .16s,transform .12s}
-button:hover:not(:disabled){border-color:#52728f;filter:brightness(1.06)}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[role=button]:focus-visible{outline:3px solid rgba(72,166,255,.45);outline-offset:2px}
-button.primary{background:linear-gradient(135deg,#48a6ff,#3093ed);color:#061626;border-color:#48a6ff;box-shadow:0 5px 16px rgba(39,142,238,.18)}
-button.good{background:rgba(56,201,139,.14);color:#7ee4b6;border-color:rgba(56,201,139,.38)}
-button.danger{background:rgba(255,100,116,.11);color:#ff9ba5;border-color:rgba(255,100,116,.32)}
-button.link-btn{width:auto;margin:8px auto;padding:7px 10px;text-decoration:none}
-input,select,textarea{border-radius:12px;background:#0d1926;border-color:#2b4258;padding:12px 14px;margin:7px 0 16px;font-size:15px;min-height:44px}
-textarea{min-height:110px}
-label{font-size:13px;font-weight:700;color:#b7c7d7;letter-spacing:.005em}
-.actions{gap:9px;margin-top:14px;align-items:center}
-.actions button{flex:0 1 auto;min-width:0}
-.actions button.primary{flex:0 0 auto}
-.row{gap:14px}
-.row>*{min-width:0}
-.stat-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.stat{padding:18px;border-radius:16px;background:linear-gradient(145deg,#102031,#132537);border-color:#2a4157;color:#b7c7d7;font-size:13px;font-weight:650}
-.stat strong{font-size:clamp(25px,3vw,34px);letter-spacing:-.04em;margin-top:10px;color:#f2f7fc}
-.progress{height:9px;background:#0a1520;border:1px solid #24384b;border-radius:99px;margin:14px 0 18px}
-.progress span{background:linear-gradient(90deg,#48a6ff,#38c98b);border-radius:99px}
-.category-picker{padding:16px;border-radius:16px;background:#101d2b;border-color:#2b4258;margin:16px 0}
-.category-picker-header{margin-bottom:8px;align-items:center}
-.category-picker-header strong{font-size:14px;color:#e8f1fa}
-.category-picker-header button{min-height:32px;padding:6px 10px!important;font-size:12px!important;border-radius:9px}
-.category-summary{font-size:12px;margin:8px 0 0;color:#7dbfff;font-weight:700}
-.category-toggle{width:auto!important;min-height:36px;margin-top:12px;padding:8px 12px!important;font-size:12px!important;text-align:left;border-radius:10px;background:#1a2b3d!important;color:#cfe4f8;border-color:#344d64!important}
-.category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
-.category-option{padding:10px 12px;border-radius:11px;background:#152638;border-color:#2d455b;font-size:13px;transition:border-color .15s,background .15s}
-.category-option:has(input:checked){border-color:rgba(72,166,255,.6);background:rgba(72,166,255,.10)}
-.rule-filter{padding:10px 12px;border-radius:14px;background:#101d2b;border-color:#2b4258;margin:12px 0}
-.rule-filter-toggle{width:auto!important;min-height:34px;padding:7px 10px!important;font-size:12px!important;background:transparent!important;border-color:transparent!important;color:#a9c5dd}
-.rule-filter-content{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-.rule-filter-option{padding:10px 12px;border-radius:10px;background:#152638;border-color:#2c4358;font-size:12px}
-.filter-box{padding:12px 14px;border-radius:12px;background:#101d2b;border-color:#2b4258;margin:14px 0;min-height:44px;font-size:13px}
-.gc-inline-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:7px;background:rgba(72,166,255,.14);color:#8ac8ff;margin-left:4px}
-#learn>.panel:first-child>.row{margin-top:14px}
-#learn>.panel:first-child>.row>div,#examArea>.row>strong{padding:14px 16px;border:1px solid #2b4258;border-radius:14px;background:#101d2b}
-#learnCounter,#learnAvailable{font-size:20px!important;margin-top:5px!important;letter-spacing:-.03em}
-.signal-image{height:clamp(220px,32vw,360px);padding:12px;object-fit:contain;background:#f8fafc;border:1px solid #d5dee7;border-radius:16px;margin:16px 0}
-.placeholder{height:clamp(180px,26vw,280px);border-radius:16px;background:repeating-linear-gradient(135deg,#101d2b,#101d2b 14px,#142333 14px,#142333 28px);border-color:#2c4358;font-size:14px}
-.gc-task-intro{display:flex;flex-direction:column;gap:4px;margin:18px 0 14px;color:#e8f1fa}
-.gc-task-intro span{font-size:13px;font-weight:400;color:#aab8c8}
-#learnTextMode input,#learnTextMode textarea,#examArea input,#examArea textarea{margin-bottom:18px}
-#checkLearn,#submitExam{min-width:180px}
-#skipLearn{color:#b8c8d8}
-#learnFeedback,#examFeedback,#examResult{padding:18px;border-radius:16px;border-color:#2b4258}
-#examConfig .category-picker{margin-top:8px}
-#examLength{max-width:320px}
-#startExam{min-height:48px;font-size:15px;border-radius:13px}
-#examArea{padding-top:8px}
-#cancelExam{width:auto!important;min-height:36px!important;padding:8px 12px!important}
-#examTimer{font-variant-numeric:tabular-nums;color:#8ac8ff}
-#resetStats{width:auto!important;margin-top:20px!important}
-#sidebar{width:300px;max-width:88vw;padding:20px 16px;background:rgba(10,18,28,.98);border-right-color:#2b4258;gap:7px}
-.sidebar-header{padding:6px 4px 16px;margin-bottom:8px}
-.sidebar-header strong{font-size:19px;letter-spacing:-.035em}
-.sidebar-section-label{font-size:10px;font-weight:850;letter-spacing:.14em;color:#7190ad;padding:16px 10px 5px}
-.sidebar-link{min-height:44px;padding:10px 12px!important;border-radius:11px!important;font-size:14px!important;border:1px solid transparent!important;background:transparent!important;color:#b9c9d8!important}
-.sidebar-link:hover{background:#17283a!important;border-color:#263e54!important}
-.sidebar-link.active{background:rgba(72,166,255,.12)!important;border-color:rgba(72,166,255,.38)!important;color:#8ac8ff!important}
-.pill-count{font-size:10px;padding:3px 7px}
-nav#mainNav{padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));border-top-color:#2b4258;background:rgba(10,18,28,.96)}
-nav#mainNav button{min-height:56px;padding:8px 4px;font-size:11px;gap:5px}
-nav#mainNav button .icon{font-size:20px}
-nav#mainNav button.active{border-radius:13px;box-shadow:inset 0 2px 0 #48a6ff;background:rgba(72,166,255,.10)}
-/* Friends, chat, course and support surfaces */
-#friends .panel>p,#courses .panel>p{max-width:760px;margin-bottom:20px}
-#friendRequestsList,#myStudyGroupsList,#myCoursesList,#userInboxList,#sharedSignalsList{display:grid;gap:10px}
-#friendRequestsList .signal-card,#myStudyGroupsList .signal-card,#myCoursesList .signal-card,#userInboxList .signal-card,#sharedSignalsList .signal-card{margin:0;padding:16px;border-radius:15px;background:#101d2b;border-color:#2b4258}
-#friendEmail{max-width:560px}
-#sendFriendRequestBtn{width:auto!important;min-width:210px}
-#chatHistory{border:1px solid #2b4258!important;border-radius:16px!important;padding:14px!important;background:#0d1926!important}
-#chatUnreadSenders{background:#101d2b!important;border-color:#2b4258!important;border-radius:14px!important}
-#chatText{min-height:100px}
-#sendChat,#refreshChat{width:auto!important;min-width:160px}
-#trainerActionBox button{min-height:44px}
-#trainerCourseControls{display:flex;flex-wrap:wrap;gap:9px}
-#trainerCourseControls button{flex:0 1 auto!important;min-width:0}
-#courseMaterialsList,#courseHomeworkList,#gcPresentationList{display:grid;gap:10px}
-#courseMaterialsList .signal-card,#courseHomeworkList .signal-card{margin:0;border-radius:15px}
-#tutorialContent{display:grid;gap:12px}
-.tutorial-step{padding:18px;border-radius:16px;background:#101d2b;border-color:#2b4258;margin:0}
-.tutorial-step h3{font-size:16px;margin-bottom:7px}
-#supportCategory{max-width:520px}
-#supportMessage{min-height:170px}
-#sendSupportBtn{width:auto!important;min-width:190px}
-.ticket-compact,.admin-ticket-section,.admin-ticket-card,.admin-ticket-category{border-color:#2b4258!important;border-radius:14px!important;background:#101d2b!important}
-.ticket-compact>summary,.admin-ticket-card>summary,.admin-ticket-section>summary{padding:14px 16px}
-.ticket-content,.admin-ticket-section-content{padding:12px 14px!important}
-/* Flashcard library: deck cards, compact overflow menu, separate focused study mode */
-#flashcards> .panel:first-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.72fr);align-items:end;column-gap:18px}
-#flashcards> .panel:first-child h2,#flashcards> .panel:first-child p{grid-column:1/-1}
-#flashcards> .panel:first-child label{grid-column:1}
-#fcSetTitle{grid-column:1;margin-bottom:0}
-#fcSetDescription{grid-column:2;grid-row:3/5;min-height:88px;margin-bottom:0}
-#fcCreateSet{grid-column:1/-1;justify-self:start;margin-top:14px}
-#fcMySets{display:grid;gap:10px}
-.gc-deck-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;padding:16px;border:1px solid #2b4258;border-radius:16px;background:linear-gradient(135deg,#122334,#101d2b);margin:0;min-width:0}
-.gc-deck-card-main{display:flex;align-items:center;gap:13px;min-width:0}
-.gc-deck-mark{width:42px;height:42px;flex:0 0 42px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(72,166,255,.12);border:1px solid rgba(72,166,255,.28);color:#8ac8ff;font-size:22px}
-.gc-deck-copy{min-width:0}
-.gc-deck-copy h3{font-size:16px;margin:0 0 4px;overflow-wrap:anywhere}
-.gc-deck-copy p{font-size:12px;margin:0;overflow-wrap:anywhere}
-.gc-deck-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
-.gc-deck-study{min-height:40px;white-space:nowrap}
-.gc-deck-more{position:relative}
-.gc-deck-more>summary{list-style:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid #304a62;border-radius:11px;background:#172a3d;color:#dceaf6;font-size:22px;font-weight:800;cursor:pointer}
-.gc-deck-more>summary::-webkit-details-marker{display:none}
-.gc-deck-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:20;min-width:190px;padding:6px;border:1px solid #304a62;border-radius:13px;background:#0d1926;box-shadow:0 14px 30px rgba(0,0,0,.42);display:grid;gap:4px}
-.gc-deck-menu button{width:100%;justify-content:flex-start;background:transparent;border-color:transparent;min-height:36px;padding:8px 10px;font-size:12px}
-.gc-deck-menu button:hover{background:#1b2e42}
-.gc-small-action{min-height:38px;padding:8px 12px;font-size:12px}
-.gc-empty-state{padding:24px;border:1px dashed #304a62;border-radius:15px;text-align:center;background:#101d2b;color:#e4edf6}
-.gc-empty-state p{color:#aab8c8;font-size:13px;margin:6px 0 0}
-#fcEditorPanel{border-color:rgba(72,166,255,.4)}
-#fcCardsList{display:grid;gap:10px;margin-top:18px}
-#fcCardsList .signal-card{margin:0;padding:16px;border-radius:14px;background:#101d2b}
-#fcCardsList .signal-card>strong{display:block;font-size:14px;line-height:1.5}
-#fcCardsList .signal-card p{color:#aab8c8;font-size:13px;white-space:pre-wrap}
-#fcCardsList .fc-delete-card{min-height:34px;padding:7px 10px;font-size:12px}
-body.gc-flashcard-studying{padding:0!important;overflow:hidden;background:#0b141f!important}
-body.gc-flashcard-studying header,body.gc-flashcard-studying nav#mainNav,body.gc-flashcard-studying #notice{display:none!important}
-#flashcards.gc-flashcard-studying{position:static!important;display:block!important}
-#flashcards.gc-flashcard-studying>.panel:not(#fcStudyPanel){display:none!important}
-#fcStudyPanel.gc-study-active,#fcStudyPanel:not([hidden]){position:fixed;inset:0;z-index:1500;display:flex!important;flex-direction:column;align-items:center;overflow-y:auto;overscroll-behavior:contain;margin:0!important;padding:clamp(18px,5vw,56px)!important;border:0!important;border-radius:0!important;max-width:none!important;width:100%;min-height:100dvh;background:radial-gradient(ellipse at 50% 0,rgba(72,166,255,.14),transparent 42%),#0b141f!important;box-shadow:none!important}
-#fcStudyTitle{width:min(100%,820px);font-size:clamp(22px,3vw,30px);margin:0 0 16px}
-.gc-study-progress-row{width:min(100%,820px);display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}
-#fcStudyProgress{font-size:13px;font-weight:700;color:#c6d6e5}
-.gc-study-mode-label{font-size:10px;letter-spacing:.15em;font-weight:850;color:#7dbfff}
-.gc-study-track{width:min(100%,820px);height:6px;background:#1b2b3b;border-radius:99px;overflow:hidden;margin-bottom:clamp(20px,5vh,42px)}
-#fcStudyProgressBar{display:block;height:100%;width:0;background:linear-gradient(90deg,#48a6ff,#38c98b);border-radius:99px;transition:width .25s}
-#fcStudyCard{width:min(100%,820px);min-height:clamp(300px,52vh,520px)!important;flex:0 0 auto;margin:0!important;padding:clamp(24px,6vw,64px)!important;border-radius:26px!important;border:1px solid #34516a!important;background:linear-gradient(145deg,#172b3e,#101d2b)!important;box-shadow:0 24px 60px rgba(0,0,0,.28);gap:20px!important}
-#fcStudyFace{font-size:clamp(23px,3.8vw,36px)!important;line-height:1.45;max-width:100%;overflow-wrap:anywhere;color:#f3f7fb}
-#fcStudyHint{font-size:13px!important;color:#91a9bf!important;margin-top:auto}
-#fcStudyImage{max-height:min(28vh,240px)!important}
-#fcStudyPanel .actions{width:min(100%,820px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 0!important}
-#fcStudyPanel .actions button{min-height:48px;font-size:14px}
-#fcAgain{grid-column:1}
-#fcKnown{grid-column:2}
-#fcFlip{grid-column:1/-1}
-.gc-study-exit{width:min(100%,820px);margin-top:12px!important;min-height:42px;color:#aab8c8;background:transparent;border-color:transparent}
-@media(max-width:760px){
- body{padding:10px 10px 96px}
- header{padding:8px 2px 14px;margin-bottom:14px}
- .gc-brand-symbol{width:44px;height:44px;flex-basis:44px}
- header h1{font-size:clamp(27px,6vw,34px)!important}
- .gc-header-tagline{font-size:12px!important;max-width:310px}
- .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .rule-filter-content{grid-template-columns:1fr}
- #flashcards>.panel:first-child{display:block}
- #fcSetTitle,#fcSetDescription{margin-bottom:12px}
- #fcCreateSet{margin-top:0}
- .gc-deck-card{grid-template-columns:minmax(0,1fr);gap:12px;padding:14px}
- .gc-deck-actions{width:100%}
- .gc-deck-study{flex:1;justify-content:center}
- .gc-deck-more{flex:0 0 auto}
- #sendFriendRequestBtn,#sendChat,#refreshChat,#sendSupportBtn{width:100%!important}
- #trainerCourseControls button{width:100%}
- #fcStudyPanel:not([hidden]){padding:18px 14px calc(18px + env(safe-area-inset-bottom,0px))!important}
- #fcStudyCard{min-height:clamp(270px,48vh,420px)!important;border-radius:22px!important}
- #fcStudyPanel .actions{gap:8px}
-}
-@media(max-width:420px){
- .gc-deck-card-main{gap:10px}
- .gc-deck-mark{width:36px;height:36px;flex-basis:36px}
- .gc-deck-study{font-size:12px;padding:9px 10px}
- .gc-study-mode-label{display:none}
- .stat{padding:14px}
-}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-
-
-/* Focused card-set editor and administrator workspace refinements */
-#flashcards.gc-flashcard-editing>.panel:not(#fcEditorPanel){display:none!important}
-#flashcards.gc-flashcard-editing>#fcEditorPanel{display:block!important;max-width:900px;margin:0 auto 20px;border-color:rgba(72,166,255,.42);background:linear-gradient(145deg,#172b3e,#101d2b)}
-#fcEditorTitle{font-size:clamp(22px,2.5vw,29px);letter-spacing:-.035em;margin-bottom:20px}
-#fcEditorPanel #fcQuestion,#fcEditorPanel #fcAnswer{font-size:15px;line-height:1.55}
-#fcEditorPanel .actions{display:flex;flex-wrap:wrap}
-#fcAddCard{min-width:170px}
-#fcCancelEdit{min-width:110px}
-#manage>.panel{padding:clamp(18px,2.2vw,26px)}
-#manage>.panel h2{font-size:clamp(21px,2.2vw,27px);letter-spacing:-.035em}
-#manage .ticket-search-wrap{max-width:650px;background:#0d1926;border-color:#2b4258;border-radius:12px;padding:5px 12px}
-#manage .ticket-search-wrap input{min-height:38px;margin:0}
-#adminTrainerOverviewList,#adminTrainerRequestsList,#adminCourseManageList{display:grid;gap:10px}
-#adminTrainerOverviewList>.signal-card,#adminTrainerRequestsList>.signal-card,#adminCourseManageList>.signal-card{margin:0;border-radius:14px;background:#101d2b;border-color:#2b4258;padding:15px}
-#manage .bulk-toolbar{padding:14px;border-radius:15px;background:#101d2b;border-color:#2b4258}
-#manage .bulk-toolbar .actions button{min-width:130px}
-#manage .filter-box{margin:8px 0}
-#manage .panel .panel{background:#101d2b;border-color:#2b4258;box-shadow:none}
-#sharedBulkActions .actions button{min-width:130px}
-#inbox .row{align-items:center}
-#refreshInboxBtn{min-height:38px;padding:8px 12px;font-size:12px}
-#support .panel{max-width:900px}
-#imprint .panel{max-width:780px}
-
 </style>
 </head>
 
@@ -739,14 +520,11 @@ body.gc-flashcard-studying header,body.gc-flashcard-studying nav#mainNav,body.gc
     <button type="button" id="closeSidebar" style="padding:6px 10px;">✕</button>
   </div>
   <button type="button" class="sidebar-link" data-page="tutorial">📖 Tutorial</button>
-  <div class="sidebar-section-label">GEMEINSAM LERNEN</div>
   <button type="button" class="sidebar-link" data-page="friends">👥 Freunde <span id="friendRequestBadge" class="pill-count" hidden>0</span></button>
   <button type="button" class="sidebar-link" data-page="friendChat">💬 Freundesnachrichten <span id="friendChatBadge" class="pill-count" hidden>0</span></button>
   <button type="button" class="sidebar-link" data-page="studyGroups">👥 Lerngruppen</button>
-  <div class="sidebar-section-label">LERNWERKZEUGE</div>
   <button type="button" class="sidebar-link" data-page="flashcards">🗂️ Karteikarten</button>
   <button type="button" class="sidebar-link" data-page="courses">🎓 Kurse</button>
-  <div class="sidebar-section-label">NACHRICHTEN &amp; HILFE</div>
   <button type="button" class="sidebar-link" data-page="support">💬 Support</button>
   <button type="button" class="sidebar-link" data-page="inbox">
     📬 Postfach <span id="inboxUnreadBadge" class="pill-count" hidden>0</span>
@@ -840,22 +618,22 @@ body.gc-flashcard-studying header,body.gc-flashcard-studying nav#mainNav,body.gc
 <section id="learn" class="page">
   <div class="panel">
     <h2>Lernmodus</h2>
-    <p class="muted gc-page-lead">Wähle deinen Lernstoff aus und starte direkt mit dem Training.</p>
+    <p class="muted">Wähle aus, welche Signalgruppen du lernen möchtest.</p>
 
     <div class="category-picker">
       <div class="category-picker-header">
-        <strong>Dein Lernstoff</strong>
+        <strong>Signalgruppen auswählen</strong>
         <button type="button" id="learnSelectAll" style="padding:7px 10px;font-size:12px;">Alle auswählen</button>
       </div>
       <div id="learnCategoryChoices" class="category-grid collapsed"></div>
       <div id="learnCategorySummary" class="category-summary"></div>
       <button type="button" class="category-toggle" id="learnToggleCategories">
-        Signalgruppen ändern
+        Signalgruppen auswählen ▼
       </button>
     </div>
 
     <div class="rule-filter">
-      <button type="button" class="rule-filter-toggle" id="learnRuleFilterToggle" aria-expanded="false">Regelwerk &amp; Filter</button>
+      <button type="button" class="rule-filter-toggle" id="learnRuleFilterToggle" aria-expanded="false">Regelwerk filtern (optional) ▼</button>
       <div class="rule-filter-content" id="learnRuleFilterContent" hidden>
         <label class="rule-filter-option"><input type="checkbox" id="learnDs301" checked> DS 301</label>
         <label class="rule-filter-option"><input type="checkbox" id="learnDv301" checked> DV 301</label>
@@ -865,16 +643,16 @@ body.gc-flashcard-studying header,body.gc-flashcard-studying nav#mainNav,body.gc
 
     <label class="filter-box" for="onlyWrongFilter">
       <input type="checkbox" id="onlyWrongFilter">
-      <span>Nur Fehler wiederholen <b class="gc-inline-count" id="wrongCount">0</b></span>
+      <span>🎯 Nur falsch beantwortete Signale üben (<b id="wrongCount">0</b>)</span>
     </label>
 
     <div class="row">
       <div>
-        <label>Dein Fortschritt</label>
+        <label>Fortschritt</label>
         <strong id="learnCounter" style="display:block;margin-top:12px;">Frage 1</strong>
       </div>
       <div>
-        <label>Im Lernpool</label>
+        <label>Verfügbare Signale</label>
         <strong id="learnAvailable" style="display:block;margin-top:12px;">0</strong>
       </div>
     </div>
@@ -890,7 +668,7 @@ body.gc-flashcard-studying header,body.gc-flashcard-studying nav#mainNav,body.gc
       <button type="button" id="learnModeChoice">☑️ Auswahlaufgaben</button>
     </div>
     <div id="learnTextMode">
-      <p class="gc-task-intro"><b>Signal erkennen</b><span>Trage Kurzbezeichnung, Langbezeichnung und Bedeutung ein.</span></p>
+      <p><b>Erkenne das Signal. Trage alle drei Angaben selbst ein:</b></p>
       <label for="learnShort">1. Kurzbezeichnung</label>
       <input id="learnShort" placeholder="z. B. Ne 1" autocomplete="off">
       <label for="learnLong">2. Langbezeichnung</label>
@@ -899,13 +677,13 @@ body.gc-flashcard-studying header,body.gc-flashcard-studying nav#mainNav,body.gc
       <textarea id="learnMeaning" placeholder="Vollständige Bedeutung des Signals..."></textarea>
     </div>
     <div id="learnChoiceMode" hidden>
-      <p class="gc-task-intro"><b>Wähle die richtige Antwort</b><span>Beantworte die Fragen zum dargestellten Signal.</span></p>
+      <p><b>Erkenne das Signalbild und wähle jeweils genau eine richtige Antwort.</b></p>
       <div id="learnChoiceQuestions"></div>
     </div>
 
     <div class="actions">
-      <button type="button" class="primary" id="checkLearn">Antwort überprüfen</button>
-      <button type="button" id="skipLearn">Später beantworten</button>
+      <button type="button" class="primary" id="checkLearn">Antwort prüfen</button>
+      <button type="button" id="skipLearn">Überspringen</button>
     </div>
     <div id="learnFeedback" class="answer" hidden></div>
     <button type="button" class="good" id="nextLearn" hidden style="width:100%;margin-top:12px;">Nächstes Signal ➔</button>
@@ -915,18 +693,17 @@ body.gc-flashcard-studying header,body.gc-flashcard-studying nav#mainNav,body.gc
 <!-- PRÜFUNGSMODUS -->
 <section id="exam" class="page" hidden>
   <div class="panel">
-    <h2>Prüfung</h2>
-    <p class="muted gc-page-lead">Trainiere unter Prüfungsbedingungen und überprüfe deinen Wissensstand.</p>
+    <h2>Prüfungsmodus</h2>
     <div id="examConfig">
       <div class="category-picker">
         <div class="category-picker-header">
-          <strong>Prüfungsumfang</strong>
+          <strong>Signalgruppen auswählen</strong>
           <button type="button" id="examSelectAll" style="padding:7px 10px;font-size:12px;">Alle auswählen</button>
         </div>
         <div id="examCategoryChoices" class="category-grid collapsed"></div>
         <div id="examCategorySummary" class="category-summary"></div>
         <button type="button" class="category-toggle" id="examToggleCategories">
-          Signalgruppen ändern
+          Signalgruppen auswählen ▼
         </button>
       </div>
 
@@ -946,12 +723,12 @@ body.gc-flashcard-studying header,body.gc-flashcard-studying nav#mainNav,body.gc
         <option value="30">30 Fragen</option>
         <option value="50">50 Fragen</option>
       </select>
-      <button type="button" class="primary" id="startExam" style="width:100%;margin-top:8px;">Prüfung beginnen</button>
+      <button type="button" class="primary" id="startExam" style="width:100%;margin-top:8px;">Prüfung starten</button>
       <div id="examAvailable" class="muted" style="margin-top:10px;"></div>
     </div>
 
     <div id="examArea" hidden>
-      <button type="button" class="danger" id="cancelExam" style="width:100%;margin-bottom:12px">Prüfung beenden</button>
+      <button type="button" class="danger" id="cancelExam" style="width:100%;margin-bottom:12px">✕ Prüfung abbrechen</button>
       <hr>
       <div class="row">
         <strong id="examCounter">Frage 1</strong>
@@ -971,7 +748,7 @@ body.gc-flashcard-studying header,body.gc-flashcard-studying nav#mainNav,body.gc
 
       <textarea id="examMeaning" placeholder="Bedeutung des Signals"></textarea>
 
-      <button type="button" class="primary" id="submitExam" style="width:100%;">Antwort bestätigen</button>
+      <button type="button" class="primary" id="submitExam" style="width:100%;">Antwort abgeben</button>
       <div id="examFeedback" class="answer" hidden></div>
       <button type="button" id="examNext" hidden style="width:100%;margin-top:12px;">Weiter ➔</button>
     </div>
@@ -983,8 +760,7 @@ body.gc-flashcard-studying header,body.gc-flashcard-studying nav#mainNav,body.gc
 <!-- STATISTIK -->
 <section id="stats" class="page" hidden>
   <div class="panel">
-    <h2>Dein Lernfortschritt</h2>
-    <p class="muted gc-page-lead">Erkenne, was schon sitzt – und woran du weiterarbeiten kannst.</p>
+    <h2>Deine Lernstatistik</h2>
     <div class="stat-grid">
       <div class="stat">Beantwortete Fragen<strong id="statAnswered">0</strong></div>
       <div class="stat">Erreichte Punkte<strong id="statPoints">0</strong></div>
@@ -994,7 +770,7 @@ body.gc-flashcard-studying header,body.gc-flashcard-studying nav#mainNav,body.gc
     <hr>
     <h3>Letztes Prüfungsergebnis</h3>
     <div id="lastExamResult" class="muted">Noch keine Prüfung absolviert.</div>
-    <button type="button" class="danger" id="resetStats" style="width:100%;margin-top:14px;">Lernstatistik zurücksetzen</button>
+    <button type="button" class="danger" id="resetStats" style="width:100%;margin-top:14px;">Statistik & Fehlerliste zurücksetzen</button>
   </div>
 </section>
 
@@ -1329,20 +1105,20 @@ body.gc-flashcard-studying header,body.gc-flashcard-studying nav#mainNav,body.gc
 <!-- EIGENSTÄNDIGES KARTEIKARTEN-LERNSYSTEM -->
 <section id="flashcards" class="page" hidden>
   <div class="panel">
-    <h2>Karteikarten</h2>
-    <p class="muted">Erstelle eigene Kartensätze, lerne in einer fokussierten Kartenansicht und teile sie gezielt mit anderen.</p>
+    <h2>🗂️ Karteikarten lernen</h2>
+    <p class="muted">Erstelle private Kartensätze, lerne sie und teile sie gezielt per E-Mail – ohne öffentliche Sammlung.</p>
     <label for="fcSetTitle">Name des Kartensatzes</label>
     <input id="fcSetTitle" maxlength="100" placeholder="z. B. Grundlagen Elektrotechnik">
     <label for="fcSetDescription">Beschreibung (optional)</label>
     <textarea id="fcSetDescription" maxlength="500" rows="2" placeholder="Worum geht es in diesem Kartensatz?"></textarea>
-    <button type="button" class="primary gc-create-set-btn" id="fcCreateSet">+ Kartensatz erstellen</button>
+    <button type="button" class="primary" id="fcCreateSet">+ Kartensatz erstellen</button>
   </div>
   <div class="panel">
-    <h3>Deine Sammlung</h3>
+    <h3>Meine Kartensätze</h3>
     <div id="fcMySets"><p class="muted">Lade Kartensätze …</p></div>
   </div>
   <div class="panel">
-    <h3>Mit dir geteilt</h3>
+    <h3>📨 Mit mir geteilte Kartensätze</h3>
     <div id="fcSharedSets"><p class="muted">Lade Freigaben …</p></div>
   </div>
   <div class="panel" id="fcEditorPanel" hidden>
@@ -1359,15 +1135,14 @@ body.gc-flashcard-studying header,body.gc-flashcard-studying nav#mainNav,body.gc
   </div>
   <div class="panel" id="fcStudyPanel" hidden>
     <h3 id="fcStudyTitle">Lernen</h3>
-    <div class="gc-study-progress-row"><div id="fcStudyProgress" class="muted"></div><span class="gc-study-mode-label">LERNMODUS</span></div>
-    <div class="gc-study-track" aria-hidden="true"><span id="fcStudyProgressBar"></span></div>
+    <div id="fcStudyProgress" class="muted"></div>
     <div id="fcStudyCard" class="signal-card" style="min-height:190px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;cursor:pointer" role="button" tabindex="0">
       <div id="fcStudyFace" style="font-size:20px;font-weight:700;white-space:pre-wrap"></div>
       <img id="fcStudyImage" alt="Karteikartenbild" hidden style="max-width:100%;max-height:220px;object-fit:contain;border-radius:10px">
-      <small id="fcStudyHint" class="muted">Tippe auf die Karte, um die Antwort aufzudecken</small>
+      <small id="fcStudyHint" class="muted">Tippen zum Umdrehen</small>
     </div>
-    <div class="actions" style="margin-top:12px"><button type="button" class="primary" id="fcFlip">Antwort aufdecken</button><button type="button" class="danger" id="fcAgain">Noch nicht gewusst</button><button type="button" class="good" id="fcKnown">Gewusst</button></div>
-    <button type="button" id="fcStopStudy" class="gc-study-exit">Lernmodus beenden</button>
+    <div class="actions" style="margin-top:12px"><button type="button" id="fcFlip">Antwort aufdecken</button><button type="button" class="danger" id="fcAgain">Noch nicht gewusst</button><button type="button" class="good" id="fcKnown">Gewusst</button></div>
+    <button type="button" id="fcStopStudy" style="width:100%;margin-top:8px">Lernen beenden</button>
   </div>
 </section>
 
@@ -2234,10 +2009,14 @@ function addGroupSignals(){
   groupDialog("Signale zur Gruppe hinzufügen",'<p>Wähle eigene Signale aus. Dein Original bleibt in deiner Sammlung erhalten; die Angaben werden der Lerngruppe hinzugefügt.</p><div class="group-signal-picker">'+available.map((sig,i)=>`<label><input type="checkbox" name="signal" value="${i}"> <span>${esc(sig.short)} – ${esc(sig.long)}</span></label>`).join('')+'</div>',async form=>{
     const selected=form.getAll("signal").map(i=>available[Number(i)]).filter(Boolean);
     if(!selected.length)throw Error("Bitte mindestens ein Signal auswählen.");
+    const {data:authData,error:authError}=await _supabase.auth.getUser();
+    if(authError)throw authError;
+    const creatorEmail=String(authData?.user?.email||"").trim().toLowerCase();
+    if(!creatorEmail||!authData?.user?.email_confirmed_at)throw Error("Für das Hinzufügen von Signalen wird eine bestätigte E-Mail-Adresse benötigt. Bitte prüfe deine Kontobestätigung und melde dich erneut an.");
     const existing=await fetchGroupSignals(ctx.id);
     const same=(a,b)=>a.short===b.short&&a.long===b.long&&a.meaning===b.meaning;
     const rows=[];
-    for(const sig of selected)if(!existing.some(e=>same(e,sig))&&!rows.some(e=>same(e,sig)))rows.push({group_id:ctx.id,short:sig.short,long:sig.long,meaning:sig.meaning});
+    for(const sig of selected)if(!existing.some(e=>same(e,sig))&&!rows.some(e=>same(e,sig)))rows.push({group_id:ctx.id,short:sig.short,long:sig.long,meaning:sig.meaning,creator_email:creatorEmail});
     if(!rows.length)throw Error("Diese Signale sind bereits in der Gruppe.");
     const {error}=await _supabase.from("study_group_signals").insert(rows);if(error)throw error;
     await loadGroupSignals(ctx.id);
@@ -3100,8 +2879,8 @@ async function fcLoadAll(){
   ]);
   if(setsRes.error)throw setsRes.error;if(sharedRes.error)throw sharedRes.error;
   fcSets=setsRes.data||[];
-  $("fcMySets").innerHTML=fcSets.map(x=>`<article class="gc-deck-card"><div class="gc-deck-card-main"><div class="gc-deck-mark" aria-hidden="true">▤</div><div class="gc-deck-copy"><h3>${fcEsc(x.title)}</h3><p class="muted">${fcEsc(x.description||"Privater Kartensatz")}</p></div></div><div class="gc-deck-actions"><button class="primary fc-study gc-deck-study" data-id="${x.id}">Lernen starten <span aria-hidden="true">→</span></button><details class="gc-deck-more"><summary aria-label="Weitere Aktionen">⋯</summary><div class="gc-deck-menu"><button class="fc-edit" data-id="${x.id}">Bearbeiten</button><button class="fc-share" data-id="${x.id}">Per E-Mail teilen</button><button class="danger fc-delete-set" data-id="${x.id}">Kartensatz löschen</button></div></details></div></article>`).join("")||'<div class="gc-empty-state"><strong>Noch keine Kartensätze</strong><p>Erstelle deinen ersten Satz und beginne mit dem Lernen.</p></div>';
-  $("fcSharedSets").innerHTML=(sharedRes.data||[]).map(x=>`<article class="gc-deck-card gc-shared-deck"><div class="gc-deck-card-main"><div class="gc-deck-mark" aria-hidden="true">↗</div><div class="gc-deck-copy"><h3>${fcEsc(x.set_data?.title||"Geteilter Kartensatz")}</h3><p class="muted">Geteilt von ${fcEsc(x.sender_email)}</p></div></div><div class="gc-deck-actions"><button class="good fc-accept gc-deck-study" data-id="${x.id}">In Sammlung übernehmen</button><button class="danger fc-dismiss gc-small-action" data-id="${x.id}">Ablehnen</button></div></article>`).join("")||'<div class="gc-empty-state"><strong>Keine offenen Freigaben</strong><p>Geteilte Kartensätze erscheinen hier.</p></div>';
+  $("fcMySets").innerHTML=fcSets.map(x=>`<div class="signal-card"><h3>${fcEsc(x.title)}</h3><p class="muted">${fcEsc(x.description||"")}</p><div class="actions"><button class="primary fc-edit" data-id="${x.id}">Bearbeiten</button><button class="fc-study" data-id="${x.id}">Lernen</button><button class="fc-share" data-id="${x.id}">Per E-Mail teilen</button><button class="danger fc-delete-set" data-id="${x.id}">Löschen</button></div></div>`).join("")||'<p class="muted">Noch keine Kartensätze erstellt.</p>';
+  $("fcSharedSets").innerHTML=(sharedRes.data||[]).map(x=>`<div class="signal-card"><h3>${fcEsc(x.set_data?.title||"Geteilter Kartensatz")}</h3><p class="muted">Von: ${fcEsc(x.sender_email)}</p><div class="actions"><button class="good fc-accept" data-id="${x.id}">In meine Sammlung übernehmen</button><button class="danger fc-dismiss" data-id="${x.id}">Entfernen</button></div></div>`).join("")||'<p class="muted">Keine offenen Freigaben.</p>';
  }catch(e){$("fcMySets").textContent="Karteikarten konnten nicht geladen werden: "+e.message;}
 }
 async function fcCreateSet(){
@@ -3113,7 +2892,7 @@ async function fcCreateSet(){
 }
 async function fcOpenEditor(id){
  const set=fcSets.find(x=>String(x.id)===String(id));if(!set)return;
- document.body.classList.remove("gc-flashcard-studying");$("flashcards").classList.remove("gc-flashcard-studying");$("flashcards").classList.add("gc-flashcard-editing");fcCurrentSet=set;$("fcEditingSetId").value=id;$("fcEditorTitle").textContent="Bearbeiten: "+set.title;$("fcEditorPanel").hidden=false;$("fcStudyPanel").hidden=true;await fcLoadCards();$("fcEditorPanel").scrollIntoView({behavior:"smooth",block:"start"});
+ fcCurrentSet=set;$("fcEditingSetId").value=id;$("fcEditorTitle").textContent="Bearbeiten: "+set.title;$("fcEditorPanel").hidden=false;$("fcStudyPanel").hidden=true;await fcLoadCards();$("fcEditorPanel").scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function fcLoadCards(){
  if(!fcCurrentSet)return;
@@ -3136,11 +2915,11 @@ async function fcStartStudy(id){
  const {data,error}=await _supabase.from("flashcards").select("*").eq("set_id",id).order("created_at");
  if(error)return notify("Lernen konnte nicht gestartet werden: "+error.message);
  if(!data?.length)return notify("Dieser Kartensatz enthält noch keine Karten.");
- fcCurrentSet=set;fcStudyCards=data;fcStudyIndex=0;fcRevealed=false;$("flashcards").classList.remove("gc-flashcard-editing");document.body.classList.add("gc-flashcard-studying");$("flashcards").classList.add("gc-flashcard-studying");$("fcEditorPanel").hidden=true;$("fcStudyPanel").hidden=false;$("fcStudyTitle").textContent=set.title;fcRenderStudy();
+ fcCurrentSet=set;fcStudyCards=data;fcStudyIndex=0;fcRevealed=false;$("fcEditorPanel").hidden=true;$("fcStudyPanel").hidden=false;$("fcStudyTitle").textContent=set.title;fcRenderStudy();$("fcStudyPanel").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function fcRenderStudy(){
- if(fcStudyIndex>=fcStudyCards.length){$("fcStudyFace").textContent="Geschafft! Du hast alle Karten durchgesehen.";$("fcStudyImage").hidden=true;$("fcStudyHint").textContent="Du kannst den Lernmodus jetzt beenden.";$("fcStudyProgress").textContent=fcStudyCards.length+" Karten abgeschlossen";$("fcStudyProgressBar").style.width="100%";$("fcAgain").hidden=true;$("fcKnown").hidden=true;$("fcFlip").hidden=true;return;}
- const c=fcStudyCards[fcStudyIndex];$("fcStudyFace").textContent=fcRevealed?c.answer:c.question;$("fcStudyImage").src=fcRevealed?(c.image_url||""):"";$("fcStudyImage").hidden=!(fcRevealed&&c.image_url);$("fcStudyHint").textContent=fcRevealed?"Antwort – bewerte, ob du sie gewusst hast":"Frage – tippe auf die Karte zum Umdrehen";$("fcStudyProgress").textContent=`Karte ${fcStudyIndex+1} von ${fcStudyCards.length}`;$("fcStudyProgressBar").style.width=((fcStudyIndex/fcStudyCards.length)*100)+"%";$("fcFlip").hidden=false;$("fcFlip").textContent=fcRevealed?"Frage erneut ansehen":"Antwort aufdecken";$("fcAgain").hidden=!fcRevealed;$("fcKnown").hidden=!fcRevealed;
+ if(fcStudyIndex>=fcStudyCards.length){$("fcStudyFace").textContent="Geschafft! Du hast alle Karten durchgesehen.";$("fcStudyImage").hidden=true;$("fcStudyHint").textContent="";$("fcStudyProgress").textContent=fcStudyCards.length+" Karten gelernt";$("fcAgain").hidden=true;$("fcKnown").hidden=true;return;}
+ const c=fcStudyCards[fcStudyIndex];$("fcStudyFace").textContent=fcRevealed?c.answer:c.question;$("fcStudyImage").src=fcRevealed?(c.image_url||""):"";$("fcStudyImage").hidden=!(fcRevealed&&c.image_url);$("fcStudyHint").textContent=fcRevealed?"Rückseite / Antwort":"Vorderseite / Frage – zum Umdrehen tippen";$("fcStudyProgress").textContent=`Karte ${fcStudyIndex+1} von ${fcStudyCards.length}`;$("fcFlip").textContent=fcRevealed?"Frage anzeigen":"Antwort aufdecken";$("fcAgain").hidden=!fcRevealed;$("fcKnown").hidden=!fcRevealed;
 }
 function fcFlip(){fcRevealed=!fcRevealed;fcRenderStudy();}
 async function fcRate(known){
@@ -3189,9 +2968,8 @@ $("fcStudyCard").addEventListener("click",fcFlip);
 $("fcStudyCard").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fcFlip();}});
 $("fcAgain").addEventListener("click",()=>fcRate(false));
 $("fcKnown").addEventListener("click",()=>fcRate(true));
-$("fcStopStudy").addEventListener("click",()=>{$("fcStudyPanel").hidden=true;document.body.classList.remove("gc-flashcard-studying");$("flashcards").classList.remove("gc-flashcard-studying");});
-$("fcCancelEdit").addEventListener("click",()=>{$("fcEditorPanel").hidden=true;$("flashcards").classList.remove("gc-flashcard-editing");});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("gc-flashcard-studying"))$("fcStopStudy").click();else if(e.key==="Escape"&&$("flashcards").classList.contains("gc-flashcard-editing"))$("fcCancelEdit").click();});
+$("fcStopStudy").addEventListener("click",()=>{$("fcStudyPanel").hidden=true;});
+$("fcCancelEdit").addEventListener("click",()=>{$("fcEditorPanel").hidden=true;});
 
 
 /* NAVIGATION */
