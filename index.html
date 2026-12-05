@@ -1357,6 +1357,11 @@ textarea{min-height:110px}
 .gc-trainer-review .gc-overview-task .gc-homework-status{margin:0 6px 5px 0}
 .gc-trainer-review .gc-overview-actions button{min-height:44px}
 .gc-trainer-review :focus-visible{outline:2px solid #89c9ff;outline-offset:3px}
+.gc-review-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:10px;margin:12px 0}
+.gc-review-filter{display:grid;gap:5px;min-width:0;font-weight:650}
+.gc-review-filter select{width:100%;min-width:0;max-width:100%;min-height:44px}
+.gc-review-filters button{min-height:44px;justify-self:start}
+@media(max-width:550px){.gc-review-filters{grid-template-columns:minmax(0,1fr)}}
 </style>
 <style>
 #examRetryOffer[hidden],#startExamRetry[hidden],#examTimer[hidden]{display:none!important}
@@ -1900,6 +1905,19 @@ textarea{min-height:110px}
         <span class="gc-section-icon" aria-hidden="true">✓</span>
       </div>
       <p class="muted">Hier siehst du die Abgaben, die in deinen Kursen noch auf eine Bewertung warten.</p>
+      <div class="gc-review-filters" id="gcTrainerReviewFilters" role="group" aria-label="Abgaben filtern" hidden>
+        <label class="gc-review-filter" for="gcTrainerReviewCourse">Kurs
+          <select id="gcTrainerReviewCourse" disabled><option value="">Alle Kurse</option></select>
+        </label>
+        <label class="gc-review-filter" for="gcTrainerReviewState">Status
+          <select id="gcTrainerReviewState" disabled>
+            <option value="all">Alle offenen Abgaben</option>
+            <option value="new">Erste Abgaben</option>
+            <option value="resubmitted">Erneut eingereicht</option>
+          </select>
+        </label>
+        <button type="button" class="gc-small-action" id="gcTrainerReviewReset" hidden>Filter zurücksetzen</button>
+      </div>
       <p id="gcTrainerReviewNotice" class="muted" role="status"></p>
       <div id="gcTrainerReviewResults" hidden>
         <dl class="gc-overview-counts">
@@ -1909,7 +1927,7 @@ textarea{min-height:110px}
         <ul class="gc-my-homework-list" id="gcTrainerReviewList"></ul>
         <nav class="gc-overview-actions" id="gcTrainerReviewPages" aria-label="Seiten der Ausbilder-Übersicht" hidden>
           <button type="button" id="gcTrainerReviewPrev">Zurück</button>
-          <span id="gcTrainerReviewPageLabel" class="muted"></span>
+          <span id="gcTrainerReviewPageLabel" class="muted" aria-live="polite"></span>
           <button type="button" id="gcTrainerReviewNext">Weitere Abgaben</button>
         </nav>
       </div>
@@ -2679,7 +2697,7 @@ function gcRenderSignedOut(message="Erfolgreich abgemeldet."){
   gcRoutingUserId=null;
   $("gcSchoolAreaLink").hidden=true;
   gcClearHomeworkOverview();
-  gcClearTrainerReviewQueue();
+  gcClearTrainerReviewQueue(true);
   gcCourseReturn=null;baHomeworkState=null;
   $("baModal")?.remove();
   if(activityInterval){
@@ -3835,9 +3853,45 @@ $("gcHomeworkRetry").addEventListener("click",()=>gcNavigateHomeworkOverview(gcH
 /* AUSbilder-ÜBERSICHT: Rechte und offene Abgaben kommen geprüft vom Server. */
 let gcTrainerReviewRequest=0;
 let gcTrainerReviewPage=1;
-function gcClearTrainerReviewQueue(){
+let gcTrainerReviewSelection=null;
+const gcReviewStates=new Set(["all","new","resubmitted"]);
+const gcReviewId=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+function gcCanShowTrainerReview(){
+  return !!currentUser && (userRole==="trainer" || userRole==="admin");
+}
+function gcTrainerSelection(){
+  const owner=currentUser?.id;
+  if(!owner)return null;
+  if(gcTrainerReviewSelection?.owner!==owner)
+    gcTrainerReviewSelection={owner,courseId:null,state:"all",courses:null};
+  return gcTrainerReviewSelection;
+}
+function gcReviewDefaultOption(){
+  const option=document.createElement("option");option.value="";option.textContent="Alle Kurse";return option;
+}
+function gcReviewRenderFilters(selection){
+  const block=$("gcTrainerReviewFilters"),courses=$("gcTrainerReviewCourse"),states=$("gcTrainerReviewState");
+  const known=Array.isArray(selection?.courses);
+  block.hidden=!known;
+  if(!known){
+    courses.replaceChildren(gcReviewDefaultOption());states.value="all";courses.disabled=true;states.disabled=true;
+    $("gcTrainerReviewReset").hidden=true;return;
+  }
+  const options=[gcReviewDefaultOption(),...selection.courses.map(course=>{
+    const option=document.createElement("option");option.value=course.id;option.textContent=course.name;return option;
+  })];
+  const unchanged=courses.options.length===options.length&&options.every((option,i)=>
+    courses.options[i].value===option.value&&courses.options[i].textContent===option.textContent);
+  if(!unchanged)courses.replaceChildren(...options);
+  courses.value=selection.courseId||"";states.value=selection.state;
+  courses.disabled=selection.courses.length===0;states.disabled=false;
+  $("gcTrainerReviewReset").hidden=!selection.courseId&&selection.state==="all";
+}
+function gcClearTrainerReviewQueue(resetFilters=false){
   ++gcTrainerReviewRequest;
   gcTrainerReviewPage=1;
+  if(resetFilters)gcTrainerReviewSelection=null;
+  gcReviewRenderFilters(null);
   const panel=$("gcTrainerReview");
   panel.hidden=true;
   panel.setAttribute("aria-busy","false");
@@ -3845,38 +3899,67 @@ function gcClearTrainerReviewQueue(){
   $("gcTrainerReviewResults").hidden=true;
   $("gcTrainerReviewNotice").textContent="";
 }
-function gcCanShowTrainerReview(){
-  return !!currentUser && (userRole==="trainer" || userRole==="admin");
+function gcReviewChangeFilters(courseId,state){
+  if(!gcCanShowTrainerReview()||$("courses").hidden)return;
+  const selection=gcTrainerSelection();
+  if(!selection?.courses||!gcReviewStates.has(state)||courseId&&!selection.courses.some(course=>course.id===courseId))return;
+  selection.courseId=courseId||null;selection.state=state;
+  gcReviewRenderFilters(selection);
+  gcLoadTrainerReviewQueue(1);
 }
 async function gcLoadTrainerReviewQueue(page=1,focusItem=null){
-  if(!gcCanShowTrainerReview()){gcClearTrainerReviewQueue();return;}
-  const userId=currentUser.id, token=++gcTrainerReviewRequest;
+  if(!gcCanShowTrainerReview()){gcClearTrainerReviewQueue(true);return;}
+  if($("courses").hidden)return;
+  const selection=gcTrainerSelection(),userId=selection.owner,token=++gcTrainerReviewRequest;
+  const {courseId,state}=selection;
   const panel=$("gcTrainerReview"), notice=$("gcTrainerReviewNotice"), results=$("gcTrainerReviewResults");
-  const list=$("gcTrainerReviewList"), retry=$("gcTrainerReviewRetry");
-  const isCurrent=()=>token===gcTrainerReviewRequest&&currentUser?.id===userId&&gcCanShowTrainerReview();
+  const list=$("gcTrainerReviewList"),retry=$("gcTrainerReviewRetry");
+  const isCurrent=()=>token===gcTrainerReviewRequest&&currentUser?.id===userId&&gcTrainerReviewSelection===selection
+    &&gcCanShowTrainerReview()&&!$("courses").hidden;
   gcTrainerReviewPage=page;
   panel.hidden=false;panel.setAttribute("aria-busy","true");
   retry.hidden=true;results.hidden=true;list.replaceChildren();
+  gcReviewRenderFilters(selection);
   notice.textContent="Abgaben werden geladen …";
   try{
-    const {data,error}=await _supabase.rpc("gc_homework_review_queue",{p_page:page});
-    if(!isCurrent()) return;
-    if(error||!data||!Array.isArray(data.items))throw Error("Abgaben nicht verfügbar");
-    const total=Number(data.total), revised=Number(data.resubmitted);
-    if(!Number.isSafeInteger(total)||!Number.isSafeInteger(revised)||revised<0||total<revised)throw Error("Ungültige Abgabezahl");
+    const {data,error}=await _supabase.rpc("gc_homework_review_queue_filtered",{p_page:page,p_course_id:courseId,p_state:state});
+    if(!isCurrent())return;
+    if(error||!data||!Array.isArray(data.items)||!Array.isArray(data.courses))throw Error("Abgaben nicht verfügbar");
+    if(data.courses.some(course=>!gcReviewId.test(course?.id||"")||typeof course.name!=="string"))throw Error("Ungültige Kursauswahl");
+    const courseIds=new Set(data.courses.map(course=>course.id));
+    if(courseIds.size!==data.courses.length)throw Error("Ungültige Kursauswahl");
+    const total=data.total,revised=data.resubmitted,unfiltered=data.unfiltered_total;
+    if(![total,revised,unfiltered].every(n=>Number.isSafeInteger(n)&&n>=0)||total<revised||unfiltered<total
+       ||(state==="new"&&revised!==0)||(state==="resubmitted"&&revised!==total))throw Error("Ungültige Abgabezahl");
     const pages=Math.max(1,Math.ceil(total/8));
+    if(data.items.length!==Math.min(8,Math.max(0,total-(page-1)*8))||data.items.some(item=>
+      !gcReviewId.test(item?.id||"")||!gcReviewId.test(item.material_id||"")||!courseIds.has(item.course_id)
+      ||(courseId&&item.course_id!==courseId)||(state==="new"&&item.resubmitted_at)||(state==="resubmitted"&&!item.resubmitted_at)
+      ||typeof item.title!=="string"||typeof item.course_name!=="string"||typeof item.user_email!=="string"))throw Error("Ungültige Abgabenliste");
+    selection.courses=data.courses;
+    if(courseId&&!courseIds.has(courseId)){
+      selection.courseId=null;gcReviewRenderFilters(selection);
+      notify("Dieser Kurs ist nicht mehr in deiner Ausbilder-Übersicht verfügbar.");
+      return gcLoadTrainerReviewQueue(1,focusItem);
+    }
+    gcReviewRenderFilters(selection);
     if(page>pages)return gcLoadTrainerReviewQueue(pages,focusItem);
+    const filtered=!!courseId||state!=="all";
     $("gcTrainerReviewTotal").textContent=String(total);
     $("gcTrainerReviewRevised").textContent=String(revised);
-    notice.textContent=total?total===1?"1 Abgabe wartet auf eine Bewertung.":total+" Abgaben warten auf eine Bewertung.":"Momentan wartet keine Abgabe auf eine Bewertung.";
+    if(filtered){
+      notice.textContent=total
+        ? (total===1?"1 Treffer":total+" Treffer")+" · ohne Filter: "+unfiltered+" offene "+(unfiltered===1?"Abgabe":"Abgaben")+"."
+        : "Keine Abgaben für diese Filter. Setze sie zurück, um alle offenen Abgaben zu sehen.";
+    }else{
+      notice.textContent=total?total===1?"1 Abgabe wartet auf eine Bewertung.":total+" Abgaben warten auf eine Bewertung.":"Momentan wartet keine Abgabe auf eine Bewertung.";
+    }
     $("gcTrainerReviewPages").hidden=pages===1;
     $("gcTrainerReviewPrev").disabled=page===1;
     $("gcTrainerReviewNext").disabled=page>=pages;
     $("gcTrainerReviewPageLabel").textContent="Seite "+page+" von "+pages;
-    const safeId=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
     const formatter=new Intl.DateTimeFormat("de-DE",{dateStyle:"medium",timeStyle:"short"});
     for(const item of data.items){
-      if(!safeId.test(item.id)||!safeId.test(item.material_id)||!safeId.test(item.course_id))throw Error("Ungültige Abgabe");
       const li=document.createElement("li"), group=document.createElement("div"), title=document.createElement("strong"), context=document.createElement("small");
       group.className="gc-overview-task";title.textContent=item.title;context.textContent=item.course_name+" · "+item.user_email;
       const label=document.createElement("span");label.className="gc-homework-status "+(item.resubmitted_at?"is-revise":"is-submitted");
@@ -3930,6 +4013,12 @@ function gcNavigateTrainerReview(page){
 $("gcTrainerReviewPrev").addEventListener("click",()=>gcNavigateTrainerReview(Math.max(1,gcTrainerReviewPage-1)));
 $("gcTrainerReviewNext").addEventListener("click",()=>gcNavigateTrainerReview(gcTrainerReviewPage+1));
 $("gcTrainerReviewRetry").addEventListener("click",()=>gcNavigateTrainerReview(gcTrainerReviewPage));
+$("gcTrainerReviewCourse").addEventListener("change",()=>gcReviewChangeFilters($("gcTrainerReviewCourse").value,$("gcTrainerReviewState").value));
+$("gcTrainerReviewState").addEventListener("change",()=>gcReviewChangeFilters($("gcTrainerReviewCourse").value,$("gcTrainerReviewState").value));
+$("gcTrainerReviewReset").addEventListener("click",()=>{
+  $("gcTrainerReviewState").focus({preventScroll:true});
+  gcReviewChangeFilters(null,"all");
+});
 
 /* KURSE */
 async function createCourse(){
