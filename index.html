@@ -1759,6 +1759,7 @@ textarea{min-height:110px}
 <section id="stats" class="page" hidden>
   <div class="panel">
     <h2>Deine Lernstatistik</h2>
+    <p class="muted">Dein Lernstand wird in diesem Browser pro Konto gespeichert. Ältere Browserdaten ohne eindeutige Kontozuordnung werden hier nicht angezeigt.</p>
     <div class="stat-grid">
       <div class="stat">Beantwortete Fragen<strong id="statAnswered">0</strong></div>
       <div class="stat">Erreichte Punkte<strong id="statPoints">0</strong></div>
@@ -2351,8 +2352,10 @@ let activityErrorShown=false;
 
 let allRegisteredUsers=[];
 let signals=[];
-let stats=JSON.parse(localStorage.getItem("armando_signal_stats")||'{"answered":0,"points":0,"exams":0,"lastExam":null}');
-let wrongSignalIds=new Set(JSON.parse(localStorage.getItem("armando_wrong_signals")||"[]"));
+const gcEmptyProgress=()=>({answered:0,points:0,exams:0,lastExam:null});
+let stats=gcEmptyProgress();
+let wrongSignalIds=new Set();
+let gcProgressOwner=null;
 let current=null;
 let learnNumber=0;
 let learnDone=false;
@@ -2403,11 +2406,61 @@ let learnCategoriesOpen=false;
 let examCategoriesOpen=false;
 let userRole="user";
 
-function saveLocalProgress(){
-  localStorage.setItem("armando_signal_stats",JSON.stringify(stats));
-  localStorage.setItem("armando_wrong_signals",JSON.stringify([...wrongSignalIds]));
+function gcProgressKey(id){
+  // Supabase's stable account identifier, never the email address.
+  return typeof id==="string"&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)
+    ? "gleiscampus.progress.v1:"+id.toLowerCase() : null;
+}
+function gcShowProgress(){
   if($("wrongCount"))$("wrongCount").textContent=wrongSignalIds.size;
   renderLearningStats();
+}
+function gcClearPracticeSession(){
+  current=null;learnNumber=0;learnDone=false;learnChoiceSets=[];
+  for(const id of ["learnShort","learnLong","learnMeaning","examShort","examLong","examMeaning"]){
+    if($(id))$(id).value="";
+  }
+  for(const id of ["learnFeedback","examFeedback","examResult"]){
+    if($(id)){$(id).hidden=true;$(id).textContent="";}
+  }
+  if($("nextLearn"))$("nextLearn").hidden=true;
+  if($("learnCounter"))$("learnCounter").textContent="Frage 0";
+  if($("learnProgress"))$("learnProgress").style.width="0%";
+  if($("examProgress"))$("examProgress").style.width="0%";
+  examStopClock();examQuestions=[];examIndex=0;examCorrect=0;examStartedAt=0;examAnswered=false;
+  if($("examArea"))$("examArea").hidden=true;
+  if($("examConfig"))$("examConfig").hidden=false;
+}
+function gcSetProgressOwner(id){
+  const key=gcProgressKey(id);
+  if(gcProgressOwner===key) return;
+  gcProgressOwner=key;stats=gcEmptyProgress();wrongSignalIds=new Set();
+  gcClearPracticeSession();
+  if(key){
+    // Unscoped legacy keys have no provable owner; leave them intact and unassigned.
+    try{
+      const data=JSON.parse(localStorage.getItem(key)||"null");
+      if(data?.version===1&&data.stats&&Array.isArray(data.wrongSignalIds)){
+        const nonNegative=value=>Number.isSafeInteger(value)&&value>=0?value:0;
+        stats.answered=nonNegative(data.stats.answered);
+        stats.points=Math.min(stats.answered,nonNegative(data.stats.points));
+        stats.exams=nonNegative(data.stats.exams);
+        const r=data.stats.lastExam;
+        if(r&&typeof r.date==="string"&&Number.isFinite(Date.parse(r.date))&&
+          Number.isSafeInteger(r.correct)&&r.correct>=0&&Number.isSafeInteger(r.total)&&r.total>0&&r.correct<=r.total){
+          stats.lastExam={correct:r.correct,total:r.total,percentage:Math.round(r.correct/r.total*100),date:r.date};
+        }
+        wrongSignalIds=new Set(data.wrongSignalIds.filter(x=>typeof x==="string"||Number.isSafeInteger(x)));
+      }
+    }catch{}
+  }
+  gcShowProgress();
+}
+function saveLocalProgress(){
+  const key=gcProgressKey(currentUser?.id);
+  if(!key||key!==gcProgressOwner)return;
+  try{localStorage.setItem(key,JSON.stringify({version:1,stats,wrongSignalIds:[...wrongSignalIds]}));}catch{}
+  gcShowProgress();
 }
 
 function notify(message){
@@ -2603,7 +2656,7 @@ function gcRenderSignedOut(message="Erfolgreich abgemeldet."){
     activityInterval=null;
   }
 
-  currentUser=null;gcAccountIsAdmin=false;userRole="user";renderRoleTutorial();
+  currentUser=null;gcSetProgressOwner(null);gcAccountIsAdmin=false;userRole="user";renderRoleTutorial();
   if(friendRefreshTimer){clearInterval(friendRefreshTimer);friendRefreshTimer=null;}
   confirmedFriendEmails=[];
   signals=[];
@@ -2794,6 +2847,7 @@ async function gcRouteSession(session){
   if(route==="legacy"||route==="dual"){
     $("gcSchoolAreaLink").hidden=route!=="dual";
     currentUser=session.user;
+    gcSetProgressOwner(currentUser.id);
     initUserSession().catch(error=>console.error("Sitzung konnte nicht vollständig geladen werden",error));
     if(gcRequestedArea==="schule"&&route==="legacy")notify("Dieses Konto hat noch keinen Schulzugang. Du bist im persönlichen Bereich.");
     return "legacy";
