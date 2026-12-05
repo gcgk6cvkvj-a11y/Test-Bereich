@@ -40,13 +40,15 @@ MOCK_SDK = r"""
     };
   }
   function table(name) {
-    const chain = result(empty);
+    const records = name === "course_materials" ? materialRows : name === "course_submissions" ? submissionRows : null;
+    const chain = result(records ? {data:records,error:null,count:records.length} : empty);
     for (const method of [
       'select','eq','neq','in','or','order','limit','range','not','is','gt',
       'ilike','filter','contains','insert','update','upsert','delete'
     ]) chain[method] = () => chain;
     chain.single = chain.maybeSingle = () => result({
-      data: name === 'user_profiles' ? {id:identity.id,is_trainer:false,trainer_requested:false} : null,
+      data: name === 'user_profiles' ? {id:identity.id,is_trainer:false,trainer_requested:false}
+        : name === "courses" ? {id:courseId,name:"Beispielkurs",trainer_email:"trainer@campus-smoke.invalid"} : null,
       error: null
     });
     return chain;
@@ -59,17 +61,64 @@ MOCK_SDK = r"""
     due_date: null,
     state: 'open'
   };
-  let saved;
+  const courseId = fixture.course_id;
+  const variant = new URLSearchParams(location.search).get("qa-next");
+  const task = (state,id,title) => ({
+    ...fixture, state, id:"00000000-0000-4000-8000-0000000000"+id, title
+  });
+  const revision = task("revision",84,"Synthetische Überarbeitung");
+  const overdue = task("overdue",85,"Synthetisch überfällig");
+  const open = variant ? task("open",86,"Synthetisch offen") : fixture;
+  const feedbackTask = task("open",87,"Synthetische Rückmeldung");
+  const feedbackId = "00000000-0000-4000-8000-000000000088";
+  const revisionId = "00000000-0000-4000-8000-000000000089";
+  const homeworkRows = variant === "revision" ? [revision,overdue,open]
+    : variant === "overdue" ? [overdue,open]
+    : variant === "empty" ? [] : [open];
+  const feedbackAvailable = ["revision","overdue","feedback"].includes(variant);
+  let feedbackRead = false;
+  const loadHomework = () => ({
+    open:homeworkRows.filter(x=>x.state==="open").length,
+    overdue:homeworkRows.filter(x=>x.state==="overdue").length,
+    revision:homeworkRows.filter(x=>x.state==="revision").length + (variant === "inconsistent" ? 1 : 0),
+    items:homeworkRows
+  });
+  const loadFeedback = () => feedbackAvailable && !feedbackRead
+    ? {total:1,items:[{...feedbackTask,material_id:feedbackTask.id,submission_id:feedbackId}]}
+    : {total:0,items:[]};
+  const materialRows = [...homeworkRows, ...(feedbackAvailable ? [feedbackTask] : [])].map(x=>({
+    ...x, is_homework:true, homework_scope:"course",description:"Fiktive Aufgabe für die Prüfung"
+  }));
+  const submissionRows = feedbackAvailable ? [{
+    id:feedbackId, material_id:feedbackTask.id, status:"angenommen",
+    review_feedback:{feedback:"Synthetisches Feedback der Testperson",updated_at:"2026-01-01T10:00:00Z",gc_learner_revision:revisionId}
+  }] : [];
+  window.qaRpcNames = [];
+  let releaseFeedback;
+  const gate = new Promise(resolve=>{releaseFeedback=resolve;});
+  window.qaReleaseFeedback = () => releaseFeedback({data:loadFeedback(),error:null});
   const rpcPayloads = {
     gc_pilot_route: 'legacy',
     ba_admin: false,
-    gc_my_unread_homework_feedback: {total:0,items:[]},
-    gc_my_homework_overview: {open:1,overdue:0,revision:0,items:[fixture]},
     gc_homework_review_queue: {total:0,resubmitted:0,items:[]}
   };
   window.supabase = {createClient: () => ({
     from: table,
-    rpc(name){return result({data:rpcPayloads[name] ?? null,error:null});},
+    rpc(name) {
+      window.qaRpcNames.push(name);
+      const n = window.qaRpcNames.filter(x=>x===name).length;
+      if(name==="gc_my_homework_overview")return result({data:loadHomework(),error:null});
+      if(name==="gc_my_unread_homework_feedback"){
+        if(variant==="error-retry" && n===1)return result({data:null,error:{message:"Synthetic retry needed"}});
+        if(variant==="waiting")return result(gate);
+        return result({data:loadFeedback(),error:null});
+      }
+      if(name==="gc_mark_homework_feedback_read"){
+        feedbackRead = true;
+        return result({data:true,error:null});
+      }
+      return result({data:rpcPayloads[name] ?? null,error:null});
+    },
     auth:{
       getSession: async () => ({data:{session},error:null}),
       onAuthStateChange(fn) {
@@ -83,7 +132,6 @@ MOCK_SDK = r"""
           return {data:{session:null,user:null},error:{message:'Rejected synthetic credentials'}};
         }
         session = {user:identity, expires_at: Math.floor(Date.now()/1000)+3600};
-        saved = session;
         if (listener) listener('SIGNED_IN',session);
         return {data:{session,user:identity},error:null};
       },
@@ -126,6 +174,7 @@ def main():
     parser.add_argument("--browser", required=True, type=Path)
     parser.add_argument("--expected-sha")
     parser.add_argument("--include-recovery", action="store_true")
+    parser.add_argument("--include-recommendations", action="store_true")
     args = parser.parse_args()
     original = args.html.read_bytes()
     blob_sha = hashlib.sha1(b"blob " + str(len(original)).encode() + b"\0" + original).hexdigest()
@@ -249,6 +298,67 @@ def main():
                 context.close()
             assert messages[0] == messages[1], "Different public message for unknown account"
             print("PASS expired recovery: safe recovery view and neutral mocked reset response")
+
+        if args.include_recommendations:
+            labels = {
+                "revision":"Synthetische Überarbeitung",
+                "overdue":"Synthetisch überfällig",
+                "feedback":"Synthetische Rückmeldung",
+                "open":"Synthetisch offen",
+            }
+            for variant in ["revision","overdue","feedback","open","empty","error-retry","inconsistent","waiting"]:
+                context = browser.new_context(**pw.devices["iPhone 13"], locale="de-DE", service_workers="block")
+                context.route("**/*", offline)
+                page = context.new_page()
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                page.goto(FAKE_SITE + "?qa-next=" + variant, wait_until="domcontentloaded")
+                page.locator("#gcInstallDismiss").click()
+                page.locator("#loginEmail").fill("learn@campus-smoke.invalid")
+                page.locator("#loginPassword").fill("only-a-mock-password")
+                page.locator("#loginPassword").press("Enter")
+                expect(page.locator("#appMain")).to_be_visible(timeout=5000)
+                candidate = page.locator("#gcNextCandidate")
+                action = page.locator("#gcNextAction")
+                retry = page.locator("#gcNextRetry")
+                if variant in labels:
+                    expect(candidate).to_contain_text(labels[variant], timeout=5000)
+                    expect(action).to_be_visible()
+                    expect(retry).to_be_hidden()
+                    calls = page.evaluate("window.qaRpcNames")
+                    assert calls.count("gc_my_homework_overview") == 1, calls
+                    assert calls.count("gc_my_unread_homework_feedback") == 1, calls
+                if variant == "empty":
+                    expect(page.locator("#gcHomeworkNotice")).to_contain_text("keine offenen")
+                    expect(action).to_be_hidden()
+                    expect(retry).to_be_hidden()
+                if variant in ("error-retry","inconsistent"):
+                    expect(retry).to_be_visible(timeout=5000)
+                    expect(action).to_be_hidden()
+                    if variant == "error-retry":
+                        retry.click()
+                        expect(candidate).to_contain_text("Synthetisch offen", timeout=5000)
+                        expect(action).to_be_visible()
+                        expect(retry).to_be_hidden()
+                if variant == "waiting":
+                    expect(page.locator("#gcHomeworkList")).to_contain_text("Synthetisch offen")
+                    expect(action).to_be_hidden()
+                    page.evaluate("window.qaReleaseFeedback()")
+                    expect(candidate).to_contain_text("Synthetisch offen", timeout=5000)
+                    expect(action).to_be_visible()
+                if variant in ("revision","feedback"):
+                    action.click()
+                    expect(page.locator("#courseDetailTitle")).to_have_text("Beispielkurs", timeout=5000)
+                    if variant == "revision":
+                        expect(page.locator("#courseHomeworkList [data-course-homework]").filter(has_text=labels[variant])).to_be_focused()
+                    else:
+                        expect(page.locator("#courseHomeworkList .gc-homework-feedback")).to_be_focused()
+                        assert page.evaluate("window.qaRpcNames").count("gc_mark_homework_feedback_read") == 1
+                    page.locator("#backToCourses").click()
+                    expect(page.locator("#learningHub")).to_be_visible()
+                    expect(page.locator("#gcNextTitle")).to_be_focused()
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), variant
+                context.close()
+                print("PASS next learning step: " + variant)
 
         browser.close()
     assert not errors, "Browser JS errors: " + repr(errors)
