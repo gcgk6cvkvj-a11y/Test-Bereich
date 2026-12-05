@@ -1358,6 +1358,10 @@ textarea{min-height:110px}
 .gc-trainer-review .gc-overview-actions button{min-height:44px}
 .gc-trainer-review :focus-visible{outline:2px solid #89c9ff;outline-offset:3px}
 </style>
+<style>
+#examRetryOffer[hidden],#startExamRetry[hidden],#examTimer[hidden]{display:none!important}
+#startExamRetry{min-height:44px}
+</style>
 </head>
 
 <body>
@@ -1768,7 +1772,12 @@ textarea{min-height:110px}
       <button type="button" id="examNext" hidden style="width:100%;margin-top:12px;">Weiter ➔</button>
     </div>
 
-    <div id="examResult" class="answer" hidden></div>
+    <div id="examResult" class="answer" tabindex="-1" hidden></div>
+    <div id="examRetryOffer" class="answer" hidden>
+      <h3>Fehler gezielt wiederholen</h3>
+      <p id="examRetrySummary" class="muted"></p>
+      <button type="button" class="primary" id="startExamRetry" hidden>Wiederholung starten</button>
+    </div>
   </div>
 </section>
 
@@ -2369,6 +2378,8 @@ let activityErrorShown=false;
 
 let allRegisteredUsers=[];
 let signals=[];
+let gcSignalsLoadSequence=0;
+let gcSignalsOwner=null;
 const gcEmptyProgress=()=>({answered:0,points:0,exams:0,lastExam:null});
 let stats=gcEmptyProgress();
 let wrongSignalIds=new Set();
@@ -2431,6 +2442,7 @@ function gcProgressKey(id){
 function gcShowProgress(){
   if($("wrongCount"))$("wrongCount").textContent=wrongSignalIds.size;
   renderLearningStats();
+  gcRefreshExamRetryOffer();
 }
 function gcClearPracticeSession(){
   current=null;learnNumber=0;learnDone=false;learnChoiceSets=[];
@@ -2445,6 +2457,7 @@ function gcClearPracticeSession(){
   if($("learnProgress"))$("learnProgress").style.width="0%";
   if($("examProgress"))$("examProgress").style.width="0%";
   examStopClock();examQuestions=[];examIndex=0;examCorrect=0;examStartedAt=0;examAnswered=false;
+  examMode="exam";examWrongIds=new Set();
   if($("examArea"))$("examArea").hidden=true;
   if($("examConfig"))$("examConfig").hidden=false;
 }
@@ -2466,6 +2479,7 @@ function gcSetProgressOwner(id){
         if(r&&typeof r.date==="string"&&Number.isFinite(Date.parse(r.date))&&
           Number.isSafeInteger(r.correct)&&r.correct>=0&&Number.isSafeInteger(r.total)&&r.total>0&&r.correct<=r.total){
           stats.lastExam={correct:r.correct,total:r.total,percentage:Math.round(r.correct/r.total*100),date:r.date};
+          if(Array.isArray(r.wrongIds))stats.lastExam.wrongIds=gcExamWrongIds(r.wrongIds);
         }
         wrongSignalIds=new Set(data.wrongSignalIds.filter(x=>typeof x==="string"||Number.isSafeInteger(x)));
       }
@@ -2676,6 +2690,8 @@ function gcRenderSignedOut(message="Erfolgreich abgemeldet."){
   currentUser=null;gcSetProgressOwner(null);gcAccountIsAdmin=false;userRole="user";renderRoleTutorial();
   if(friendRefreshTimer){clearInterval(friendRefreshTimer);friendRefreshTimer=null;}
   confirmedFriendEmails=[];
+  ++gcSignalsLoadSequence;
+  gcSignalsOwner=null;
   signals=[];
   selectedSignalIds.clear();
   $("appMain").hidden=true;
@@ -4660,14 +4676,26 @@ document.addEventListener("click",async e=>{
 
 /* GRUNDLEGENDE SIGNAL-VERWALTUNG */
 async function loadCloudSignals(){
-  if(!currentUser)return;
+  const owner=currentUser?.id;
+  if(!owner)return;
+  const sequence=++gcSignalsLoadSequence;
+  const isCurrent=()=>currentUser?.id===owner&&sequence===gcSignalsLoadSequence;
   try{
-    const {data,error}=await _supabase.from("signals").select("*").eq("user_id",currentUser.id);
+    const {data,error}=await _supabase.from("signals").select("*").eq("user_id",owner);
+    if(!isCurrent())return;
     if(error)throw error;
     signals=data||[];
+    gcSignalsOwner=owner;
     renderList();
     nextLearn();
-  }catch(err){notify("Signale konnten nicht geladen werden: "+err.message);}
+    gcRefreshExamRetryOffer();
+  }catch(err){
+    if(isCurrent()){
+      gcSignalsOwner=null;
+      gcRefreshExamRetryOffer();
+      notify("Signale konnten nicht geladen werden: "+err.message);
+    }
+  }
 }
 
 async function saveSignal(){
@@ -5202,6 +5230,7 @@ function showPage(page,{overviewReturn=null}={}){
   if(page==="inbox")loadUserInbox(true);
   if(page==="shared")loadSharedSignals();
   if(page==="stats")renderLearningStats();
+  if(page==="exam")gcRefreshExamRetryOffer();
   window.scrollTo(0,0);
 }
 
@@ -5831,6 +5860,51 @@ function installRepair(){
 
 /* PRÜFUNGSMODUS – vollständig im TEST-Frontend */
 let examQuestions=[], examIndex=0, examCorrect=0, examStartedAt=0, examAnswered=false, examClock=null;
+let examMode="exam",examWrongIds=new Set();
+function gcExamWrongIds(items){
+  return [...new Set(items.filter(id=>typeof id==="string"||Number.isSafeInteger(id)).map(String))]
+    .filter(id=>id.length>0&&id.length<=128).slice(0,50);
+}
+function gcExamRetryPool(){
+  if(!currentUser?.id||gcSignalsOwner!==currentUser.id||!Array.isArray(stats.lastExam?.wrongIds))return [];
+  const stillWrong=new Set([...wrongSignalIds].map(String));
+  const owned=new Map(signals.filter(signal=>signal.user_id===currentUser.id).map(signal=>[String(signal.id),signal]));
+  return gcExamWrongIds(stats.lastExam.wrongIds).filter(id=>stillWrong.has(id)&&owned.has(id))
+    .slice(0,5).map(id=>owned.get(id));
+}
+function gcRefreshExamRetryOffer(){
+  const offer=$("examRetryOffer"),start=$("startExamRetry");
+  if(!offer||!start)return;
+  offer.hidden=!currentUser?.id||Boolean(examQuestions.length);
+  const ownLoaded=currentUser?.id&&gcSignalsOwner===currentUser.id;
+  const tracked=Array.isArray(stats.lastExam?.wrongIds);
+  const pool=gcExamRetryPool();
+  start.hidden=pool.length===0;
+  $("examRetrySummary").textContent=pool.length
+    ?(pool.length===1?"1 Signal":pool.length+" Signale")+" für diese Runde aus deiner letzten Prüfung. Ohne Zeitlimit und ohne Wertung als Prüfung."
+    :!tracked?"Ab der nächsten abgeschlossenen Prüfung kannst du die Fehler daraus gezielt wiederholen."
+    :!ownLoaded?"Sobald deine Signale geladen sind, kannst du noch offene Fehler wiederholen."
+    : "Aus der letzten Prüfung ist nichts mehr zum Wiederholen offen.";
+}
+function gcStartExamRetry(){
+  if(examQuestions.length)return;
+  const pool=gcExamRetryPool();
+  if(!pool.length){gcRefreshExamRetryOffer();return;}
+  gcBeginExamSession(pool,"retry");
+}
+function gcBeginExamSession(pool,mode){
+  examQuestions=pool;examMode=mode;examWrongIds=new Set();
+  examIndex=0;examCorrect=0;examStartedAt=Date.now();examAnswered=false;
+  $("examConfig").hidden=true;$("examArea").hidden=false;$("examResult").hidden=true;
+  const retry=mode==="retry";
+  $("cancelExam").textContent=retry?"✕ Wiederholung abbrechen":"✕ Prüfung abbrechen";
+  $("examTimer").hidden=retry;
+  examStopClock();
+  if(!retry)examClock=setInterval(()=>{$("examTimer").textContent=examTimeText();},1000);
+  gcRefreshExamRetryOffer();
+  renderExamQuestion();
+  $("examShort").focus({preventScroll:true});
+}
 function examStopClock(){if(examClock){clearInterval(examClock);examClock=null;}}
 function examTimeText(){const sec=Math.floor((Date.now()-examStartedAt)/1000);return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");}
 function startExamSession(){
@@ -5839,16 +5913,13 @@ function startExamSession(){
   if(!pool.length)return notify("In den gewählten Signalgruppen sind keine Signale vorhanden.");
   const wanted=Number($("examLength").value)||10;
   if(pool.length<wanted&&!confirm("Es sind nur "+pool.length+" Signale vorhanden. Prüfung mit "+pool.length+" Fragen starten?"))return;
-  examQuestions=[...pool].sort(()=>Math.random()-.5).slice(0,Math.min(wanted,pool.length));
-  examIndex=0;examCorrect=0;examStartedAt=Date.now();examAnswered=false;
-  $("examConfig").hidden=true;$("examArea").hidden=false;$("examResult").hidden=true;
-  examStopClock();examClock=setInterval(()=>{$("examTimer").textContent=examTimeText();},1000);
-  renderExamQuestion();
+  if(examQuestions.length)return;
+  gcBeginExamSession([...pool].sort(()=>Math.random()-.5).slice(0,Math.min(wanted,pool.length)),"exam");
 }
 function renderExamQuestion(){
   if(examIndex>=examQuestions.length)return finishExamSession();
   const s=examQuestions[examIndex];examAnswered=false;
-  $("examCounter").textContent="Frage "+(examIndex+1)+" von "+examQuestions.length;
+  $("examCounter").textContent=(examMode==="retry"?"Wiederholung · Frage ":"Frage ")+(examIndex+1)+" von "+examQuestions.length;
   $("examProgress").style.width=(100*examIndex/examQuestions.length)+"%";
   $("examTimer").textContent=examTimeText();
   $("examShort").value="";$("examLong").value="";$("examMeaning").value="";
@@ -5870,7 +5941,8 @@ function submitExamAnswer(){
   ];
   const correct=results.every(r=>r.accepted);
   const hasWritingErrors=results.some(r=>r.kind==="punctuation"||r.kind==="spelling");
-  if(correct){examCorrect++;wrongSignalIds.delete(s.id);}else{wrongSignalIds.add(s.id);}
+  if(correct){examCorrect++;wrongSignalIds.delete(s.id);}
+  else{wrongSignalIds.add(s.id);if(examMode==="exam")examWrongIds.add(String(s.id));}
   stats.answered++;if(correct)stats.points++;
   saveLocalProgress();
   $("examFeedback").hidden=false;
@@ -5884,26 +5956,37 @@ function submitExamAnswer(){
   $("submitExam").disabled=true;$("submitExam").hidden=true;$("examNext").hidden=false;
 }
 function finishExamSession(){
-  examStopClock();const count=examQuestions.length,percentage=count?Math.round(examCorrect/count*100):0;
+  examStopClock();const count=examQuestions.length;
+  if(!count)return;
+  const percentage=Math.round(examCorrect/count*100),retry=examMode==="retry";
   const result={correct:examCorrect,total:count,percentage,date:new Date().toISOString(),duration:examTimeText()};
-  stats.exams=(Number(stats.exams)||0)+1;stats.lastExam=result;saveLocalProgress();
+  if(!retry){
+    result.wrongIds=gcExamWrongIds([...examWrongIds]);
+    stats.exams=(Number(stats.exams)||0)+1;stats.lastExam=result;saveLocalProgress();
+  }
   $("examArea").hidden=true;$("examResult").hidden=false;$("examConfig").hidden=false;
-  $("examResult").innerHTML='<h3>Prüfung beendet</h3><p><b>'+examCorrect+' von '+count+' richtig ('+percentage+' %)</b></p><p>Zeit: '+esc(result.duration)+'</p><p>Du kannst oben eine neue Prüfung starten.</p>';
-  $("examProgress").style.width="100%";examQuestions=[];
+  $("examResult").innerHTML='<h3>'+(retry?'Wiederholung beendet':'Prüfung beendet')+'</h3><p><b>'+examCorrect+' von '+count+' richtig ('+percentage+' %)</b></p>'
+    +(retry?'<p>Diese Runde zählt nicht als Prüfung.</p>':'<p>Zeit: '+esc(result.duration)+'</p>');
+  $("examProgress").style.width="100%";examQuestions=[];examWrongIds=new Set();examMode="exam";
+  gcRefreshExamRetryOffer();
+  $("examResult").focus({preventScroll:true});
 }
 
 function init(){
   initEvents();
   $("startExam").addEventListener("click",startExamSession);
+  $("startExamRetry").addEventListener("click",gcStartExamRetry);
   $("cancelExam").addEventListener("click",()=>{
     if(!examQuestions.length)return;
-    if(!confirm("Prüfung wirklich abbrechen? Sie zählt nicht als abgeschlossene Prüfung."))return;
-    examStopClock();examQuestions=[];examAnswered=false;
+    const retry=examMode==="retry";
+    if(!confirm(retry?"Wiederholung wirklich abbrechen?":"Prüfung wirklich abbrechen? Sie zählt nicht als abgeschlossene Prüfung."))return;
+    examStopClock();examQuestions=[];examAnswered=false;examWrongIds=new Set();examMode="exam";
     $("examArea").hidden=true;$("examConfig").hidden=false;$("examResult").hidden=true;
-    notify("Prüfung abgebrochen.");
+    gcRefreshExamRetryOffer();
+    notify(retry?"Wiederholung abgebrochen.":"Prüfung abgebrochen.");
   });
   $("submitExam").addEventListener("click",submitExamAnswer);
-  $("examNext").addEventListener("click",()=>{examIndex++;renderExamQuestion();});
+  $("examNext").addEventListener("click",()=>{if(examAnswered){examIndex++;renderExamQuestion();if(examQuestions.length)$("examShort").focus({preventScroll:true});}});
   installRepair();
   renderLearningStats();
   checkSession();
