@@ -2399,7 +2399,7 @@ async function handleLogout(message="Erfolgreich abgemeldet."){
 
 /* KONTOSICHERHEIT: E-Mail-Links bleiben auf der Umgebung, die sie ausgestellt hat. */
 function gcAuthRedirect(flow){
-  const u=new URL(location.pathname,location.origin);
+  const u=new URL(location.pathname.replace(/\/index\.html$/,"/"),location.origin);
   u.searchParams.set("auth",flow);
   return u.href;
 }
@@ -2423,7 +2423,7 @@ function gcAuthError(message){const error=new Error(message);error.gcMessage=mes
 function gcPasswordError(error){
   if(error.code==="same_password")return gcAuthError("Wähle ein anderes Passwort als bisher.");
   if(error.code==="weak_password")return gcAuthError("Das neue Passwort ist zu schwach. Verwende ein längeres, einzigartiges Passwort.");
-  if(error.code==="invalid_credentials"||error.code==="validation_failed")return gcAuthError("Das aktuelle Passwort ist falsch oder die Änderung konnte nicht bestätigt werden.");
+  if(error.code==="current_password_mismatch"||error.code==="invalid_credentials"||error.code==="validation_failed")return gcAuthError("Das aktuelle Passwort ist falsch oder die Änderung konnte nicht bestätigt werden.");
   if(error.code==="reauthentication_needed"||error.code==="session_not_found")return gcAuthError("Bitte melde dich erneut an und versuche es noch einmal.");
   return gcAuthError("Das Passwort konnte nicht gespeichert werden. Bitte versuche es erneut.");
 }
@@ -2477,10 +2477,13 @@ function gcOpenAccount(){
 }
 async function gcChangePassword(){
   if(!currentUser?.id)throw gcAuthError("Bitte melde dich erneut an.");
+  const user=currentUser;
   const current_password=$("accountCurrentPassword").value;
   const password=$("accountNewPassword").value;
   gcNewPassword(password,$("accountConfirmPassword").value);
   if(current_password===password)throw gcAuthError("Wähle ein anderes Passwort als bisher.");
+  const {data:verified,error:verifyError}=await _supabase.auth.signInWithPassword({email:user.email,password:current_password});
+  if(verifyError||verified.user?.id!==user.id)throw gcAuthError("Das aktuelle Passwort ist falsch oder konnte nicht bestätigt werden.");
   const {error}=await _supabase.auth.updateUser({password,current_password});
   if(error)throw gcPasswordError(error);
   $("gcAccountPasswordForm").reset();
