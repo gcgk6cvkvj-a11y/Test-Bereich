@@ -1438,18 +1438,18 @@ textarea{min-height:110px}
       </div>
     </div>
   </div>
-  <div id="loginView">
+  <form id="loginView">
     <h2>Anmelden</h2>
     <label for="loginEmail">E-Mail Adresse</label>
-    <input type="email" id="loginEmail" placeholder="deine@email.de" autocomplete="email">
+    <input type="email" id="loginEmail" name="email" placeholder="deine@email.de" autocomplete="username" required>
     <label for="loginPassword">Passwort</label>
-    <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
-    <button type="button" class="primary" id="loginBtn" style="width:100%;">Einloggen</button>
+    <input type="password" id="loginPassword" name="password" placeholder="••••••••" autocomplete="current-password" required>
+    <button type="submit" class="primary" id="loginBtn" style="width:100%;">Einloggen</button>
     <button type="button" class="link-btn" id="showForgotBtn">Passwort vergessen?</button>
     <hr>
     <p class="muted" style="text-align:center;font-size:13px;">Noch keinen Zugang?</p>
     <button type="button" id="showRegisterBtn" style="width:100%;">Registrieren</button>
-  </div>
+  </form>
 
   <div id="registerView" hidden>
     <h2>Konto registrieren</h2>
@@ -2440,15 +2440,23 @@ function switchAuthView(viewName){
   });
 }
 
-async function handleLogin(){
+async function handleLogin(event){
+  event.preventDefault();
+  const button=$("loginBtn");
+  if(button.disabled)return;
   const email=$("loginEmail").value.trim();
   const password=$("loginPassword").value.trim();
   if(!email||!password)return notify("Bitte E-Mail und Passwort eingeben.");
-  const {data,error}=await _supabase.auth.signInWithPassword({email,password});
-  if(error)return notify("Login fehlgeschlagen: "+error.message);
-  currentUser=data.user;
-  initUserSession();
-  notify("Erfolgreich angemeldet!");
+  button.disabled=true;
+  try{
+    const {data,error}=await _supabase.auth.signInWithPassword({email,password});
+    if(error)return notify("Login fehlgeschlagen: "+error.message);
+    currentUser=data.user;
+    initUserSession();
+    notify("Erfolgreich angemeldet!");
+  }catch{
+    notify("Anmeldung fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.");
+  }finally{button.disabled=false;}
 }
 
 async function handleRegister(){
@@ -3386,16 +3394,28 @@ document.addEventListener("click", e=>{
   }
 });
 
+let gcCourseOpenGeneration=0;
+function gcCourseRequestIsCurrent(courseId,userId,generation){
+  return generation===gcCourseOpenGeneration&&activeCourseId===courseId&&currentUser?.id===userId&&!!userId&&!$("courseDetail").hidden;
+}
+function gcTrainerFileContext(){
+  const view=$("baTrainerFileSection");
+  return view&&gcCourseRequestIsCurrent(view.dataset.courseId,view.dataset.userId,Number(view.dataset.generation))?view:null;
+}
 async function openCourse(courseId){
+  const generation=++gcCourseOpenGeneration,userId=currentUser?.id;
+  $("baTrainerFileSection")?.remove();
   showPage("courseDetail");
   try{
     const {data: course}=await _supabase.from("courses").select("*").eq("id",courseId).single();
+    if(!gcCourseRequestIsCurrent(courseId,userId,generation))return;
     $("courseDetailTitle").textContent=course.name;
     $("courseDetailTrainer").textContent="Trainer: "+course.trainer_email;
     const currentEmail=String(currentUser?.email||"").toLowerCase();
     const isAdmin=gcAccountIsAdmin || userRole==="admin";
     const isCourseOwner=String(course.trainer_email||"").toLowerCase()===currentEmail;
     const {data:coTrainers,error:coError}=await _supabase.from("course_co_trainers").select("trainer_email").eq("course_id",courseId);
+    if(!gcCourseRequestIsCurrent(courseId,userId,generation))return;
     if(coError)console.warn("Co-Trainer konnten nicht gelesen werden:",coError);
     const isCoTrainer=(coTrainers||[]).some(t=>String(t.trainer_email).toLowerCase()===currentEmail);
     const isApprovedTrainer=userRole==="trainer";
@@ -3412,7 +3432,7 @@ async function openCourse(courseId){
     if(materialUploadButton)materialUploadButton.hidden=filesLocked || !canManageCourse;
     await loadCourseMaterials(courseId, canManageCourse);
     await gcLoadPresentations(courseId,canManageCourse);
-    await baCourseExtras(courseId, canManageCourse);
+    if(gcCourseRequestIsCurrent(courseId,userId,generation))await baCourseExtras(courseId,canManageCourse,userId,generation);
   }catch(err){
     notify("Kurs konnte nicht geöffnet werden: "+err.message);
     console.error("Kurs öffnen fehlgeschlagen:",err);
@@ -3601,25 +3621,31 @@ async function baLoadCoTrainers(courseId){
    (data||[]).map(x=>`<div class="gc-course-person"><span class="gc-person-avatar">${esc(String(x.trainer_email||"?").slice(0,1).toUpperCase())}</span><span class="gc-person-name">${esc(x.trainer_email)}</span>${window.baCourseOwner?`<button class="danger gc-icon-action btn-remove-cotrainer" aria-label="Co-Trainer entfernen" title="Entfernen" data-email="${esc(x.trainer_email)}">×</button>`:""}</div>`).join("")||'<p class="gc-empty-state">Noch keine Co-Trainer eingeladen.</p>';
 }
 async function baLoadTrainerFiles(courseId){
- const el=$("baTrainerFiles");if(!el)return;
- const {data,error}=await _supabase.from("course_trainer_files").select("*").eq("course_id",courseId).order("created_at",{ascending:false});
+ const scope=gcTrainerFileContext();if(!scope||scope.dataset.courseId!==courseId)return;
+ const el=scope.querySelector("#baTrainerFiles");if(!el)return;
+ const {data,error}=await _supabase.from("course_trainer_files").select("original_filename,sender_email,recipient_email,message,storage_path").eq("course_id",courseId).order("created_at",{ascending:false});
+ if(gcTrainerFileContext()!==scope||!el.isConnected)return;
  el.innerHTML=error?`<p class="muted">${esc(error.message)} – TEST-SQL ausführen.</p>`:
  (data||[]).map(x=>`<article class="gc-course-file-row"><span class="gc-file-icon">↗</span><div class="gc-file-copy"><b>${esc(x.original_filename)}</b><small>${esc(x.sender_email)} → ${esc(x.recipient_email)}</small>${x.message?`<p>${esc(x.message)}</p>`:""}</div><button class="gc-small-action btn-trainer-file" data-path="${esc(x.storage_path)}">Öffnen</button></article>`).join("")||'<p class="gc-empty-state">Noch keine Dateien ausgetauscht.</p>';
 }
-async function baCourseExtras(courseId,isTrainer){
+async function baCourseExtras(courseId,isTrainer,userId,generation){
+ if(!gcCourseRequestIsCurrent(courseId,userId,generation))return;
 
  baCourse={trainer:isTrainer};const old=$("baExtras");if(old)old.remove();
  const wrap=document.createElement("div");wrap.id="baExtras";wrap.className="gc-course-extras-grid";wrap.innerHTML=`
   <section class="gc-course-section gc-course-extra-section"><div class="gc-section-heading"><div><span class="gc-section-eyebrow">KURSORGANISATION</span><h2>Co-Trainer</h2></div><span class="gc-section-icon">♙</span></div><div id="baCoTrainers" class="gc-course-list"></div></section>
-  <section class="gc-course-section gc-course-extra-section"><div class="gc-section-heading"><div><span class="gc-section-eyebrow">ZUSAMMENARBEIT</span><h2>Trainer-Dateiaustausch</h2></div><span class="gc-section-icon">↔</span></div><div id="baTrainerFiles" class="gc-course-list"></div>${isTrainer?'<button id="baSendTrainerFile" class="gc-tool-button gc-tool-primary">↑ Datei an Trainer senden</button>':''}</section>
+  ${isTrainer?`<section id="baTrainerFileSection" class="gc-course-section gc-course-extra-section"><div class="gc-section-heading"><div><span class="gc-section-eyebrow">ZUSAMMENARBEIT</span><h2>Trainer-Dateiaustausch</h2></div><span class="gc-section-icon">↔</span></div><div id="baTrainerFiles" class="gc-course-list"></div><button type="button" id="baSendTrainerFile" class="gc-tool-button gc-tool-primary">↑ Datei an Trainer senden</button></section>`:""}
   <section class="gc-course-section gc-course-extra-section gc-course-extra-wide"><div class="gc-section-heading"><div><span class="gc-section-eyebrow">KURSÜBERSICHT</span><h2>Kursteilnehmer</h2></div><span class="gc-section-icon">♧</span></div><div id="baMembers" class="gc-course-list"></div></section>
   <section class="gc-course-section gc-course-extra-section"><div class="gc-section-heading"><div><span class="gc-section-eyebrow">LERNINHALTE</span><h2>Kurssignale</h2></div><span class="gc-section-icon">⌁</span></div>${isTrainer?'<button id="baAddSignal" class="gc-tool-button gc-tool-primary">＋ Kurssignal hinzufügen</button>':''}<div id="baSignals" class="gc-course-list"></div></section>
   <section class="gc-course-section gc-course-extra-section"><div class="gc-section-heading"><div><span class="gc-section-eyebrow">INFORMATIONEN</span><h2>Kursmitteilungen</h2></div><span class="gc-section-icon">◉</span></div><div id="baPopups" class="gc-course-list"></div></section>
   <section class="gc-course-section gc-course-extra-section gc-course-extra-wide"><div class="gc-section-heading"><div><span class="gc-section-eyebrow">DIREKTER KONTAKT</span><h2>Privater Kurschat</h2></div><span class="gc-section-icon">☏</span></div><div id="baChat" class="gc-course-list"></div></section>`;
  $("courseDetail").appendChild(wrap);
+ const fileSection=wrap.querySelector("#baTrainerFileSection");
+ if(fileSection){Object.assign(fileSection.dataset,{courseId,userId,generation:String(generation)});}
  await baLoadMembers();
  await baLoadCoTrainers(courseId);
- await baLoadTrainerFiles(courseId);
+ if(fileSection&&gcTrainerFileContext()===fileSection)await baLoadTrainerFiles(courseId);
+ if(!gcCourseRequestIsCurrent(courseId,userId,generation))return;
  const {data:ss,error:se}=await _supabase.from("course_signals").select("*").eq("course_id",courseId).order("created_at",{ascending:false});
  if(!se){for(const sig of ss||[]){if(String(sig.image||"").startsWith("course-storage:")){
    const path=sig.image.slice("course-storage:".length);
@@ -3685,18 +3711,24 @@ document.addEventListener("click",async e=>{
    const {error}=await _supabase.from("course_co_trainers").delete().eq("course_id",activeCourseId).eq("trainer_email",b.dataset.email);if(error)throw error;openCourse(activeCourseId);
  }
  if(b.id==="baSendTrainerFile"){
-   const {data:ct,error:ce}=await _supabase.from("course_co_trainers").select("trainer_email").eq("course_id",activeCourseId);if(ce)throw ce;
-   const {data:course}=await _supabase.from("courses").select("trainer_email").eq("id",activeCourseId).single();
+   const scope=gcTrainerFileContext();if(!scope||!scope.contains(b))return;
+   const courseId=scope.dataset.courseId;
+   const {data:ct,error:ce}=await _supabase.from("course_co_trainers").select("trainer_email").eq("course_id",courseId);if(ce)throw ce;
+   const {data:course}=await _supabase.from("courses").select("trainer_email").eq("id",courseId).single();
+   if(gcTrainerFileContext()!==scope)return;
    const recipients=[...new Set([course?.trainer_email,...(ct||[]).map(x=>x.trainer_email)].filter(x=>x&&x.toLowerCase()!==currentUser.email.toLowerCase()))];
    if(!recipients.length)throw Error("Noch kein anderer Trainer in diesem Kurs.");
    baDialog("Datei an Co-Trainer senden",'<label>Empfänger<select name="recipient" required>'+recipients.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("")+'</select></label><label>Nachricht<textarea name="message"></textarea></label><label>Datei (max. 15 MB)<input type="file" name="file" required></label>',async f=>{
      const file=f.get("file");if(!file?.size)throw Error("Datei auswählen.");if(file.size>15*1024*1024)throw Error("Datei zu groß.");
-     const path=`${activeCourseId}/trainer-files/${crypto.randomUUID()}_${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
+     if(gcTrainerFileContext()!==scope)throw Error("Öffne den Trainer-Dateiaustausch im gewünschten Kurs erneut.");
+     const path=`${courseId}/trainer-files/${crypto.randomUUID()}_${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
      const {error:ue}=await _supabase.storage.from(BA_BUCKET).upload(path,file,{upsert:false});if(ue)throw ue;
-     const {error}=await _supabase.from("course_trainer_files").insert({course_id:activeCourseId,sender_email:currentUser.email.toLowerCase(),recipient_email:f.get("recipient"),storage_path:path,original_filename:file.name,message:f.get("message")||null});if(error)throw error;
+     const {error}=await _supabase.from("course_trainer_files").insert({course_id:courseId,sender_email:currentUser.email.toLowerCase(),recipient_email:f.get("recipient"),storage_path:path,original_filename:file.name,message:f.get("message")||null});if(error)throw error;
    });
  }
- if(b.classList.contains("btn-trainer-file")){await baOpenFile({storage_path:b.dataset.path});}
+ if(b.classList.contains("btn-trainer-file")){
+   const scope=gcTrainerFileContext();if(scope?.contains(b))await baOpenFile({storage_path:b.dataset.path});
+ }
  if(b.id==="courseAddMemberBtn")baDialog("Schüler hinzufügen",baField("email","E-Mail-Adresse","email"),async f=>{const {error}=await _supabase.from("course_members").insert({course_id:activeCourseId,user_email:String(f.get("email")).trim().toLowerCase()});if(error)throw error;});
  if(b.id==="courseAddHomeworkBtn")await baOpenHomeworkEditor(activeCourseId);
  if(b.id==="courseAddMaterialBtn"){
@@ -4630,7 +4662,7 @@ function initEvents(){
   $("backToLoginFromReg").addEventListener("click",()=>switchAuthView("loginView"));
   $("backToLoginFromForgot").addEventListener("click",()=>switchAuthView("loginView"));
 
-  $("loginBtn").addEventListener("click",handleLogin);
+  $("loginView").addEventListener("submit",handleLogin);
   $("registerBtn").addEventListener("click",handleRegister);
   $("logoutBtn").addEventListener("click",handleLogout);
 
