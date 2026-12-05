@@ -1317,6 +1317,13 @@ textarea{min-height:110px}
 .gc-homework-feedback strong{display:block;color:#e3efff;font-size:.88rem}
 .gc-homework-feedback time{display:block;color:#bed3e8;font-size:.75rem;margin-top:3px}
 .gc-homework-feedback p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#f0f6ff}
+.gc-homework-feedback[tabindex]{scroll-margin-top:106px}
+.gc-homework-feedback:focus{outline:2px solid #89c9ff;outline-offset:3px}
+.gc-unread-feedback{margin:13px 0;padding:12px;border:1px solid #496785;border-radius:12px;background:#1a3047}
+.gc-unread-feedback h4{margin:0 0 6px;font-size:1rem}
+.gc-unread-feedback .gc-small-action{min-height:44px}
+.gc-unread-feedback .gc-unread-count{margin-left:7px;display:inline-block;padding:1px 9px;border-radius:999px;background:#b9daff;color:#122941;font-size:.82rem}
+.gc-unread-feedback .gc-overview-task strong,.gc-unread-feedback .gc-overview-task small{overflow-wrap:anywhere}
 
 /* Ausbilder-Übersicht: dieselben Farben und Karten wie im Kursraum. */
 .gc-trainer-review[hidden],.gc-trainer-review [hidden]{display:none!important}
@@ -1512,6 +1519,17 @@ textarea{min-height:110px}
     <section class="gc-my-homework" id="gcLearnerHomework" aria-labelledby="gcLearnerHomeworkTitle" hidden>
       <h3 id="gcLearnerHomeworkTitle" tabindex="-1">Meine Aufgaben</h3>
       <p class="muted">Deine offenen Hausaufgaben und angeforderten Überarbeitungen aus deinen Kursen.</p>
+      <section id="gcUnreadFeedback" class="gc-unread-feedback" aria-labelledby="gcUnreadTitle" hidden>
+        <h4 id="gcUnreadTitle">Neues Feedback<span class="gc-unread-count" id="gcUnreadCount" hidden></span></h4>
+        <ul class="gc-my-homework-list" id="gcUnreadList"></ul>
+        <p id="gcUnreadError" class="muted" role="status" hidden></p>
+        <button type="button" class="gc-small-action" id="gcUnreadRetry" hidden>Feedback erneut laden</button>
+        <nav class="gc-overview-actions" id="gcUnreadPages" aria-label="Seiten mit neuem Feedback" hidden>
+          <button type="button" id="gcUnreadPrev">Zurück</button>
+          <span id="gcUnreadPageLabel" class="muted" aria-live="polite"></span>
+          <button type="button" id="gcUnreadNext">Weiteres Feedback</button>
+        </nav>
+      </section>
       <p id="gcHomeworkNotice" class="muted" role="status"></p>
       <div id="gcHomeworkResults" hidden>
         <dl class="gc-overview-counts">
@@ -3315,9 +3333,106 @@ document.addEventListener("click",async e=>{
 
 /* PERSÖNLICHE AUFGABENÜBERSICHT */
 
+let gcUnreadRequest=0;
+let gcUnreadPage=1;
+const gcFeedbackId=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+function gcClearUnreadHomeworkFeedback(resetPage=false){
+  ++gcUnreadRequest;
+  if(resetPage)gcUnreadPage=1;
+  $("gcUnreadFeedback").hidden=true;
+  $("gcUnreadFeedback").removeAttribute("aria-busy");
+  $("gcUnreadList").replaceChildren();
+  $("gcUnreadCount").hidden=true;
+  $("gcUnreadPages").hidden=true;
+  $("gcUnreadError").hidden=true;
+  $("gcUnreadRetry").hidden=true;
+}
+
+async function gcOpenUnreadFeedback(item,button,owner){
+  if(currentUser?.id!==owner||!owner||$("learningHub").hidden)return;
+  button.disabled=true;
+  activeCourseId=item.course_id;
+  try{
+    const opening=openCourse(item.course_id);
+    const generation=gcCourseOpenGeneration;
+    await opening;
+    if(!gcCourseRequestIsCurrent(item.course_id,owner,generation))return;
+    const task=$("courseHomeworkList").querySelector('[data-course-homework="'+item.material_id+'"]');
+    const destination=task?.querySelector(".gc-homework-feedback");
+    const own=baHomeworkState?.courseId===item.course_id?baHomeworkState.submissions.get(item.material_id):null;
+    const feedback=baFeedbackRecord(own);
+    if(!destination||own?.id!==item.submission_id||!gcFeedbackId.test(feedback?.gc_learner_revision||"")){
+      if(task){task.focus({preventScroll:true});task.scrollIntoView({block:"start"});}
+      notify("Diese Rückmeldung ist nicht mehr verfügbar. Öffne bei Bedarf die aktuelle Aufgabe.");
+      return;
+    }
+    destination.focus({preventScroll:true});
+    destination.scrollIntoView({block:"start"});
+    const {data,error}=await _supabase.rpc("gc_mark_homework_feedback_read",{
+      p_submission_id:own.id,p_feedback_revision:feedback.gc_learner_revision
+    });
+    if(!gcCourseRequestIsCurrent(item.course_id,owner,generation))return;
+    if(error)notify("Der Lesestatus konnte nicht gespeichert werden. Öffne die Rückmeldung erneut in „Meine Aufgaben“.");
+    else if(data!==true)notify("Die Rückmeldung hat sich geändert. Schau noch einmal unter „Neues Feedback“ nach.");
+  }catch{
+    if(currentUser?.id===owner)notify("Das Feedback konnte nicht geöffnet werden. Bitte versuche es erneut.");
+  }finally{button.disabled=false;}
+}
+
+async function gcLoadUnreadHomeworkFeedback(page=1,restoreFocus=false){
+  const owner=currentUser?.id;
+  gcClearUnreadHomeworkFeedback();
+  if(!owner||$("learningHub").hidden)return;
+  const request=gcUnreadRequest, panel=$("gcUnreadFeedback"), list=$("gcUnreadList");
+  const isCurrent=()=>request===gcUnreadRequest&&currentUser?.id===owner&&!$("learningHub").hidden;
+  gcUnreadPage=page;
+  panel.setAttribute("aria-busy","true");
+  try{
+    const {data,error}=await _supabase.rpc("gc_my_unread_homework_feedback",{p_page:page});
+    if(!isCurrent())return;
+    const total=data?.total;
+    if(error||!Number.isSafeInteger(total)||total<0||!Array.isArray(data?.items)
+      ||data.items.some(x=>![x.submission_id,x.material_id,x.course_id].every(v=>typeof v==="string"&&gcFeedbackId.test(v))))throw Error("Feedback nicht verfügbar");
+    if(!total)return;
+    const pages=Math.ceil(total/6);
+    if(page>pages)return gcLoadUnreadHomeworkFeedback(pages,restoreFocus);
+    $("gcUnreadCount").textContent=String(total);
+    $("gcUnreadCount").setAttribute("aria-label",total+" ungelesen");
+    $("gcUnreadCount").hidden=false;
+    for(const item of data.items){
+      const li=document.createElement("li"), group=document.createElement("div"), title=document.createElement("strong"), info=document.createElement("small");
+      group.className="gc-overview-task";title.textContent=item.title;info.textContent=item.course_name;
+      group.append(title,info);
+      const button=document.createElement("button");
+      button.type="button";button.className="primary gc-small-action";
+      button.textContent="Feedback lesen";button.setAttribute("aria-label","Feedback lesen: "+item.title);
+      button.addEventListener("click",()=>gcOpenUnreadFeedback(item,button,owner));
+      li.append(group,button);list.append(li);
+    }
+    $("gcUnreadPages").hidden=pages===1;
+    $("gcUnreadPrev").disabled=page===1;
+    $("gcUnreadNext").disabled=page>=pages;
+    $("gcUnreadPageLabel").textContent="Seite "+page+" von "+pages;
+    panel.hidden=false;
+    if(restoreFocus)list.querySelector("button")?.focus({preventScroll:true});
+  }catch{
+    if(!isCurrent())return;
+    $("gcUnreadError").textContent="Neues Feedback konnte nicht geladen werden.";
+    $("gcUnreadError").hidden=false;$("gcUnreadRetry").hidden=false;
+    panel.hidden=false;
+    if(restoreFocus)$("gcUnreadRetry").focus({preventScroll:true});
+  }finally{if(isCurrent())panel.setAttribute("aria-busy","false");}
+}
+$("gcUnreadRetry").addEventListener("click",()=>gcLoadUnreadHomeworkFeedback(gcUnreadPage,true));
+$("gcUnreadPrev").addEventListener("click",()=>gcLoadUnreadHomeworkFeedback(gcUnreadPage-1,true));
+$("gcUnreadNext").addEventListener("click",()=>gcLoadUnreadHomeworkFeedback(gcUnreadPage+1,true));
+
+
 let gcHomeworkRequest=0;
 let gcHomeworkPage=1;
 function gcClearHomeworkOverview(){
+  gcClearUnreadHomeworkFeedback(true);
   ++gcHomeworkRequest;
   gcHomeworkPage=1;
   $("gcLearnerHomework").hidden=true;
@@ -3594,9 +3709,9 @@ function baRenderHomeworkFeedback(submission){
   if(!entry?.feedback)return "";
   const time=new Date(entry.updated_at);
   const date=Number.isFinite(time.getTime())?new Intl.DateTimeFormat("de-DE",{dateStyle:"medium",timeStyle:"short"}).format(time):"";
-  return `<aside class="gc-homework-feedback" aria-label="Schriftliches Feedback"><strong>Feedback der Ausbilder</strong>${date?`<time datetime="${esc(time.toISOString())}">${esc(date)}</time>`:""}<p>${esc(entry.feedback)}</p></aside>`;
+  return `<aside class="gc-homework-feedback" tabindex="-1" aria-label="Schriftliches Feedback"><strong>Feedback der Ausbilder</strong>${date?`<time datetime="${esc(time.toISOString())}">${esc(date)}</time>`:""}<p>${esc(entry.feedback)}</p></aside>`;
 }
-const baFeedbackRelation="review_feedback:course_submission_feedback(feedback,updated_at)";
+const baFeedbackRelation="review_feedback:course_submission_feedback(feedback,updated_at,gc_learner_revision)";
 async function loadCourseMaterials(courseId,isTrainer){
   const mc=$("courseMaterialsList"), hc=$("courseHomeworkList");
   const learnerEmail=String(currentUser?.email||"").toLowerCase();
@@ -4502,7 +4617,7 @@ function renderRoleTutorial(){
     step("Konto und Passwort",'<p>Neue Konten müssen zuerst ihre E-Mail-Adresse bestätigen. Unter <strong>Kontoeinstellungen</strong> änderst du dein Passwort oder deine E-Mail-Adresse. Beim Adresswechsel bestätigst du den Link sowohl im alten als auch im neuen Postfach. Bis dahin gilt die alte Adresse.</p><p>Passwort vergessen? Wähle auf der Anmeldeseite <strong>Passwort vergessen?</strong> und öffne den Link aus der E-Mail.</p>'+jump("accountSettings","Zu den Kontoeinstellungen"))
   ]);
   const learning=group("gcTutorialLearning","Lernen, Aufgaben und Prüfungen",[
-    step("Meine Aufgaben",'<p>Unter <strong>Lernen → Meine Aufgaben</strong> siehst du offene und überfällige Hausaufgaben sowie Aufgaben, die du überarbeiten sollst. Über <strong>Aufgabe öffnen</strong> gelangst du direkt zur passenden Aufgabe im Kurs.</p>'+jump("learningHub","Zur Lernübersicht")),
+    step("Meine Aufgaben",'<p>Unter <strong>Lernen → Meine Aufgaben</strong> siehst du offene und überfällige Hausaufgaben sowie Aufgaben, die du überarbeiten sollst. Über <strong>Aufgabe öffnen</strong> gelangst du direkt zur passenden Aufgabe im Kurs.</p><p><strong>Neues Feedback</strong> erscheint auch bei schon angenommenen Aufgaben. Über <strong>Feedback lesen</strong> öffnest du die Rückmeldung im Kurs und markierst sie damit als gelesen.</p>'+jump("learningHub","Zur Lernübersicht")),
     step("Hausaufgaben abgeben und Feedback lesen",'<p>Unter <strong>Kurse → Hausaufgaben</strong> findest du die Abgabefrist und deinen Status. Wenn dein Ausbilder Feedback hinterlegt hat, steht es an deiner Abgabe. Bei <strong>Überarbeitung nötig</strong> kannst du über <strong>Erneut einreichen</strong> deine Abgabe aktualisieren.</p>'+jump("courses","Zu meinen Kursen")),
     step("Signale lernen",'<p>Öffne <strong>Lernen → Signale lernen</strong>, wähle Signalgruppen und bei Bedarf den Geltungsbereich. Du kannst Antworten selbst eingeben oder Auswahlaufgaben nutzen. Mit <strong>Nur falsch beantwortete Signale üben</strong> wiederholst du gezielt deine Fehler.</p>'),
     step("Signalprüfung und Statistik",'<p>Unter <strong>Prüfung → Signalprüfung</strong> legst du Signalgruppen, Geltungsbereich und Fragenzahl fest. <strong>Prüfung abbrechen</strong> zählt nicht als abgeschlossene Prüfung. Ergebnisse findest du unter <strong>Statistik</strong>. „Statistik &amp; Fehlerliste zurücksetzen“ löscht auch deine Fehlerliste.</p>'),
@@ -4661,7 +4776,8 @@ function showPage(page){
   document.querySelectorAll("#mainNav button[data-page], .sidebar-link[data-page]").forEach(btn=>{
     btn.classList.toggle("active",btn.dataset.page===activePage);
   });
-  if(page==="learningHub")gcLoadHomeworkOverview();
+  if(page==="learningHub"){gcLoadHomeworkOverview();gcLoadUnreadHomeworkFeedback();}
+  else gcClearUnreadHomeworkFeedback();
   if(page==="accountSettings")gcOpenAccount();
   if(page==="friends")loadFriends();
   if(page==="friendChat"){loadFriends().then(loadFriendChat);}
