@@ -1321,6 +1321,14 @@ textarea{min-height:110px}
 .gc-overview-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px}
 .gc-overview-actions button,.gc-my-homework-list button{min-height:44px}
 .gc-my-homework [hidden]{display:none!important}
+.gc-next-learning{margin:0 0 16px;padding:14px;border:1px solid #477394;border-radius:13px;background:#18344c;overflow-wrap:anywhere}
+.gc-next-learning h4{margin:0 0 5px}
+.gc-next-learning p{margin:5px 0}
+.gc-next-candidate{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:8px}
+.gc-next-candidate strong,.gc-next-candidate small{display:block}
+.gc-next-candidate small{margin-top:5px;color:#c0d5e6}
+.gc-next-learning button{min-height:44px}
+@media(max-width:550px){.gc-next-candidate{grid-template-columns:minmax(0,1fr);gap:8px}.gc-next-candidate button{justify-self:start;max-width:100%;white-space:normal}}
 .gc-course-resource[data-course-homework]{scroll-margin-top:106px}
 .gc-course-resource[data-course-homework]:focus,.gc-my-homework :focus-visible{outline:2px solid #89c9ff;outline-offset:3px}
 @media(max-width:550px){.gc-my-homework-list li{grid-template-columns:minmax(0,1fr);gap:8px}.gc-my-homework-list button{justify-self:start}.gc-overview-counts div{padding:7px 5px}}
@@ -1542,6 +1550,15 @@ textarea{min-height:110px}
     <section class="gc-my-homework" id="gcLearnerHomework" aria-labelledby="gcLearnerHomeworkTitle" hidden>
       <h3 id="gcLearnerHomeworkTitle" tabindex="-1">Meine Aufgaben</h3>
       <p class="muted">Deine offenen Hausaufgaben und angeforderten Überarbeitungen aus deinen Kursen.</p>
+      <section class="gc-next-learning" id="gcNextLearning" aria-labelledby="gcNextTitle" hidden>
+        <h4 id="gcNextTitle" tabindex="-1">Nächster Lernschritt</h4>
+        <p id="gcNextNotice" class="muted" role="status"></p>
+        <div class="gc-next-candidate" id="gcNextCandidate" hidden>
+          <div><strong id="gcNextItem"></strong><small id="gcNextContext"></small></div>
+          <button type="button" class="primary gc-small-action" id="gcNextAction"></button>
+        </div>
+        <button type="button" class="gc-small-action" id="gcNextRetry" hidden>Nochmal prüfen</button>
+      </section>
       <section id="gcUnreadFeedback" class="gc-unread-feedback" aria-labelledby="gcUnreadTitle" hidden>
         <h4 id="gcUnreadTitle" tabindex="-1">Neues Feedback<span class="gc-unread-count" id="gcUnreadCount" hidden></span></h4>
         <ul class="gc-my-homework-list" id="gcUnreadList"></ul>
@@ -3490,6 +3507,114 @@ let gcUnreadRequest=0;
 let gcUnreadPage=1;
 const gcFeedbackId=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
+// Der Server sortiert Seite 1 der Aufgaben nach Überarbeitung, überfällig, offen.
+// Vorschläge bleiben ausschließlich im flüchtigen Zustand der aktuellen Lernübersicht.
+let gcNextRun=null;
+function gcNextIsCurrent(run){
+  return !!run&&gcNextRun===run&&run.owner===currentUser?.id&&!$("learningHub").hidden;
+}
+function gcNextRender(run){
+  const card=$("gcNextLearning"), notice=$("gcNextNotice"),candidate=$("gcNextCandidate"),retry=$("gcNextRetry"),action=$("gcNextAction");
+  const current=gcNextIsCurrent(run);
+  card.hidden=!current;candidate.hidden=true;retry.hidden=true;notice.textContent="";
+  action.textContent="";action.removeAttribute("aria-label");action.disabled=false;
+  $("gcNextItem").textContent="";$("gcNextContext").textContent="";
+  if(!current)return;
+  run.choice=null;
+  const task=run.tasks,feedback=run.feedback;
+  if(task.state==="pending"||feedback.state==="pending"){
+    card.setAttribute("aria-busy","true");
+    notice.textContent="Aufgaben und Feedback werden geprüft …";
+    return;
+  }
+  card.setAttribute("aria-busy","false");
+  if(task.state!=="ready"||feedback.state!=="ready"){
+    notice.textContent="Aufgaben und Feedback konnten nicht vollständig geprüft werden. In den Übersichten siehst du, was geladen werden konnte.";
+    retry.hidden=false;return;
+  }
+  const taskItem=task.item,feedbackItem=feedback.item;
+  if(taskItem&&(taskItem.state==="revision"||taskItem.state==="overdue")){
+    run.choice={kind:"tasks",item:taskItem};
+  }else if(feedbackItem){
+    run.choice={kind:"feedback",item:feedbackItem};
+  }else if(taskItem){
+    run.choice={kind:"tasks",item:taskItem};
+  }else{
+    notice.textContent="Zurzeit keine offenen Aufgaben oder ungelesenen Rückmeldungen gefunden.";
+    return;
+  }
+  const {kind,item}=run.choice,isFeedback=kind==="feedback";
+  const label=isFeedback?"Neues Feedback":{revision:"Überarbeitung nötig",overdue:"Überfällig",open:"Offene Aufgabe"}[item.state];
+  const deadline=!isFeedback&&item.due_date?gcHomeworkDeadline(item):"";
+  $("gcNextItem").textContent=item.title;
+  $("gcNextContext").textContent=[label,item.course_name,deadline].filter(Boolean).join(" · ");
+  action.textContent=isFeedback?"Feedback lesen":item.state==="revision"?"Überarbeitung öffnen":"Aufgabe öffnen";
+  action.setAttribute("aria-label",action.textContent+": "+item.title);
+  candidate.hidden=false;
+}
+function gcNextStop(){
+  gcNextRun=null;
+  $("gcNextLearning").removeAttribute("aria-busy");
+  gcNextRender(null);
+}
+function gcNextSource(run,source){
+  if(!gcNextIsCurrent(run))return null;
+  const token=++run.tokens[source];
+  gcNextState(run,source,token,"pending");
+  return token;
+}
+function gcNextState(run,source,token,state,item=null){
+  if(!gcNextIsCurrent(run)||run.tokens[source]!==token)return;
+  run[source]={state,item};
+  gcNextRender(run);
+}
+function gcNextResult(run,source,token,data){
+  if(!gcNextIsCurrent(run)||run.tokens[source]!==token)return;
+  const items=data?.items;
+  const counts=source==="tasks"?[data?.revision,data?.overdue,data?.open]:[data?.total];
+  const validCounts=counts.every(n=>Number.isSafeInteger(n)&&n>=0);
+  const total=validCounts?counts.reduce((sum,n)=>sum+n,0):-1;
+  const first=Array.isArray(items)?items[0]:null;
+  const stateHint=source==="tasks"?["revision","overdue","open"][counts.findIndex(n=>n>0)]:null;
+  const validFirst=total===0||(first&&typeof first.title==="string"&&first.title.trim()&&typeof first.course_name==="string"
+    &&gcFeedbackId.test(first.course_id||"")
+    &&(source==="tasks"?gcFeedbackId.test(first.id||"")&&first.state===stateHint:
+      gcFeedbackId.test(first.submission_id||"")&&gcFeedbackId.test(first.material_id||"")));
+  if(!validCounts||!Number.isSafeInteger(total)||!Array.isArray(items)||items.length!==Math.min(total,6)||!validFirst){
+    gcNextState(run,source,token,"error");return;
+  }
+  gcNextState(run,source,token,"ready",first||null);
+}
+async function gcNextLoadFirst(run,source){
+  const token=gcNextSource(run,source);
+  if(token==null)return;
+  try{
+    const name=source==="tasks"?"gc_my_homework_overview":"gc_my_unread_homework_feedback";
+    const {data,error}=await _supabase.rpc(name,{p_page:1});
+    if(error)throw error;
+    gcNextResult(run,source,token,data);
+  }catch{gcNextState(run,source,token,"error");}
+}
+function gcLoadLearningOverview({tasksPage=1,feedbackPage=1,overview=null,overviewId=null,fromNext=false}={}){
+  const owner=currentUser?.id;
+  if(!owner){gcNextStop();return;}
+  const run={owner,tasks:{state:"pending"},feedback:{state:"pending"},tokens:{tasks:0,feedback:0},choice:null};
+  gcNextRun=run;gcNextRender(run);
+  gcLoadHomeworkOverview(tasksPage,!fromNext&&overview==="tasks"?overviewId:null);
+  gcLoadUnreadHomeworkFeedback(feedbackPage,false,!fromNext&&overview==="feedback"?overviewId:null);
+  if(tasksPage!==1)gcNextLoadFirst(run,"tasks");
+  if(feedbackPage!==1)gcNextLoadFirst(run,"feedback");
+  if(fromNext)$("gcNextTitle").focus({preventScroll:true});
+}
+$("gcNextRetry").addEventListener("click",()=>gcLoadLearningOverview({tasksPage:gcHomeworkPage,feedbackPage:gcUnreadPage,fromNext:true}));
+$("gcNextAction").addEventListener("click",async()=>{
+  const run=gcNextRun,button=$("gcNextAction");
+  if(button.disabled||!gcNextIsCurrent(run)||!run.choice)return;
+  const {kind,item}=run.choice;
+  if(kind==="feedback")await gcOpenUnreadFeedback(item,button,run.owner,1,true);
+  else await gcOpenHomeworkItem(item,button,run.owner,1,true);
+});
+
 function gcClearUnreadHomeworkFeedback(resetPage=false){
   ++gcUnreadRequest;
   if(resetPage)gcUnreadPage=1;
@@ -3502,12 +3627,12 @@ function gcClearUnreadHomeworkFeedback(resetPage=false){
   $("gcUnreadRetry").hidden=true;
 }
 
-async function gcOpenUnreadFeedback(item,button,owner){
+async function gcOpenUnreadFeedback(item,button,owner,page=gcUnreadPage,fromNext=false){
   if(currentUser?.id!==owner||!owner||$("learningHub").hidden)return;
   button.disabled=true;
   activeCourseId=item.course_id;
   try{
-    const opening=openCourse(item.course_id,{overview:"feedback",page:gcUnreadPage,overviewId:item.submission_id});
+    const opening=openCourse(item.course_id,{overview:"feedback",page,overviewId:item.submission_id,fromNext});
     const generation=gcCourseOpenGeneration;
     await opening;
     if(!gcCourseRequestIsCurrent(item.course_id,owner,generation))return;
@@ -3538,6 +3663,7 @@ async function gcLoadUnreadHomeworkFeedback(page=1,restoreFocus=false,focusItem=
   gcClearUnreadHomeworkFeedback();
   if(!owner||$("learningHub").hidden)return;
   const request=gcUnreadRequest, panel=$("gcUnreadFeedback"), list=$("gcUnreadList");
+  const next=page===1?gcNextRun:null,nextToken=gcNextSource(next,"feedback");
   const isCurrent=()=>request===gcUnreadRequest&&currentUser?.id===owner&&!$("learningHub").hidden;
   gcUnreadPage=page;
   panel.setAttribute("aria-busy","true");
@@ -3546,7 +3672,8 @@ async function gcLoadUnreadHomeworkFeedback(page=1,restoreFocus=false,focusItem=
     if(!isCurrent())return;
     const total=data?.total;
     if(error||!Number.isSafeInteger(total)||total<0||!Array.isArray(data?.items)
-      ||data.items.some(x=>![x.submission_id,x.material_id,x.course_id].every(v=>typeof v==="string"&&gcFeedbackId.test(v))))throw Error("Feedback nicht verfügbar");
+      ||data.items.some(x=>![x?.submission_id,x?.material_id,x?.course_id].every(v=>typeof v==="string"&&gcFeedbackId.test(v))))throw Error("Feedback nicht verfügbar");
+    if(nextToken!=null)gcNextResult(next,"feedback",nextToken,data);
     if(!total){
       if(focusItem)gcFocusOverview(list,focusItem,$("gcLearnerHomeworkTitle"));
       return;
@@ -3576,6 +3703,7 @@ async function gcLoadUnreadHomeworkFeedback(page=1,restoreFocus=false,focusItem=
     else if(restoreFocus)list.querySelector("button")?.focus({preventScroll:true});
   }catch{
     if(!isCurrent())return;
+    if(nextToken!=null)gcNextState(next,"feedback",nextToken,"error");
     $("gcUnreadError").textContent="Neues Feedback konnte nicht geladen werden.";
     $("gcUnreadError").hidden=false;$("gcUnreadRetry").hidden=false;
     panel.hidden=false;
@@ -3590,6 +3718,7 @@ $("gcUnreadNext").addEventListener("click",()=>gcLoadUnreadHomeworkFeedback(gcUn
 let gcHomeworkRequest=0;
 let gcHomeworkPage=1;
 function gcClearHomeworkOverview(){
+  gcNextStop();
   gcClearUnreadHomeworkFeedback(true);
   ++gcHomeworkRequest;
   gcHomeworkPage=1;
@@ -3605,10 +3734,25 @@ function gcHomeworkDeadline(item){
   const date=new Intl.DateTimeFormat("de-DE",{dateStyle:"medium",timeStyle:"short"}).format(due);
   return (item.state==="revision"?"Ursprüngliche Frist: ":"Frist: ")+date;
 }
+async function gcOpenHomeworkItem(item,button,owner,page,fromNext=false){
+  if(!owner||currentUser?.id!==owner||$("learningHub").hidden)return;
+  button.disabled=true;activeCourseId=item.course_id;
+  try{
+    const opening=openCourse(item.course_id,{overview:"tasks",page,overviewId:item.id,fromNext});
+    const generation=gcCourseOpenGeneration;
+    await opening;
+    if(!gcCourseRequestIsCurrent(item.course_id,owner,generation))return;
+    const destination=$("courseHomeworkList").querySelector('[data-course-homework="'+item.id+'"]');
+    if(destination){destination.focus({preventScroll:true});destination.scrollIntoView({block:"start"});}
+    else notify("Die Aufgabe ist nicht mehr verfügbar. Prüfe die aktuellen Aufgaben im Kurs.");
+  }catch{
+    if(currentUser?.id===owner)notify("Die Aufgabe konnte nicht geöffnet werden. Bitte versuche es erneut.");
+  }finally{button.disabled=false;}
+}
 async function gcLoadHomeworkOverview(page=1,focusItem=null){
   const userId=currentUser?.id;
   if(!userId){gcClearHomeworkOverview();return;}
-  const request=++gcHomeworkRequest;
+  const request=++gcHomeworkRequest,next=page===1?gcNextRun:null,nextToken=gcNextSource(next,"tasks");
   const panel=$("gcLearnerHomework"), notice=$("gcHomeworkNotice"), results=$("gcHomeworkResults"), retry=$("gcHomeworkRetry"), list=$("gcHomeworkList");
   const isCurrent=()=>request===gcHomeworkRequest&&currentUser?.id===userId&&!$("learningHub").hidden;
   panel.hidden=false;panel.setAttribute("aria-busy","true");
@@ -3621,6 +3765,7 @@ async function gcLoadHomeworkOverview(page=1,focusItem=null){
     const counts=[data.open,data.overdue,data.revision].map(Number);
     if(counts.some(n=>!Number.isSafeInteger(n)||n<0))throw Error("Ungültige Aufgabenzahl");
     const total=counts.reduce((sum,n)=>sum+n,0), pages=Math.max(1,Math.ceil(total/6));
+    if(nextToken!=null)gcNextResult(next,"tasks",nextToken,data);
     if(page>pages)return gcLoadHomeworkOverview(pages,focusItem);
     gcHomeworkPage=page;
     ["gcHomeworkOpen","gcHomeworkOverdue","gcHomeworkRevision"].forEach((id,i)=>{$(id).textContent=String(counts[i]);});
@@ -3644,18 +3789,7 @@ async function gcLoadHomeworkOverview(page=1,focusItem=null){
       const button=document.createElement("button");button.type="button";button.className="primary gc-small-action";
       button.textContent="Aufgabe öffnen";button.setAttribute("aria-label","Aufgabe öffnen: "+item.title);
       button.dataset.overviewItem=item.id;
-      button.addEventListener("click",async()=>{
-        button.disabled=true;const owner=currentUser?.id;activeCourseId=item.course_id;
-        try{
-          const opening=openCourse(item.course_id,{overview:"tasks",page,overviewId:item.id});
-          const generation=gcCourseOpenGeneration;
-          await opening;
-          if(!gcCourseRequestIsCurrent(item.course_id,owner,generation))return;
-          const destination=$("courseHomeworkList").querySelector('[data-course-homework="'+item.id+'"]');
-          if(destination){destination.focus({preventScroll:true});destination.scrollIntoView({block:"start"});}
-          else notify("Die Aufgabe ist nicht mehr verfügbar. Prüfe die aktuellen Aufgaben im Kurs.");
-        }finally{button.disabled=false;}
-      });
+      button.addEventListener("click",()=>gcOpenHomeworkItem(item,button,userId,page));
       li.append(group,button);list.append(li);
     }
     notice.textContent=total===1?"1 Aufgabe zu erledigen":total+" Aufgaben zu erledigen";
@@ -3667,6 +3801,7 @@ async function gcLoadHomeworkOverview(page=1,focusItem=null){
     if(focusItem)gcFocusOverview(list,focusItem,$("gcLearnerHomeworkTitle"));
   }catch{
     if(!isCurrent())return;
+    if(nextToken!=null)gcNextState(next,"tasks",nextToken,"error");
     notice.textContent="Deine Aufgaben konnten nicht geladen werden.";
     retry.hidden=false;
     if(focusItem)retry.focus();
@@ -5048,10 +5183,9 @@ function showPage(page,{overviewReturn=null}={}){
   document.querySelectorAll("#mainNav button[data-page], .sidebar-link[data-page]").forEach(btn=>{
     btn.classList.toggle("active",btn.dataset.page===activePage);
   });
-  if(page==="learningHub"){
-    gcLoadHomeworkOverview(overviewReturn?.tasksPage||1,overviewReturn?.overview==="tasks"?overviewReturn.overviewId:null);
-    gcLoadUnreadHomeworkFeedback(overviewReturn?.feedbackPage||1,false,overviewReturn?.overview==="feedback"?overviewReturn.overviewId:null);
-  }else{
+  if(page==="learningHub")gcLoadLearningOverview(overviewReturn||{});
+  else{
+    gcNextStop();
     ++gcHomeworkRequest;
     gcClearUnreadHomeworkFeedback();
   }
