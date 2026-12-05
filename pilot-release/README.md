@@ -1,0 +1,49 @@
+# Gleis Campus: vorbereiteter Schul-Pilot
+
+**Status:** Das ist ein getrenntes Release-Paket, kein aktiver Pilot. Aktive Bestandsprojekte und produktive Website bleiben unverändert. Dieses Verzeichnis enthält keine Konten, Bestandsdaten, API-Schlüssel, Zugangsdaten oder Freigabe zur Einladung. Die ungebaute Website ist absichtlich gesperrt. Die öffentliche Ausbilder-Demo im Test-Bereich ist weiterhin ausschließlich für fiktive Beispiele bestimmt.
+
+## 1. Vor dem Aufbau
+
+- Ein **neues, leeres** Supabase-Projekt ausschließlich für den Pilot mit eigener Auth, Datenbank und API-Schlüsseln. Keine Kopie von Gleis Campus oder Backup. Nicht eines der beiden aktiven Projekte anhalten, umwidmen oder in einen anderen Tarif verschieben.
+- Im aktuellen Gratis-Setup mit zwei belegten Projektplätzen kann als Folge noch kein weiteres verwaltetes Projekt bereitgestellt werden. Diese Anleitung ist für später; keine zusätzlichen Kosten oder Einladungen durch dieses Paket.
+- Eigenes Hosting/HTTPS-Ursprung für den Pilot, nicht die vorhandene App-Origin und nicht GitHub Pages für echten Pilotbetrieb. Code kann auf GitHub bleiben. Reale Pilotdaten gehören weder in Git noch in GitHub Pages oder den Test-Bereich.
+- Vertragspartner, für den Einsatz gültige [Auftragsverarbeitung](https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX%3A32016R0679#art_28), Anbieter, Region/Transfers, konkrete Löschfristen, Aufbewahrung von Backups, Sicherheitsmaßnahmen, geprüfte Anbieterkennzeichnung und Datenschutzerklärung klären. Vor Freigabe keine echten Lernendendaten übernehmen.
+- Operator prüft mit getrennter Admin-Anmeldung den neuen Projekt-Ref, leeren Datenbestand und die Domain. MFA für den Betreiberzugang; Projekt-Admin-Schlüssel ausschließlich im Dashboard oder einem autorisierten, vertrauenswürdigen Server, niemals im Browser, Git oder in E-Mail.
+
+## 2. Aufbau im leeren Projekt
+
+1. Ausschließlich `supabase/migrations/20261205222852_add_isolated_school_pilot.sql` ins **neue** Projekt übernehmen. Die Datei enthält das bereits geprüfte Pilot-Schema, keine alte Gleis-Campus-Migration. Sie ist für den ersten Einbau, nicht für wiederholtes Ausführen. Legacy-Tabellen, Storage-Buckets, Auth-Konten und SMTP-Schlüssel werden nicht kopiert. In Supabase prüfen, dass nur das für das Modul notwendige `public`-Schema für die Data API freigegeben ist; `gc_pilot_private` bleibt nicht exponiert. RLS und Grants beibehalten.
+2. Unter Authentication: **öffentliche Anmeldung neuer Benutzer (Sign-up) AUS**, anonyme Anmeldung AUS, manuelle Verknüpfungen und nicht genutzte Provider AUS; E-Mail-Bestätigung und sicheres Passwort (mindestens 12 Zeichen und Schutz vor kompromittierten Passwörtern, falls verfügbar) konfigurieren. Die App hat kein Registrierungsformular. Das Abschalten öffentlicher Anmeldung serverseitig kontrollieren und nicht nur anhand der Oberfläche vermuten. Testen, dass Admin-Einladungen trotzdem akzeptiert werden.
+3. Eigene Pilot-Origin als Site URL setzen, nur notwendige exakte Redirect-Ziele erlauben; keine Wildcards und keine Backup/Live-URLs. Geeigneten SMTP-Anbieter mit abgeschlossenem Datenschutz prüfen; die beiden mitgelieferten **Code**-Vorlagen für Einladung und Passwort-Rücksetzung hinterlegen. Absender, Zustellung, Ablauf/Ratelimits und Nichtweitergabe des Codes prüfen. Der Benutzer gibt den Code in der App ein; die Vorlage enthält keine Zugangsdaten und keinen automatischen Tracker. Keine Versuche an externe E-Mails vor Freigabe.
+4. Supabase Security Advisors prüfen. Im frischen internen Projekt `supabase/tests/school_pilot_scope.sql` ausführen: ausschließlich mit fiktiven Rollen und transaktionalem Rollback. Zusätzlich reale Supabase-Auth (Admin-Einladung an kontrolliertes Testpostfach, Bestätigung, Kennwort, Enter-Login, Reset und Abmelden) mit synthetischen Konten, Datentrennung und Export durch die tatsächliche Webseite nachprüfen. Die lokale SQL-Simulation ersetzt diesen Test nicht.
+5. Nur die genehmigten Rechtstexte vom zukünftigen Host einbinden. Der Build benötigt zwei bereits fertige HTML-Dateien, verwendet den neuen öffentlichen Schlüssel und bindet API-Origin und Website-Origin fest:
+
+   ```sh
+   # nur auf dem autorisierten Build-Arbeitsplatz; alle Werte sind Platzhalter
+   export GC_PILOT_ORIGIN='https://pilot.beispiel-domain.de'
+   export GC_PILOT_SUPABASE_URL='<NEUER-SUPABASE-HTTPS-ORIGIN>'
+   export GC_PILOT_PUBLISHABLE_KEY='<NEUER-SB_PUBLISHABLE-SCHLUESSEL>'
+   export GC_PILOT_IMPRINT_PATH='/impressum.html'
+   export GC_PILOT_PRIVACY_PATH='/datenschutz.html'
+   export GC_PILOT_LEGAL_DIR='/pfad/zu/genehmigten-rechtstexten'
+   node configure.mjs ./neuer-pilot-build
+   ```
+
+   Nur das neu erzeugte Verzeichnis deployen. Für den gewählten Hoster prüfen, dass `_headers` unterstützt wird, oder die darin genannten Header separat übernehmen. Sicherheitsheader, HTTPS, CSP, keine Browser-Anfragen an Bestandsprojekte, Rechtstext-Links, Handyansicht und Backups testen. Das SDK ist auf eine Version und Prüfsumme festgelegt; alternativ geprüfte lokale Kopie liefern und CSP/Quellen/Lizenz anpassen. Drittanbieteraufrufe und Verarbeitung dokumentieren. Eine Passwort-Eingabe ohne dieses Freigabeverfahren ist nicht der Schutz gegen Dritte.
+
+## 3. Schule und Konten einrichten (erst nach Freigabe)
+
+- Vereinbarung mit Trainingsträger und Ansprechperson: ein Kurs, befristet kostenlos, kein automatisches Abo. Start, Ende sowie Export-/Löschverfahren schriftlich festhalten; kein Schulwechsel und kein Umstieg auf eine bezahlte Lizenz ohne gesonderte Entscheidung.
+- Betreiber legt die Schule im neuen Projekt (zum Beispiel über die Table UI für `gc_pilot_schools`) genau einmal an, nutzt die erzeugte Schul-ID und verwendet einen kurzen Schulnamen. Check: richtige Projekt- und Schul-ID vor jeder Zuordnung. In der App gibt es bewusst keinen privilegierten Einladungs-Button.
+- Pro Person eine Einladung mit **eigener** E-Mail-Adresse über Authentication → Users → Add user → Send invitation im neuen Projekt. Mobil/Browser: „Einladungscode eingeben“, E-Mail-Adresse und Code, eigenes Passwort festlegen. Ansprechperson darf den Code nicht sammeln/weiterleiten.
+- Nur Betreiber ordnet unter `gc_pilot_memberships` die exakte Auth-User-ID der exakten Schul-ID zu und setzt nötige Rolle plus sparsame Anzeigenbezeichnung: `school_admin`, `trainer` oder `learner`. Nicht aus dem E-Mail-Domainnamen, Benutzermetadaten oder der allgemeinen Gleis-Campus-Rolle ableiten. Ohne Zuordnung zeigt die App keinen Schulinhalt. Vor Versand des Schulstarts gegentesten: Schulverwaltung sieht eigene Schule/Export; Ausbilder sieht eigene Kurse; Teilnehmer sieht persönliche Aufgaben, Abgaben und Feedback.
+- Uploads sind anfänglich optional, ein PDF/TXT bis 1 MiB pro Abgabe; weder sensible zusätzliche Angaben noch fremde Unterlagen hochladen. Dokumentierte Dateityp-/Sicherheitsmaßnahmen vor echtem Einsatz verifizieren. Es handelt sich nicht um Prüfungsaufsicht oder einen Nachweis einer Anerkennung.
+
+## 4. Abschluss und Offboarding
+
+- Schule erhält über Schul-Admin den JSON-Export ihrer eigenen Pilotdaten inklusive Dateinamen und Dateibytes (hex); enthält keine Auth-Passwörter oder Konto-E-Mails. Ab mehr als 20 Anhängen oder mehr als 1.000 Zeilen je Tabelle betreuter schulbezogener Export statt Teilresultat. Sichere Übergabe und Empfang eigenständig kontrollieren.
+- Bei Austritt Zugriff durch Entfernen der **exakten Mitgliedschaft** im Pilotprojekt entziehen; vor Schulexit Schule und Empfänger noch einmal prüfen und zuerst den vereinbarten Export abschließen. Freigabe und Zeitpunkt dokumentieren. Danach löscht der Betreiber ausschließlich die freigegebene Schul-ID im Pilotprojekt; abhängige Kurs-, Aufgaben-, Abgabe-, Feedback- und Anhangsdaten werden kaskadierend entfernt. Verbleibende Schulen und Counts ohne Personenlisten prüfen. Kein unbeschränkter Löschbefehl.
+- Entferne eine Auth-Identität separat erst nach Freigabe, wenn keine anderen Mitgliedschaften oder aufbewahrungspflichtigen Referenzen bestehen; Sessions separat widerrufen und Restlaufzeit von Tokens bedenken. Keine pauschale Löschung, keine automatische Fristverwaltung. Backups gemäß vereinbarter tatsächlicher Aufbewahrung behandeln. Verantwortlichkeiten und Abschluss dokumentieren.
+- Kein echter Versand oder Start, solange alle Freigabepunkte nicht tatsächlich bestätigt sind.
+
+Offizielle Referenzen: [Supabase-Einladungen](https://supabase.com/docs/guides/auth/users#inviting-users), [Authentifizierungseinstellungen](https://supabase.com/docs/guides/auth/general-configuration), [E-Mail-Vorlagen](https://supabase.com/docs/guides/auth/auth-email-templates), [Abrechnung/Projektgrenzen](https://supabase.com/docs/guides/platform/billing-on-supabase#free-plan), [GitHub-Pages-Grenzen](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits#usage-limits).

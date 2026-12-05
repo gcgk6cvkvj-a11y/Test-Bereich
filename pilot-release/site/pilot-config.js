@@ -1,0 +1,1 @@
+globalThis.GLEIS_CAMPUS_PILOT_CONFIG = null;

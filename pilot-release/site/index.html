@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#111a2a">
+<title>Gleis Campus · Schul-Pilot</title>
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<style>
+:root{color-scheme:dark;--bg:#0e1520;--card:#172233;--line:#34465d;--fg:#eef6ff;--muted:#acbfd5;--accent:#78dff2;--danger:#ffadad;}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 0,#223751,var(--bg) 42rem);color:var(--fg);font:1rem/1.55 system-ui,sans-serif}
+header,main{max-width:62rem;margin:auto;padding:1rem 1.2rem}header{display:flex;align-items:center;gap:.8rem}header img{border-radius:11px}header strong{display:block}header a:last-child{margin-left:auto}
+a{color:var(--accent)}a:hover{text-decoration:none}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #fff;outline-offset:3px}
+h1,h2,h3,h4,p{margin:0 0 .65rem}h1{font-size:clamp(2rem,7vw,3.8rem);line-height:1.04;letter-spacing:-.05em}h2{font-size:1.38rem}h3{font-size:1.12rem}
+.intro{max-width:46rem;margin:1.2rem 0 1.55rem}.muted{color:var(--muted)}.chip{display:inline-block;background:#163747;border:1px solid #31586a;color:#c1f3ff;border-radius:20px;padding:.18rem .65rem;font-size:.81rem;font-weight:650;margin-bottom:.65rem}
+.card,article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.1rem;margin-bottom:.9rem;min-width:0;overflow-wrap:anywhere}
+article{background:#121d2d;border-radius:12px;padding:.9rem}article:last-child{margin-bottom:0}.layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}.layout .card{margin-bottom:0}
+form{display:grid;gap:.7rem;max-width:44rem}label{display:grid;gap:.25rem;font-weight:650}input,select,textarea,button{font:inherit;border:1px solid #4d6581;border-radius:9px;padding:.57rem .7rem;width:100%;min-width:0;color:var(--fg);background:#0d1624}
+textarea{resize:vertical;min-height:5rem}button{width:auto;min-height:44px;background:var(--accent);border-color:transparent;color:#112336;font-weight:720;cursor:pointer;justify-self:start}
+button.outline{color:var(--fg);background:#1d2c3e;border-color:#587390}button:disabled{opacity:.55;cursor:wait}.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:flex-start}.row>label{flex:1;min-width:min(100%,13rem)}
+.status{min-height:1.5rem;color:var(--accent);margin-bottom:.55rem}.error{color:var(--danger)}.status:empty{margin:0;min-height:0}.break{white-space:pre-wrap;overflow-wrap:anywhere}
+small{display:block}footer{margin-top:1.6rem;color:var(--muted);padding-bottom:1.8rem}details{margin:.65rem 0}summary{cursor:pointer;color:var(--accent);font-weight:680}
+@media(max-width:670px){.layout{grid-template-columns:1fr}header,main{padding:.75rem}header .muted{display:none}.chip{margin-top:.35rem}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/dist/umd/supabase.min.js" integrity="sha384-1qxdq7qui0E5OGQx7KlSCCpPydLIt8lgUjqM3jGxWLXq9AIGC661VIvU/NPT6BQP" crossorigin="anonymous" defer></script>
+<script src="pilot-config.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header><div><strong>Gleis Campus</strong><small class="muted">Lernplattform für Eisenbahnausbildungen</small></div></header>
+<main>
+<section class="intro"><span class="chip">Schul-Pilot · auf Einladung</span><h1>Schulbereich</h1><p class="muted">Kurse und Aufgaben organisieren, Antworten einreichen und privates Feedback geben.</p></section>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+<section id="app" aria-label="Schulbereich"><p class="muted">Schulbereich wird geladen …</p></section>
+<footer>Du brauchst eine persönliche Einladung. Wende dich an die Ansprechperson deiner Schule.</footer>
+</main>
+</body>
+</html>
