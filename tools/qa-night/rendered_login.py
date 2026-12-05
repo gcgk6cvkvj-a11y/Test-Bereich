@@ -241,7 +241,7 @@ def main():
             email.fill("learn@campus-smoke.invalid")
             password.press("Enter")
             expect(page.locator("#appMain")).to_be_visible(timeout=5000)
-            expect(page.get_by_text("Synthetische Nachtprüfung", exact=True)).to_be_visible(timeout=5000)
+            expect(page.locator("#gcHomeworkList").get_by_text("Synthetische Nachtprüfung", exact=True)).to_be_visible(timeout=5000)
             assert page.evaluate("window.qaSignInRequests") == 1, "Enter did not submit exactly once"
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), "Horizontal overflow after login"
             expect(page.locator("#gcSchoolAreaLink")).to_be_hidden()
