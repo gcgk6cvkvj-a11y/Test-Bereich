@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#101722">
+  <meta name="description" content="GleisCampus für Ausbilder: Aufgaben zuweisen, Abgaben sichten und persönliches Feedback geben. Demo mit Beispieldaten.">
+  <link rel="icon" type="image/png" href="./assets/gleiscampus-app-192.png">
+  <title>Für Ausbilder | GleisCampus · Testvorschau</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101722;--panel:#1b2735;--raised:#243448;--text:#f3f6fa;--muted:#b8c5d3;--accent:#8cc9ff;--green:#84eac0;--border:#41566d;--radius:1.25rem}
+    *,*::before,*::after{box-sizing:border-box}
+    body{margin:0;color:var(--text);background:var(--bg);font:1rem/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    .wrap{width:min(calc(100% - 2rem),69rem);margin-inline:auto}
+    a{color:var(--accent);text-underline-offset:.2em}
+    a:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:4px}
+    .skip{position:absolute;left:1rem;top:1rem;transform:translateY(-200%);z-index:5}
+    .skip:focus{transform:none}
+    .status{color:var(--muted);background:#0b111b;border-bottom:1px solid var(--border);text-align:center;padding:.5rem 1rem;font-size:.81rem}
+    .status strong{color:var(--text)}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:.55rem 1rem;flex-wrap:wrap;padding-block:1.1rem}
+    .brand,.back{display:inline-flex;align-items:center;gap:.65rem;min-height:44px;text-decoration:none}
+    .brand{font-size:1.05rem;font-weight:800;color:var(--text)}
+    .brand img{width:37px;height:37px;border-radius:.65rem;display:block}
+    .back{font-size:.875rem}
+    main{padding-block:.25rem 3rem}
+    .hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(1.45rem,6vw,4.35rem);border:1px solid var(--border);border-radius:1.65rem;background:radial-gradient(ellipse at 92% 20%,#284b6e 0%,transparent 52%),linear-gradient(125deg,#172536 0%,#132032 64%,#172b41 100%)}
+    .hero::after{content:"";position:absolute;z-index:-1;inset:-40% -9% -40% 71%;background:repeating-linear-gradient(45deg,transparent 0 22px,#9fd5ff12 23px 24px,transparent 25px 44px);mask-image:linear-gradient(to right,transparent,#000)}
+    .label{margin:0 0 .65rem;color:var(--accent);font-size:.77rem;font-weight:770;letter-spacing:.13em;text-transform:uppercase}
+    h1,h2,h3,p{margin:0}
+    h1{max-width:13ch;font-size:clamp(2rem,7.2vw,4.45rem);letter-spacing:-.055em;line-height:1.02;text-wrap:balance}
+    .hero p:not(.label){max-width:52ch;margin-top:1.1rem;color:var(--muted);font-size:clamp(1rem,2.1vw,1.15rem)}
+    .actions{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.4rem}
+    .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.65rem 1.05rem;border-radius:.75rem;border:1px solid var(--border);font-weight:750;text-decoration:none;text-align:center;background:#142233;color:var(--text)}
+    .btn:hover{background:#263e59}
+    .btn.main{background:#9cd0ff;color:#081a2e;border-color:#9cd0ff}
+    .btn.main:hover{background:#c2e1ff}
+    .section{margin-top:clamp(2.5rem,7vw,5rem);scroll-margin-top:1.25rem}
+    h2{font-size:clamp(1.55rem,4vw,2.45rem);letter-spacing:-.045em;line-height:1.12;text-wrap:balance}
+    .intro{color:var(--muted);max-width:63ch;margin-top:.7rem}
+    .steps{list-style:none;padding:0;margin:1.35rem 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem}
+    .step{padding:clamp(.95rem,2.1vw,1.3rem);background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);display:flex;flex-direction:column;gap:.68rem}
+    .role{font-weight:760;font-size:.82rem;color:var(--accent);display:flex;align-items:center;gap:.52rem}
+    .role span{line-height:1;display:grid;place-items:center;min-width:1.55rem;min-height:1.55rem;border-radius:.55rem;background:#284662;color:#e0f1ff}
+    h3{line-height:1.24;font-size:1.12rem}
+    .step>p:not(.role){font-size:.94rem;color:var(--muted);margin-bottom:.22rem}
+    .screen{border:1px solid var(--border);background:#121c2a;border-radius:.85rem;padding:.75rem;margin-top:auto}
+    .screen-top{font-size:.73rem;color:var(--muted)}
+    .screen strong,.screen small{display:block;line-height:1.45}
+    .screen strong{margin:.32rem 0;font-size:.93rem}
+    .screen small{color:var(--muted);font-size:.81rem;overflow-wrap:anywhere}
+    .tag{display:inline-block;font-size:.72rem;font-weight:750;border-radius:.45rem;background:#1f3a50;color:#c5e5ff;padding:.12rem .45rem;margin-top:.55rem}
+    .tag.good{background:#1b3c35;color:var(--green)}
+    .pilot{background:linear-gradient(150deg,#1d3043,#192737);border:1px solid var(--border);border-radius:var(--radius);padding:clamp(1.15rem,4vw,2.35rem);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.25rem;align-items:start}
+    .pilot p:not(.label){margin-top:.7rem;color:var(--muted);max-width:52ch}
+    .pilot ol{margin:0;padding:0;list-style:none;display:grid;gap:.55rem}
+    .pilot li{background:#182637;border:1px solid var(--border);border-radius:.7rem;padding:.65rem .8rem;font-size:.93rem;display:grid;grid-template-columns:1.3rem 1fr;gap:.55rem;color:var(--muted)}
+    .pilot li span:first-child{color:var(--accent);font-weight:750}
+    .pilot li strong{color:var(--text)}
+    p.contact-note{font-size:.83rem}
+    .email{overflow-wrap:anywhere}
+    footer{border-top:1px solid var(--border);color:var(--muted);font-size:.84rem;padding:1.1rem 0 1.6rem}
+    footer .wrap{display:flex;gap:.3rem 1rem;justify-content:space-between;flex-wrap:wrap}
+    @media(max-width:46rem){.steps,.pilot{grid-template-columns:minmax(0,1fr)}.section{margin-top:2.5rem}.hero::after{left:58%}}
+    @media(max-width:26rem){.actions .btn{width:100%}.wrap{width:calc(100% - 1.5rem)}}
+  </style>
+</head>
+<body>
+  <a class="skip btn" href="#inhalt">Zum Inhalt</a>
+  <div class="status"><strong>Testvorschau</strong> · Ein Einblick mit fiktiven Beispieldaten</div>
+  <header class="wrap top">
+    <a class="brand" href="./" aria-label="GleisCampus Test-Bereich">
+      <img src="./assets/gleiscampus-app-192.png" alt="" width="37" height="37"> GleisCampus
+    </a>
+    <a class="back" href="./">Zurück zum Test-Bereich</a>
+  </header>
+  <main class="wrap" id="inhalt">
+    <section class="hero" aria-labelledby="titel">
+      <p class="label">Für Ausbilder und Eisenbahnschulen</p>
+      <h1 id="titel">Vom Arbeitsauftrag zum persönlichen Feedback.</h1>
+      <p>Mit GleisCampus begleiten Sie Ihre angehenden Triebfahrzeugführerinnen und Triebfahrzeugführer auch zwischen den Unterrichtstagen. Aufgabe zuweisen, Abgabe ansehen und direkt Rückmeldung geben.</p>
+      <div class="actions">
+        <a class="btn main" href="#ablauf">Demo ansehen</a>
+        <a class="btn" href="#pilot">Zum Schul-Pilot</a>
+      </div>
+    </section>
+    <section class="section" id="ablauf" aria-labelledby="ablauf-titel">
+      <p class="label">Beispielkurs · Grundlagen der Eisenbahn</p>
+      <h2 id="ablauf-titel">Ein Kurs. Drei Schritte.</h2>
+      <p class="intro">So kann eine Aufgabe von der Einzelzuweisung bis zur persönlichen Rückmeldung aussehen. Die Karten sind vereinfachte Ansichten mit fiktiven Inhalten.</p>
+      <ol class="steps">
+        <li class="step">
+          <p class="role"><span aria-hidden="true">01</span> Ausbilder</p>
+          <h3>Aufgabe zuweisen</h3>
+          <p>Eine Aufgabe direkt an einen Teilnehmenden zuweisen und einen Abgabetermin festlegen.</p>
+          <div class="screen">
+            <div class="screen-top">Kurse › Beispielkurs</div>
+            <strong>Von der Theorie zur eigenen Erklärung</strong>
+            <small>Zugewiesen an: Lena (fiktiv)</small>
+            <small>Abgabe: Freitag</small>
+            <span class="tag">Einzelzuweisung</span>
+          </div>
+        </li>
+        <li class="step">
+          <p class="role"><span aria-hidden="true">02</span> Teilnehmerin</p>
+          <h3>Bearbeiten und einreichen</h3>
+          <p>Die Teilnehmerin findet die Aufgabe unter „Meine Aufgaben“ und reicht ihre Lösung ein.</p>
+          <div class="screen">
+            <div class="screen-top">Lernen › Meine Aufgaben</div>
+            <strong>Von der Theorie zur eigenen Erklärung</strong>
+            <small>Abgabe: Meine Erklärung</small>
+            <span class="tag good">Eingereicht</span>
+          </div>
+        </li>
+        <li class="step">
+          <p class="role"><span aria-hidden="true">03</span> Ausbilder</p>
+          <h3>Persönlich Rückmeldung geben</h3>
+          <p>Die Abgabe prüfen und Feedback geben. Die Teilnehmerin kann ihre Lösung bei Bedarf überarbeiten.</p>
+          <div class="screen">
+            <div class="screen-top">Meine Aufgaben › Feedback</div>
+            <strong>„Der Aufbau ist klar. Ergänze noch ein eigenes Beispiel.“</strong>
+            <small>Die Rückmeldung erscheint bei der Aufgabe der Teilnehmerin, nicht bei der Gruppe.</small>
+            <span class="tag">Neues Feedback</span>
+          </div>
+        </li>
+      </ol>
+    </section>
+    <section class="section pilot" id="pilot" aria-labelledby="pilot-titel">
+      <div>
+        <p class="label">Für Bildungseinrichtungen</p>
+        <h2 id="pilot-titel">Mit einem kostenlosen Pilotkurs starten</h2>
+        <p>Sie möchten GleisCampus mit einer Ausbildungsgruppe ausprobieren? Fragen Sie unverbindlich an. Wir stimmen gemeinsam ab, welche Gruppe und welcher Zeitraum für den Test passen.</p>
+        <div class="actions">
+          <a class="btn main" href="mailto:gleiscampus@outlook.de?subject=GleisCampus%3A%20Kostenlosen%20Schul-Pilot%20anfragen&amp;body=Hallo%20GleisCampus-Team%2C%0A%0Awir%20interessieren%20uns%20f%C3%BCr%20einen%20unverbindlichen%20Schul-Pilot.%0A%0ABildungseinrichtung%3A%20%0AUngef%C3%A4hre%20Gr%C3%B6%C3%9Fe%20der%20Pilotgruppe%3A%20%0AGew%C3%BCnschter%20Zeitraum%20(optional)%3A%20%0A%0AViele%20Gr%C3%BC%C3%9Fe">Kostenlosen Pilot anfragen <span aria-hidden="true">&nbsp;↗</span></a>
+        </div>
+        <p class="contact-note">Öffnet einen E-Mail-Entwurf. Alternativ schreiben Sie an <a class="email" href="mailto:gleiscampus@outlook.de">gleiscampus@outlook.de</a>. Bitte keine Teilnehmerdaten mitschicken.</p>
+      </div>
+      <ol aria-label="So startet der Pilot">
+        <li><span aria-hidden="true">01</span> <span><strong>Anfragen.</strong> Name der Einrichtung und ungefähre Gruppengröße reichen.</span></li>
+        <li><span aria-hidden="true">02</span> <span><strong>Pilot abstimmen.</strong> Gemeinsam Gruppe, Zeitraum und Ziele festlegen.</span></li>
+        <li><span aria-hidden="true">03</span> <span><strong>Auswerten.</strong> Nach dem Pilot gemeinsam entscheiden, ob es weitergeht. Kein automatischer Wechsel in einen kostenpflichtigen Vertrag.</span></li>
+      </ol>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <span>GleisCampus · Vorschau im Test-Bereich</span>
+      <a href="./">Zur Anwendung im Test-Bereich</a>
+    </div>
+  </footer>
+</body>
+</html>
