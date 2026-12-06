@@ -1900,13 +1900,15 @@ textarea{min-height:110px}
       <button type="button" class="primary" id="createCourseBtn">+ Neuen Kurs erstellen</button>
     </div>
 
-    <div id="createCourseForm" class="panel" hidden>
-      <h3>Kurs erstellen</h3>
+    <form id="createCourseForm" class="panel" aria-labelledby="createCourseTitle" hidden>
+      <h3 id="createCourseTitle">Kurs erstellen</h3>
       <label for="courseNameInput">Kursname</label>
-      <input id="courseNameInput" placeholder="z. B. Signalbuch Ril 301 Intensiv">
-      <button type="button" class="primary" id="submitCreateCourse">Kurs anlegen</button>
+      <input id="courseNameInput" placeholder="z. B. Signalbuch Ril 301 Intensiv" required aria-describedby="gcCreateCourseStatus">
+      <button type="submit" class="primary" id="submitCreateCourse">Kurs anlegen</button>
       <button type="button" id="cancelCreateCourse">Abbrechen</button>
-    </div>
+      <p class="muted" id="gcCreateCourseStatus" role="status" hidden></p>
+    </form>
+    <p class="muted" id="gcCourseCreatedStatus" role="status" hidden></p>
 
     <section class="gc-trainer-review" id="gcTrainerReview" aria-labelledby="gcTrainerReviewTitle" hidden>
       <div class="gc-section-heading">
@@ -2916,6 +2918,7 @@ async function gcRouteSession(session){
   }
   if(route==="legacy"||route==="dual"){
     $("gcSchoolAreaLink").hidden=route!=="dual";
+    if(currentUser?.id!==session.user.id)gcClearCourseScope();
     currentUser=session.user;
     gcSetProgressOwner(currentUser.id);
     initUserSession().catch(error=>console.error("Sitzung konnte nicht vollständig geladen werden",error));
@@ -4040,23 +4043,66 @@ $("gcTrainerReviewReset").addEventListener("click",()=>{
 });
 
 /* KURSE */
-async function createCourse(){
-  if(userRole!=="trainer" && userRole!=="admin")return notify("Nur freigeschaltete Trainer können Kurse erstellen.");
-  const name=$("courseNameInput").value.trim();
-  if(!name)return notify("Bitte Kursnamen eingeben.");
+let gcCourseCreation=null;
+function gcCanCreateCourse(){
+  return !!currentUser?.id&&!!currentUser?.email&&(userRole==="trainer"||userRole==="admin");
+}
+function gcCreateCourseMessage(id,message){
+  const element=$(id);element.hidden=!message;element.textContent=message;
+}
+function gcCourseCreationControls(busy){
+  $("courseNameInput").readOnly=busy;
+  $("cancelCreateCourse").disabled=busy;
+  $("submitCreateCourse").disabled=busy;
+}
+function gcResetCourseCreation(){
+  gcCourseCreation=null;
+  $("createCourseForm").hidden=true;
+  $("courseNameInput").value="";
+  gcCourseCreationControls(false);
+  gcCreateCourseMessage("gcCreateCourseStatus","");
+  gcCreateCourseMessage("gcCourseCreatedStatus","");
+}
+async function createCourse(event){
+  event.preventDefault();
+  if(!gcCanCreateCourse()||gcCourseCreation||$("courses").hidden||$("createCourseForm").hidden)return;
+  const input=$("courseNameInput"),name=input.value.trim();
+  if(!name){gcCreateCourseMessage("gcCreateCourseStatus","Bitte gib einen Kursnamen ein.");input.focus();return;}
+  const request={owner:currentUser.id};
+  const isCurrent=()=>gcCourseCreation===request&&currentUser?.id===request.owner;
+  gcCourseCreation=request;
+  gcCourseCreationControls(true);
+  gcCreateCourseMessage("gcCreateCourseStatus","Kurs wird angelegt …");
+  gcCreateCourseMessage("gcCourseCreatedStatus","");
   try{
-    const {error}=await _supabase.from("courses").insert([{name, trainer_email:currentUser.email.toLowerCase()}]);
+    const {error}=await _supabase.from("courses").insert([{name,trainer_email:currentUser.email.toLowerCase()}]);
+    if(!isCurrent())return;
     if(error)throw error;
-    $("courseNameInput").value="";
+    input.value="";
     $("createCourseForm").hidden=true;
-    notify("Kurs erstellt!");
-    loadCourses();
-  }catch(err){notify("Fehler: "+err.message);}
+    gcCreateCourseMessage("gcCreateCourseStatus","");
+    $("gcCourseQuery").value="";
+    gcCreateCourseMessage("gcCourseCreatedStatus","Kurs „"+name+"“ wurde angelegt.");
+    if(!$("courses").hidden){
+      $("gcCourseListTitle").focus();
+      void loadCourses();
+    }
+  }catch{
+    if(!isCurrent())return;
+    gcCreateCourseMessage("gcCreateCourseStatus","Der Kurs konnte nicht angelegt werden. Prüfe deine Kursliste, bevor du es erneut versuchst.");
+    if(!$("courses").hidden)input.focus();
+  }finally{
+    if(isCurrent()){
+      gcCourseCreation=null;
+      gcCourseCreationControls(false);
+    }
+  }
 }
 
 let gcCourseListRequest=0;
 let gcCourseBrowser={owner:null,items:[],ready:false};
 function gcClearCourseScope(){
+  gcResetCourseCreation();
   ++gcCourseListRequest;
   gcCourseBrowser={owner:null,items:[],ready:false};
   $("gcCourseQuery").value="";
@@ -5554,9 +5600,18 @@ window.addEventListener("pageshow",e=>{if(e.persisted)location.reload();});
   $("cancelCreateGroup").addEventListener("click",()=>{$("createGroupForm").hidden=true;});
   $("createGroupSubmit").addEventListener("click",createStudyGroup);
 
-  $("createCourseBtn").addEventListener("click",()=>{$("createCourseForm").hidden=false;});
-  $("cancelCreateCourse").addEventListener("click",()=>{$("createCourseForm").hidden=true;});
-  $("submitCreateCourse").addEventListener("click",createCourse);
+  $("createCourseBtn").addEventListener("click",()=>{
+    if(!gcCanCreateCourse()||gcCourseCreation)return;
+    gcCreateCourseMessage("gcCourseCreatedStatus","");
+    $("createCourseForm").hidden=false;
+    $("courseNameInput").focus();
+  });
+  $("cancelCreateCourse").addEventListener("click",()=>{
+    if(gcCourseCreation)return;
+    gcResetCourseCreation();
+    $("createCourseBtn").focus();
+  });
+  $("createCourseForm").addEventListener("submit",createCourse);
 
   $("backToGroups").addEventListener("click",()=>showPage("studyGroups"));
   $("backToCourses").addEventListener("click",gcReturnFromCourse);
