@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "GleisCampus",
-  "short_name": "GleisCampus",
+  "name": "GleisCampus Test-Bereich",
+  "short_name": "GleisTest",
   "description": "Die digitale Lernplattform für die Eisenbahn",
   "lang": "de",
   "start_url": "./",
