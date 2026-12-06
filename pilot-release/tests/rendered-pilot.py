@@ -10,7 +10,9 @@ JS = r"""
  let session=null, onAuth=()=>{};
  const a='school-a', b='school-b', course='course-a', task='task-a';
  const trainer={id:'trainer-a'}, learner={id:'learner-a'}, peer={id:'learner-b'};
+ const invitedMail='invited@pilot.invalid', invited={id:'invited'}, initialPass='demo-initial-only', resetPass='demo-recovery-only';
  const byLogin={'trainer@pilot.invalid':trainer,'learner@pilot.invalid':learner,'peer@pilot.invalid':peer};
+ let invitedPass='', inviteUsed=false, recoveryRequested=false, recoveryUsed=false;
  const schools=[{id:a,title:'Fiktive Schule A'},{id:b,title:'Fiktive Schule B'}];
  const memberships=[
   {school_id:a,user_id:trainer.id,role:'trainer',display_label:'Ausbilder A'},
@@ -39,7 +41,22 @@ JS = r"""
   return {from:table,auth:{
    onAuthStateChange(fn){onAuth=fn;},
    getSession:async()=>result({session}),
+   async verifyOtp({email,token,type}){
+    if(email!==invitedMail)return {data:{},error:true};
+    if(type==='invite'&&token==='314159'&&!inviteUsed){inviteUsed=true;}
+    else if(type==='recovery'&&token==='271828'&&recoveryRequested&&!recoveryUsed){recoveryUsed=true;}
+    else return {data:{},error:true};
+    session={user:invited};return result({user:invited});
+   },
+   async updateUser({password}){
+    if(session?.user.id!==invited.id||password!==(recoveryUsed?resetPass:initialPass))return {error:true};
+    invitedPass=password;return result({user:invited});
+   },
+   async resetPasswordForEmail(email){if(email===invitedMail&&invitedPass)recoveryRequested=true;return result({});},
    async signInWithPassword({email,password}){
+    if(email===invitedMail&&invitedPass&&password===invitedPass){
+     session={user:invited};return result({user:invited});
+    }
     if(!byLogin[email]||password!=='only-fake-pilot-pass')return {data:{},error:true};
     const user=byLogin[email];session={user};return result({user});
    },
@@ -96,6 +113,49 @@ def main():
             page.get_by_role("button",name="Abmelden").click()
             expect(page.get_by_role("heading",name="Anmelden")).to_be_visible()
 
+        mail="invited@pilot.invalid"
+        def click(label):
+            page.get_by_role("button",name=label,exact=True).click()
+
+        def email():
+            page.get_by_label("E-Mail-Adresse").fill(mail)
+
+        def code(value):
+            page.get_by_label("Code",exact=True).fill(value)
+            click("Code bestätigen")
+
+        def no_membership():
+            expect(page.get_by_role("heading",name="Keiner Schule zugeordnet")).to_be_visible()
+
+        def set_password(value):
+            expect(page.get_by_role("heading",name="Passwort festlegen")).to_be_visible()
+            page.get_by_label("Neues Passwort",exact=True).fill(value)
+            page.get_by_label("Passwort wiederholen",exact=True).fill(value)
+            click("Passwort speichern")
+            no_membership()
+
+        click("Einladungscode eingeben")
+        email()
+        code("111111")
+        expect(page.get_by_text("Der Code ist ungültig oder abgelaufen.",exact=False)).to_be_visible()
+        code("314159")
+        set_password("demo-initial-only")
+        logout()
+        click("Passwort vergessen?")
+        email()
+        click("Code anfordern")
+        expect(page.get_by_role("heading",name="Bestätigungscode eingeben")).to_be_visible()
+        code("271828")
+        set_password("demo-recovery-only")
+        logout()
+        email()
+        page.get_by_label("Passwort",exact=True).fill("demo-initial-only")
+        page.get_by_label("Passwort",exact=True).press("Enter")
+        expect(page.get_by_text("Anmeldung fehlgeschlagen.",exact=False)).to_be_visible()
+        page.get_by_label("Passwort",exact=True).fill("demo-recovery-only")
+        page.get_by_label("Passwort",exact=True).press("Enter")
+        no_membership()
+        logout()
         login("learner")
         expect(page.get_by_role("heading",name="Fiktive Schule A")).to_be_visible()
         expect(page.get_by_role("option",name="Fiktive Schule B")).to_have_count(0)
@@ -127,7 +187,7 @@ def main():
         expect(page.get_by_text("Fiktive Fundstelle plus Stand.",exact=True)).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
         assert not errors, errors
-        print("PASS standalone iPhone emulation: sign-in, submission, private revision, school switch and resubmission. Mock backend only.")
+        print("PASS standalone iPhone emulation: invite and recovery forms, sign-in, submission, private revision, school switch and resubmission. Mock backend only.")
         browser.close()
 
 
