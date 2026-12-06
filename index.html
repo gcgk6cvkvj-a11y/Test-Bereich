@@ -1374,6 +1374,15 @@ textarea{min-height:110px}
 .gc-course-search-row{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
 .gc-course-search-row input[type=search]{flex:1 1 11rem;min-width:0;margin:0}
 #gcCourseSearchClear,#gcCourseListRetry{min-height:44px}
+#appMain :is(.page#courses,.page#courseDetail) :is(button,input,select,textarea,a[href]):focus-visible{
+  outline:2px solid #89c9ff!important;outline-offset:3px;
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  #sidebar,button,input,select,textarea,.progress span,.gc-hub-card{transition:none!important}
+  button:hover:not(:disabled),button:active,.gc-hub-card:hover{transform:none!important}
+  .gc-spinner{animation:none}
+}
 </style>
 </head>
 
@@ -2532,6 +2541,9 @@ function saveLocalProgress(){
   gcShowProgress();
 }
 
+function gcScrollBehavior(){
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
+}
 function notify(message){
   const el=$("notice");
   if(!el)return;
@@ -4950,7 +4962,7 @@ function editSignal(id){
   $("formTitle").textContent="✏️ Signal bearbeiten";
   $("saveSignal").textContent="Änderungen speichern";
   $("clearForm").textContent="Bearbeiten abbrechen";
-  $("formTitle").scrollIntoView({behavior:"smooth",block:"start"});
+  $("formTitle").scrollIntoView({behavior:gcScrollBehavior(),block:"start"});
   notify("Signal geladen. Änderungen vornehmen und speichern.");
 }
 
@@ -5305,7 +5317,7 @@ async function fcCreateSet(){
 }
 async function fcOpenEditor(id){
  const set=fcSets.find(x=>String(x.id)===String(id));if(!set)return;
- fcCurrentSet=set;$("fcEditingSetId").value=id;$("fcEditorTitle").textContent="Bearbeiten: "+set.title;$("fcEditorPanel").hidden=false;$("fcStudyPanel").hidden=true;await fcLoadCards();$("fcEditorPanel").scrollIntoView({behavior:"smooth",block:"start"});
+ fcCurrentSet=set;$("fcEditingSetId").value=id;$("fcEditorTitle").textContent="Bearbeiten: "+set.title;$("fcEditorPanel").hidden=false;$("fcStudyPanel").hidden=true;await fcLoadCards();$("fcEditorPanel").scrollIntoView({behavior:gcScrollBehavior(),block:"start"});
 }
 async function fcLoadCards(){
  if(!fcCurrentSet)return;
@@ -5397,7 +5409,7 @@ function fcStopStudySession(){
     $("fcEditorPanel").hidden=true;
     if(fcCurrentSet){
       const editButton=document.querySelector(`.fc-edit[data-id="${CSS.escape(String(fcCurrentSet.id))}"]`);
-      if(editButton)editButton.closest(".gc-fc-set-card")?.scrollIntoView({behavior:"smooth",block:"center"});
+      if(editButton)editButton.closest(".gc-fc-set-card")?.scrollIntoView({behavior:gcScrollBehavior(),block:"center"});
     }
   }
 
