@@ -7,12 +7,17 @@ from playwright.sync_api import expect, sync_playwright
 
 JS = r"""
 (() => {
- let session=null, onAuth=()=>{};
+ let session=JSON.parse(localStorage.getItem('mock-session')), onAuth=()=>{};
+ function useSession(user){
+  session=user?{user,access_token:'mock.'+btoa(JSON.stringify({session_id:crypto.randomUUID()}))+'.mock'}:null;
+  localStorage.setItem('mock-session',JSON.stringify(session));
+ }
  const a='school-a', b='school-b', course='course-a', task='task-a';
  const trainer={id:'trainer-a'}, learner={id:'learner-a'}, peer={id:'learner-b'};
  const invitedMail='invited@pilot.invalid', invited={id:'invited'}, initialPass='demo-initial-only', resetPass='demo-recovery-only';
  const byLogin={'trainer@pilot.invalid':trainer,'learner@pilot.invalid':learner,'peer@pilot.invalid':peer};
- let invitedPass='', inviteUsed=false, recoveryRequested=false, recoveryUsed=false;
+ let invitedPass=localStorage.getItem('mock-pass')||'', recoveryRequested=false;
+ let inviteUsed=localStorage.getItem('mock-invited')==='yes', recoveryUsed=localStorage.getItem('mock-reset')==='yes';
  const schools=[{id:a,title:'Fiktive Schule A'},{id:b,title:'Fiktive Schule B'}];
  const memberships=[
   {school_id:a,user_id:trainer.id,role:'trainer',display_label:'Ausbilder A'},
@@ -46,21 +51,34 @@ JS = r"""
     if(type==='invite'&&token==='314159'&&!inviteUsed){inviteUsed=true;}
     else if(type==='recovery'&&token==='271828'&&recoveryRequested&&!recoveryUsed){recoveryUsed=true;}
     else return {data:{},error:true};
-    session={user:invited};return result({user:invited});
+    localStorage.setItem('mock-invited',inviteUsed?'yes':'no');
+    localStorage.setItem('mock-reset',recoveryUsed?'yes':'no');
+    useSession(invited);return result({user:invited,session});
    },
    async updateUser({password}){
     if(session?.user.id!==invited.id||password!==(recoveryUsed?resetPass:initialPass))return {error:true};
-    invitedPass=password;return result({user:invited});
+    invitedPass=password;localStorage.setItem('mock-pass',password);return result({user:invited});
    },
-   async resetPasswordForEmail(email){if(email===invitedMail&&invitedPass)recoveryRequested=true;return result({});},
+   async resetPasswordForEmail(email){
+    if(email==='unknown@pilot.invalid')return result({});
+    // First request returns definite service failure, second delivers the fixture code.
+    if(email===invitedMail && invitedPass && !recoveryRequested){
+     if(localStorage.getItem('mock-reset-attempted')===null){
+      localStorage.setItem('mock-reset-attempted','yes');
+      return {data:null,error:{status:503,message:'Fake SMTP outage'}};
+     }
+     recoveryRequested=true;
+    }
+    return result({});
+   },
    async signInWithPassword({email,password}){
     if(email===invitedMail&&invitedPass&&password===invitedPass){
-     session={user:invited};return result({user:invited});
+     useSession(invited);return result({user:invited});
     }
     if(!byLogin[email]||password!=='only-fake-pilot-pass')return {data:{},error:true};
-    const user=byLogin[email];session={user};return result({user});
+    const user=byLogin[email];useSession(user);return result({user});
    },
-   async signOut(){session=null;onAuth('SIGNED_OUT');return result(null);}
+   async signOut(){useSession(null);onAuth('SIGNED_OUT');return result(null);}
   },async rpc(name,p){
    if(name!=='gc_pilot_submit'||session?.user.id!==learner.id||p.p_school!==a||p.p_assignment!==task)return {error:true};
    submissions.push({id:'s'+submissions.length,assignment_id:task,course_id:course,
@@ -139,13 +157,28 @@ def main():
         code("111111")
         expect(page.get_by_text("Der Code ist ungültig oder abgelaufen.",exact=False)).to_be_visible()
         code("314159")
+        expect(page.get_by_role("heading",name="Passwort festlegen")).to_be_visible()
+        page.reload(wait_until="domcontentloaded")
         set_password("demo-initial-only")
         logout()
         click("Passwort vergessen?")
         email()
         click("Code anfordern")
         expect(page.get_by_role("heading",name="Bestätigungscode eingeben")).to_be_visible()
+        hint="Wenn ein Code ankommt, gib ihn hier ein. Ohne E-Mail kannst du es erneut versuchen."
+        expect(page.get_by_text(hint,exact=True)).to_be_visible()
+        expect(page.get_by_text("Fake SMTP outage",exact=False)).to_have_count(0)
+        click("Code erneut anfordern")
+        expect(page.get_by_label("E-Mail-Adresse")).to_have_value(mail)
+        page.get_by_label("E-Mail-Adresse").fill("unknown@pilot.invalid")
+        click("Code anfordern")
+        expect(page.get_by_text(hint,exact=True)).to_be_visible()
+        click("Code erneut anfordern")
+        email()
+        click("Code anfordern")
         code("271828")
+        expect(page.get_by_role("heading",name="Passwort festlegen")).to_be_visible()
+        page.reload(wait_until="domcontentloaded")
         set_password("demo-recovery-only")
         logout()
         email()
@@ -155,6 +188,13 @@ def main():
         page.get_by_label("Passwort",exact=True).fill("demo-recovery-only")
         page.get_by_label("Passwort",exact=True).press("Enter")
         no_membership()
+        page.reload(wait_until="domcontentloaded")
+        no_membership()
+        # A stale marker belonging to another session of the same user does not resume.
+        page.evaluate("sessionStorage.setItem('gc-pilot-password-step',JSON.stringify(['invited','other-session']))")
+        page.reload(wait_until="domcontentloaded")
+        no_membership()
+        assert page.evaluate("sessionStorage.getItem('gc-pilot-password-step')===null")
         logout()
         login("learner")
         expect(page.get_by_role("heading",name="Fiktive Schule A")).to_be_visible()
