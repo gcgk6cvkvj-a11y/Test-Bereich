@@ -6,9 +6,38 @@ on:
 permissions:
   contents: read
 jobs:
-  runner-preflight:
+  synthetic-auth-mail:
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 18
     steps:
-      - name: Check disposable runner
-        run: docker info --format '{{.ServerVersion}}' && python3 --version
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Test disposable Auth and Mailpit
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$GITHUB_WORKSPACE/pilot-release"
+          work="$(mktemp -d)"
+          cd "$work"
+          cli() { npx --yes supabase@2.108.0 "$@"; }
+          clean() {
+            if [ -f supabase/config.toml ]; then cli stop --no-backup >stop.log 2>&1 || true; fi
+            cd "$RUNNER_TEMP"
+            rm -rf "$work"
+          }
+          trap clean EXIT
+          cli --version
+          cli init >init.log 2>&1 || { echo 'CLI initialization failed'; exit 1; }
+          test -f supabase/config.toml
+          mkdir -p supabase/migrations supabase/templates
+          cp "$root"/supabase/migrations/20261205222852_add_isolated_school_pilot.sql supabase/migrations/
+          cp "$root"/templates/{invite,recovery}.html supabase/templates/
+          python3 "$root/tests/ci-local-auth/rehearse.py" configure supabase/config.toml
+          python3 "$root/tests/check-pilot-mail.py" --self-test
+          cli start --exclude studio,imgproxy  >start.log 2>&1 || {
+            echo 'Supabase local services failed to start (no credentials or raw logs emitted)'
+            exit 1
+          }
+          cli status --output json >status.json 2>status.err
+          python3 "$root/tests/ci-local-auth/rehearse.py" exercise status.json "$root/tests/check-pilot-mail.py"
