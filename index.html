@@ -1374,6 +1374,12 @@ textarea{min-height:110px}
 .gc-course-search-row{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
 .gc-course-search-row input[type=search]{flex:1 1 11rem;min-width:0;margin:0}
 #gcCourseSearchClear,#gcCourseListRetry{min-height:44px}
+@media (max-width:999px){
+  #sidebar[inert]{visibility:hidden}
+}
+#sidebar :is(button,a[href]):focus-visible{
+  outline:2px solid #89c9ff;outline-offset:-3px;
+}
 #appMain :is(.page#courses,.page#courseDetail) :is(button,input,select,textarea,a[href]):focus-visible{
   outline:2px solid #89c9ff!important;outline-offset:3px;
 }
@@ -1397,7 +1403,7 @@ textarea{min-height:110px}
 
 <!-- SEITENLEISTE -->
 <div id="sidebarBackdrop" hidden></div>
-<aside id="sidebar" aria-label="Hauptnavigation">
+<aside id="sidebar" aria-label="Hauptnavigation" inert>
   <div class="gc-sidebar-brand">
     <div class="gc-sidebar-brand-mark">GC</div>
     <div class="gc-sidebar-brand-copy"><strong>GleisCampus</strong><small>Die digitale Lernplattform für die Eisenbahn</small></div>
@@ -1441,7 +1447,7 @@ textarea{min-height:110px}
 
 <header>
   <div class="header-left">
-    <button type="button" id="menuBtn" hidden aria-label="Menü öffnen">
+    <button type="button" id="menuBtn" hidden aria-label="Menü öffnen" aria-controls="sidebar" aria-expanded="false">
       ☰ <span id="menuBadgeDot" class="badge-dot" hidden></span>
     </button>
     <div>
@@ -2362,7 +2368,7 @@ textarea{min-height:110px}
   <button type="button" class="active" data-page="learningHub"><span class="icon">▤</span><span>Lernen</span></button>
   <button type="button" data-page="examHub"><span class="icon">✓</span><span>Prüfung</span></button>
   <button type="button" data-page="stats"><span class="icon">▥</span><span>Statistik</span></button>
-  <button type="button" data-open-menu><span class="icon">☰</span><span>Menü</span></button>
+  <button type="button" data-open-menu aria-controls="sidebar" aria-expanded="false"><span class="icon">☰</span><span>Menü</span></button>
 </nav>
 
 <script>
@@ -2725,6 +2731,7 @@ async function handleLogout(message="Erfolgreich abgemeldet."){
   finally{gcLogoutInProgress=false;}
 }
 function gcRenderSignedOut(message="Erfolgreich abgemeldet."){
+  gcCloseMobileMenu();
   ++gcRouteCheck;
   gcRoutingUserId=null;
   $("gcSchoolAreaLink").hidden=true;
@@ -3191,8 +3198,11 @@ async function checkForBroadcasts(){
 
       $("popupTitle").textContent=unread.title;
       $("popupMessage").textContent=unread.message;
+      const menuWasOpen=gcMobileMenuOpen();
+      if(menuWasOpen)gcCloseMobileMenu();
       $("popupBackdrop").hidden=false;
       $("broadcastPopup").hidden=false;
+      if(menuWasOpen)$("closePopupBtn").focus();
     }
   }catch(err){}
 }
@@ -5561,6 +5571,79 @@ async function importSignalData(file){
   finally{button.disabled=false;importRunning=false;$("importFile").value="";}
 }
 
+const gcDesktopNav=window.matchMedia("(min-width:1000px)");
+let gcMobileMenuTrigger=null;
+const gcMobileMenuOpen=()=>$("sidebar").classList.contains("open");
+function gcSetDrawerExpanded(open){
+  for(const button of [$("menuBtn"),$("mainNav").querySelector("[data-open-menu]")]){
+    button.setAttribute("aria-expanded",String(open));
+  }
+}
+function gcSyncDrawerBackground(open){
+  for(const region of [document.querySelector("body > header"),$("mainNav"),$("appMain")]){
+    region.toggleAttribute("inert",open);
+  }
+}
+function gcCloseMobileMenu(restore=false){
+  const drawer=$("sidebar"),trigger=gcMobileMenuTrigger;
+  gcMobileMenuTrigger=null;
+  drawer.classList.remove("open");
+  drawer.removeAttribute("role");
+  drawer.removeAttribute("aria-modal");
+  drawer.toggleAttribute("inert",!gcDesktopNav.matches);
+  $("sidebarBackdrop").hidden=true;
+  gcSetDrawerExpanded(false);
+  gcSyncDrawerBackground(false);
+  if(restore&&trigger?.getClientRects().length)trigger.focus({preventScroll:true});
+}
+function gcOpenMobileMenu(trigger){
+  if(gcDesktopNav.matches||$("appMain").hidden||gcMobileMenuOpen())return;
+  const drawer=$("sidebar");
+  gcMobileMenuTrigger=trigger;
+  drawer.removeAttribute("inert");
+  drawer.setAttribute("role","dialog");
+  drawer.setAttribute("aria-modal","true");
+  drawer.classList.add("open");
+  $("sidebarBackdrop").hidden=false;
+  gcSetDrawerExpanded(true);
+  $("closeSidebar").focus({preventScroll:true});
+  gcSyncDrawerBackground(true);
+}
+function gcDrawerViewportChanged(){
+  const drawer=$("sidebar"),hadFocus=drawer.contains(document.activeElement);
+  const closedButton=document.activeElement===$("closeSidebar");
+  gcCloseMobileMenu();
+  if(!hadFocus||$("appMain").hidden)return;
+  if(!gcDesktopNav.matches){
+    $("mainNav").querySelector("[data-open-menu]").focus({preventScroll:true});
+  }else if(closedButton){
+    (drawer.querySelector(".sidebar-link.active")||drawer.querySelector(".sidebar-link")).focus({preventScroll:true});
+  }
+}
+function gcDrawerKey(event){
+  if(!gcMobileMenuOpen()||event.defaultPrevented)return;
+  if(event.key==="Escape"){
+    event.preventDefault();
+    gcCloseMobileMenu(true);
+    return;
+  }
+  if(event.key!=="Tab")return;
+  const drawer=$("sidebar");
+  const stops=[...drawer.querySelectorAll("button:not(:disabled),a[href]")].filter(el=>el.getClientRects().length&&el.tabIndex>=0);
+  const first=stops[0],last=stops[stops.length-1],active=document.activeElement;
+  if(!first)return;
+  if(!drawer.contains(active)||(event.shiftKey?active===first:active===last)){
+    event.preventDefault();
+    (event.shiftKey?last:first).focus();
+  }
+}
+function gcFocusDrawerDestination(page){
+  const section=$(page);
+  if(!section||section.hidden)return;
+  const target=[...section.querySelectorAll("h1,h2,h3")].find(el=>el.getClientRects().length)||section;
+  if(!target.hasAttribute("tabindex"))target.tabIndex=-1;
+  target.focus({preventScroll:true});
+}
 function initEvents(){
   $("showRegisterBtn").addEventListener("click",()=>switchAuthView("registerView"));
   $("showForgotBtn").addEventListener("click",()=>{switchAuthView("forgotView");$("forgotEmail").value=$("loginEmail").value;gcAuthMessage("forgotMessage",GC_ACCOUNT_MAIL_ENABLED?"":"Der Mailversand ist im Test-Bereich noch nicht eingerichtet.");$("sendResetBtn").disabled=!GC_ACCOUNT_MAIL_ENABLED;$("forgotEmail").focus();});
@@ -5581,13 +5664,20 @@ window.addEventListener("pageshow",e=>{if(e.persisted)location.reload();});
   $("registerBtn").addEventListener("click",handleRegister);
   $("logoutBtn").addEventListener("click",handleLogout);
 
-  $("menuBtn").addEventListener("click",()=>{$("sidebar").classList.add("open");$("sidebarBackdrop").hidden=false;});
-  $("closeSidebar").addEventListener("click",()=>{$("sidebar").classList.remove("open");$("sidebarBackdrop").hidden=true;});
-  $("sidebarBackdrop").addEventListener("click",()=>{$("sidebar").classList.remove("open");$("sidebarBackdrop").hidden=true;});
-
+  gcCloseMobileMenu();
+  if(gcDesktopNav.addEventListener)gcDesktopNav.addEventListener("change",gcDrawerViewportChanged);
+  else gcDesktopNav.addListener(gcDrawerViewportChanged);
+  $("menuBtn").addEventListener("click",e=>gcOpenMobileMenu(e.currentTarget));
+  $("closeSidebar").addEventListener("click",()=>gcCloseMobileMenu(true));
+  $("sidebarBackdrop").addEventListener("click",()=>gcCloseMobileMenu(true));
+  document.addEventListener("keydown",gcDrawerKey);
   $("sidebar").addEventListener("click",e=>{
     const btn=e.target.closest(".sidebar-link[data-page]");
-    if(btn){$("sidebar").classList.remove("open");$("sidebarBackdrop").hidden=true;showPage(btn.dataset.page);}
+    if(!btn)return;
+    const wasOpen=gcMobileMenuOpen();
+    if(wasOpen)gcCloseMobileMenu();
+    showPage(btn.dataset.page);
+    if(wasOpen)gcFocusDrawerDestination(btn.dataset.page);
   });
   $("appMain").addEventListener("click",e=>{
     const btn=e.target.closest("[data-open-page]");
@@ -5633,7 +5723,7 @@ window.addEventListener("pageshow",e=>{if(e.persisted)location.reload();});
 
   $("mainNav").addEventListener("click",e=>{
     const menuBtn=e.target.closest("button[data-open-menu]");
-    if(menuBtn){$("sidebar").classList.add("open");$("sidebarBackdrop").hidden=false;return;}
+    if(menuBtn){gcOpenMobileMenu(menuBtn);return;}
     const btn=e.target.closest("button[data-page]");
     if(btn)showPage(btn.dataset.page);
   });
