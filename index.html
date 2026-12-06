@@ -1366,6 +1366,9 @@ textarea{min-height:110px}
 <style>
 #examRetryOffer[hidden],#startExamRetry[hidden],#examTimer[hidden]{display:none!important}
 #startExamRetry{min-height:44px}
+#baTrainerFilesNotice:empty{display:none}
+#baTrainerFilesRetry[hidden]{display:none!important}
+#baTrainerFilesRetry{min-height:44px}
 </style>
 <style>
 #gcCourseSearch[hidden],#gcCourseSearchClear[hidden],#gcCourseListRetry[hidden]{display:none!important}
@@ -2739,6 +2742,8 @@ function gcRenderSignedOut(message="Erfolgreich abgemeldet."){
   gcClearHomeworkOverview();
   gcClearTrainerReviewQueue(true);
   gcCourseReturn=null;baHomeworkState=null;
+  ++gcCourseOpenGeneration;
+  $("baExtras")?.remove();
   gcClearCourseScope();
   $("baModal")?.remove();
   if(activityInterval){
@@ -4510,13 +4515,35 @@ async function baLoadCoTrainers(courseId,wrap,isCurrent){
  el.innerHTML=error?'<p class="muted">Co-Trainer konnten nicht geladen werden.</p>':
    (data||[]).map(x=>`<div class="gc-course-person"><span class="gc-person-avatar">${esc(String(x.trainer_email||"?").slice(0,1).toUpperCase())}</span><span class="gc-person-name">${esc(x.trainer_email)}</span>${window.baCourseOwner?`<button class="danger gc-icon-action btn-remove-cotrainer" aria-label="Co-Trainer entfernen" title="Entfernen" data-email="${esc(x.trainer_email)}">×</button>`:""}</div>`).join("")||'<p class="gc-empty-state">Noch keine Co-Trainer eingeladen.</p>';
 }
-async function baLoadTrainerFiles(courseId){
+async function baLoadTrainerFiles(courseId,fromRetry=false){
  const scope=gcTrainerFileContext();if(!scope||scope.dataset.courseId!==courseId)return;
- const el=scope.querySelector("#baTrainerFiles");if(!el)return;
- const {data,error}=await _supabase.from("course_trainer_files").select("original_filename,sender_email,recipient_email,message,storage_path").eq("course_id",courseId).order("created_at",{ascending:false});
- if(gcTrainerFileContext()!==scope||!el.isConnected)return;
- el.innerHTML=error?`<p class="muted">${esc(error.message)} – TEST-SQL ausführen.</p>`:
- (data||[]).map(x=>`<article class="gc-course-file-row"><span class="gc-file-icon">↗</span><div class="gc-file-copy"><b>${esc(x.original_filename)}</b><small>${esc(x.sender_email)} → ${esc(x.recipient_email)}</small>${x.message?`<p>${esc(x.message)}</p>`:""}</div><button class="gc-small-action btn-trainer-file" data-path="${esc(x.storage_path)}">Öffnen</button></article>`).join("")||'<p class="gc-empty-state">Noch keine Dateien ausgetauscht.</p>';
+ const list=scope.querySelector("#baTrainerFiles"),notice=scope.querySelector("#baTrainerFilesNotice");
+ const retry=scope.querySelector("#baTrainerFilesRetry"),heading=scope.querySelector("#baTrainerFilesTitle");
+ if(!list||list.getAttribute("aria-busy")==="true")return;
+ const stillOpen=()=>gcTrainerFileContext()===scope&&list.isConnected;
+ list.setAttribute("aria-busy","true");retry.disabled=true;
+ notice.textContent="Lade Trainer-Dateien …";
+ list.replaceChildren();
+ let focusTarget=null;
+ try{
+  const {data,error}=await _supabase.from("course_trainer_files").select("original_filename,sender_email,recipient_email,message,storage_path").eq("course_id",courseId).order("created_at",{ascending:false});
+  if(!stillOpen())return;
+  if(error||!Array.isArray(data))throw Error("Trainer-Dateien nicht verfügbar");
+  notice.textContent="";
+  list.innerHTML=(data||[]).map(x=>`<article class="gc-course-file-row"><span class="gc-file-icon">↗</span><div class="gc-file-copy"><b>${esc(x.original_filename)}</b><small>${esc(x.sender_email)} → ${esc(x.recipient_email)}</small>${x.message?`<p>${esc(x.message)}</p>`:""}</div><button class="gc-small-action btn-trainer-file" data-path="${esc(x.storage_path)}">Öffnen</button></article>`).join("")||'<p class="gc-empty-state">Noch keine Dateien ausgetauscht.</p>';
+  retry.hidden=true;
+  focusTarget=heading;
+ }catch{
+  if(!stillOpen())return;
+  notice.textContent="Der Trainer-Dateiaustausch konnte nicht geladen werden.";
+  retry.hidden=false;
+  focusTarget=retry;
+ }finally{
+  if(stillOpen()){
+   list.setAttribute("aria-busy","false");retry.disabled=false;
+   if(fromRetry&&(document.activeElement===retry||document.activeElement===document.body))focusTarget?.focus({preventScroll:true});
+  }
+ }
 }
 async function baCourseExtras(courseId,isTrainer,userId,generation){
  if(!gcCourseRequestIsCurrent(courseId,userId,generation))return;
@@ -4524,18 +4551,21 @@ async function baCourseExtras(courseId,isTrainer,userId,generation){
  baCourse={trainer:isTrainer};const old=$("baExtras");if(old)old.remove();
  const wrap=document.createElement("div");wrap.id="baExtras";wrap.className="gc-course-extras-grid";wrap.innerHTML=`
   <section class="gc-course-section gc-course-extra-section"><div class="gc-section-heading"><div><span class="gc-section-eyebrow">KURSORGANISATION</span><h2>Co-Trainer</h2></div><span class="gc-section-icon">♙</span></div><div id="baCoTrainers" class="gc-course-list"></div></section>
-  ${isTrainer?`<section id="baTrainerFileSection" class="gc-course-section gc-course-extra-section"><div class="gc-section-heading"><div><span class="gc-section-eyebrow">ZUSAMMENARBEIT</span><h2>Trainer-Dateiaustausch</h2></div><span class="gc-section-icon">↔</span></div><div id="baTrainerFiles" class="gc-course-list"></div><button type="button" id="baSendTrainerFile" class="gc-tool-button gc-tool-primary">↑ Datei an Trainer senden</button></section>`:""}
+  ${isTrainer?`<section id="baTrainerFileSection" class="gc-course-section gc-course-extra-section"><div class="gc-section-heading"><div><span class="gc-section-eyebrow">ZUSAMMENARBEIT</span><h2 id="baTrainerFilesTitle" tabindex="-1">Trainer-Dateiaustausch</h2></div><span class="gc-section-icon">↔</span></div><p id="baTrainerFilesNotice" class="muted" role="status"></p><div id="baTrainerFiles" class="gc-course-list"></div><button type="button" class="gc-small-action" id="baTrainerFilesRetry" hidden>Erneut versuchen</button><button type="button" id="baSendTrainerFile" class="gc-tool-button gc-tool-primary">↑ Datei an Trainer senden</button></section>`:""}
   <section class="gc-course-section gc-course-extra-section gc-course-extra-wide"><div class="gc-section-heading"><div><span class="gc-section-eyebrow">KURSÜBERSICHT</span><h2>Kursteilnehmer</h2></div><span class="gc-section-icon">♧</span></div><div id="baMembers" class="gc-course-list"></div></section>
   <section class="gc-course-section gc-course-extra-section"><div class="gc-section-heading"><div><span class="gc-section-eyebrow">LERNINHALTE</span><h2>Kurssignale</h2></div><span class="gc-section-icon">⌁</span></div>${isTrainer?'<button id="baAddSignal" class="gc-tool-button gc-tool-primary">＋ Kurssignal hinzufügen</button>':''}<div id="baSignals" class="gc-course-list"></div></section>
   <section class="gc-course-section gc-course-extra-section"><div class="gc-section-heading"><div><span class="gc-section-eyebrow">INFORMATIONEN</span><h2>Kursmitteilungen</h2></div><span class="gc-section-icon">◉</span></div><div id="baPopups" class="gc-course-list"></div></section>
   <section class="gc-course-section gc-course-extra-section gc-course-extra-wide"><div class="gc-section-heading"><div><span class="gc-section-eyebrow">DIREKTER KONTAKT</span><h2>Privater Kurschat</h2></div><span class="gc-section-icon">☏</span></div><div id="baChat" class="gc-course-list"></div></section>`;
  $("courseDetail").appendChild(wrap);
  const fileSection=wrap.querySelector("#baTrainerFileSection");
- if(fileSection){Object.assign(fileSection.dataset,{courseId,userId,generation:String(generation)});}
+ if(fileSection){
+  Object.assign(fileSection.dataset,{courseId,userId,generation:String(generation)});
+  fileSection.querySelector("#baTrainerFilesRetry").addEventListener("click",()=>baLoadTrainerFiles(courseId,true));
+ }
  const isCurrent=()=>wrap.isConnected&&gcCourseRequestIsCurrent(courseId,userId,generation);
  await baLoadMembers(courseId,wrap,isCurrent);
  await baLoadCoTrainers(courseId,wrap,isCurrent);
- if(fileSection&&gcTrainerFileContext()===fileSection)await baLoadTrainerFiles(courseId);
+ if(fileSection&&gcTrainerFileContext()===fileSection)void baLoadTrainerFiles(courseId);
  if(!isCurrent())return;
  const {data:ss,error:se}=await _supabase.from("course_signals").select("*").eq("course_id",courseId).order("created_at",{ascending:false});
  if(!se){for(const sig of ss||[]){if(String(sig.image||"").startsWith("course-storage:")){
