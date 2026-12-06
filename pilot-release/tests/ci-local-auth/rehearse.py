@@ -29,7 +29,8 @@ def configure(path):
         ("", "project_id"): '"gc_pilot_isolated_ci"',
         ("auth", "site_url"): json.dumps(SITE),
         ("auth", "enable_signup"): "false",
-        ("auth.email", "enable_signup"): "false",
+        # Keep email/password available; global auth.enable_signup gates public enrollment.
+        ("auth.email", "enable_signup"): "true",
         ("auth.email", "enable_confirmations"): "true",
         ("auth.email", "max_frequency"): '"1s"',
         ("db.seed", "enabled"): "false",
