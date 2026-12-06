@@ -1,0 +1,14 @@
+name: Pilot local Auth rehearsal
+on:
+  push:
+    branches: [pilot-local-auth-ci]
+    paths: ['.github/workflows/pilot-local-auth.yml', 'pilot-release/tests/ci-local-auth/**']
+permissions:
+  contents: read
+jobs:
+  runner-preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Check disposable runner
+        run: docker info --format '{{.ServerVersion}}' && python3 --version
