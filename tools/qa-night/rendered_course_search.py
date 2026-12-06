@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline Chromium smoke for the Test-Bereich course search."""
+"""Offline Chromium smoke for the Test-Bereich course search and course creation."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -40,6 +40,12 @@ MOCK = r"""
   let failNext = false;
   window.qaFailNextQueue = () => { failNext=true; };
   window.qaQueueCalls = [];
+  window.qaCourseInserts = [];
+  let finishInsert;
+  window.qaFinishCourseInsert = success => {
+    if(!finishInsert)throw new Error("No simulated request is pending");
+    const complete=finishInsert;finishInsert=null;complete(success);
+  };
   const active = () => session?.user ?? null;
   const isTrainer = () => active()?.id === userA.id || active()?.id === userB.id;
   const managed = () => courses.filter(c => c.trainer_email === active()?.email);
@@ -57,6 +63,16 @@ MOCK = r"""
     for(const method of ["select","neq","in","or","order","limit","range","not","is","gt","ilike","filter","contains","insert","update","upsert","delete"]){
       chain[method]=()=>chain;
     }
+    if(name==="courses")chain.insert=(rows)=>{
+      const entry={...rows[0]};
+      window.qaCourseInserts.push(entry);
+      return new Promise(resolve=>{
+        finishInsert=success=>{
+          if(success)courses.unshift({...entry,id:uuid(20+window.qaCourseInserts.length)});
+          resolve({data:null,error:success?null:{message:"Synthetic offline error"}});
+        };
+      });
+    };
     chain.eq=(key,value)=>{selected=selected.filter(item=>item[key]===value);return chain;};
     chain.single=chain.maybeSingle=()=>{single=true;return chain;};
     chain.then=(resolve,reject)=>Promise.resolve({
@@ -116,6 +132,7 @@ def main():
     parser.add_argument("--assets", required=True, type=Path)
     parser.add_argument("--browser", required=True, type=Path)
     parser.add_argument("--expected-sha")
+    parser.add_argument("--include-creation",action="store_true",help="Include simulated trainer course creation")
     args = parser.parse_args()
     html = args.html.read_bytes()
     sha = hashlib.sha1(b"blob " + str(len(html)).encode() + b"\0" + html).hexdigest()
@@ -200,6 +217,77 @@ def main():
         expect(results.first).to_contain_text("Anderer Testkurs")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
         print("PASS learner-facing course search: multiple terms and umlauts, counts, empty/reset, detail-return focus, account switch")
+        if args.include_creation:
+            page.locator("#logoutBtn").click()
+            login("trainer-a@campus-smoke.invalid")
+            expect(results).to_have_count(3)
+            query.fill("prufung")
+            expect(results).to_have_count(1)
+            opener=page.locator("#createCourseBtn")
+            field=page.locator("#courseNameInput")
+            submit=page.locator("#submitCreateCourse")
+            cancel=page.locator("#cancelCreateCourse")
+            form=page.locator("#createCourseForm")
+            feedback=page.locator("#gcCreateCourseStatus")
+            confirm=page.locator("#gcCourseCreatedStatus")
+            opener.click()
+            expect(field).to_be_focused()
+            field.fill("   ")
+            field.press("Enter")
+            expect(feedback).to_contain_text("Kursnamen")
+            assert page.evaluate("qaCourseInserts.length") == 0
+            field.fill("  Neuer Prüfungskurs  ")
+            field.press("Enter")
+            expect(submit).to_be_disabled()
+            expect(cancel).to_be_disabled()
+            expect(feedback).to_contain_text("wird angelegt")
+            form.evaluate("element=>element.requestSubmit()")
+            assert page.evaluate("qaCourseInserts") == [{"name":"Neuer Prüfungskurs","trainer_email":"trainer-a@campus-smoke.invalid"}]
+            page.evaluate("qaFinishCourseInsert(false)")
+            expect(feedback).to_contain_text("konnte nicht angelegt")
+            expect(field).to_have_value("  Neuer Prüfungskurs  ")
+            expect(field).to_be_focused()
+            expect(query).to_have_value("prufung")
+            expect(submit).to_be_enabled()
+            field.fill("Neuer Kurs Z")
+            field.press("Enter")
+            expect(submit).to_be_disabled()
+            page.evaluate("qaFinishCourseInsert(true)")
+            expect(form).to_be_hidden()
+            expect(query).to_have_value("")
+            expect(confirm).to_have_text("Kurs „Neuer Kurs Z“ wurde angelegt.")
+            expect(results).to_have_count(4)
+            expect(results.first).to_contain_text("Neuer Kurs Z")
+            expect(page.locator("#gcCourseListTitle")).to_be_focused()
+            print("PASS course creation: Enter, blank validation, pending duplicate suppression, failure keeps input and filter, success shown in list")
+            opener.click()
+            field.fill("Abgebrochener Entwurf")
+            cancel.click()
+            expect(opener).to_be_focused()
+            opener.click()
+            expect(field).to_have_value("")
+            field.fill("Alter Kontovorgang")
+            field.press("Enter")
+            expect(submit).to_be_disabled()
+            page.locator("#logoutBtn").click()
+            login("trainer-b@campus-smoke.invalid")
+            expect(results).to_have_count(1)
+            opener.click()
+            field.fill("Neuer Kontoentwurf")
+            page.evaluate("qaFinishCourseInsert(true)")
+            expect(form).to_be_visible()
+            expect(field).to_have_value("Neuer Kontoentwurf")
+            expect(field).to_be_focused()
+            expect(submit).to_be_enabled()
+            expect(confirm).to_be_hidden()
+            expect(results).to_have_count(1)
+            expect(results.first).to_contain_text("Anderer Testkurs")
+            page.locator("#logoutBtn").click()
+            login("learner@campus-smoke.invalid")
+            expect(opener).to_be_hidden()
+            expect(form).to_be_hidden()
+            assert page.evaluate("qaCourseInserts.length") == 3
+            print("PASS course creation: cancel focus, late completion does not affect another account; learner has no creation UI")
         browser.close()
     assert not errors, "Browser JS errors: "+repr(errors)
     assert not blocked, "Browser attempted a live/non-GET request (blocked): "+repr(blocked)
