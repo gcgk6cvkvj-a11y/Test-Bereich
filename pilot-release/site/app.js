@@ -3,6 +3,30 @@ document.addEventListener('DOMContentLoaded',()=>{
 const app=document.querySelector('#app'), status=document.querySelector('#status');
 const table=n=>'gc_pilot_'+n;
 let d, user=null, schoolId=null, generation=0, loading=false;
+const passwordStepKey='gc-pilot-password-step';
+function passwordSessionId(session){
+ // UI continuity only. Supabase authorizes password updates on the server.
+ try{
+  const payload=session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+  const id=JSON.parse(atob(payload)).session_id;
+  return typeof id==='string' && id ? id : null;
+ }catch{return null;}
+}
+function forgetPasswordStep(){try{sessionStorage.removeItem(passwordStepKey);}catch{}}
+function rememberPasswordStep(session){
+ forgetPasswordStep();
+ const id=passwordSessionId(session);
+ if(id && session?.user?.id)try{sessionStorage.setItem(passwordStepKey,JSON.stringify([session.user.id,id]));}catch{}
+}
+function resumePasswordStep(session){
+ try{
+  const step=JSON.parse(sessionStorage.getItem(passwordStepKey));
+  const id=passwordSessionId(session);
+  if(id && step?.[0]===session.user.id && step?.[1]===id)return true;
+ }catch{}
+ forgetPasswordStep();
+ return false;
+}
 const roles={school_admin:'Schulverwaltung',trainer:'Ausbilder',learner:'Teilnehmer'};
 function el(tag,props,...children){
  const node=document.createElement(tag);
@@ -39,18 +63,21 @@ function authView(){
  form('Anmelden',[field('E-Mail-Adresse','email','input',{type:'email',autocomplete:'username',required:true}),field('Passwort','password','input',{type:'password',autocomplete:'current-password',required:true})],async f=>{
   const result=await d.auth.signInWithPassword({email:String(f.get('email')).trim(),password:String(f.get('password'))});
   if(result.error||!result.data.user)throw new Error('Anmeldung fehlgeschlagen. Prüfe E-Mail und Passwort deines Schulkontos.');
-  user=result.data.user;await home();
- }), switchAuth("Einladungscode eingeben",()=>codeView("invite")), switchAuth("Passwort vergessen?",resetView)));
+  forgetPasswordStep();user=result.data.user;await home();
+ }), switchAuth("Einladungscode eingeben",()=>codeView("invite")), switchAuth("Passwort vergessen?",()=>resetView())));
 }
 
 function switchAuth(label,fn){
  const b=button(label,'outline');b.addEventListener('click',()=>{msg();fn();});return b;
 }
-function resetView(){
+function resetView(address=''){
  app.replaceChildren(section('Passwort zurücksetzen',p('Gib deine E-Mail-Adresse ein. Falls für sie ein Konto besteht, erhältst du einen Code.','muted'),
- form('Code anfordern',[field('E-Mail-Adresse','email','input',{type:'email',autocomplete:'username',required:true})],async f=>{
-   const email=String(f.get('email')).trim();await d.auth.resetPasswordForEmail(email);
-   codeView('recovery',email);msg('Falls ein Konto besteht, wurde ein Code angefordert.');
+ form('Code anfordern',[field('E-Mail-Adresse','email','input',{type:'email',value:address,autocomplete:'username',required:true})],async f=>{
+   const email=String(f.get('email')).trim();
+   // Keep the result identical even when the mail service rejects a recipient.
+   try{await d.auth.resetPasswordForEmail(email);}catch{}
+   codeView('recovery',email);
+   msg('Wenn ein Code ankommt, gib ihn hier ein. Ohne E-Mail kannst du es erneut versuchen.');
  }),switchAuth('Zurück zur Anmeldung',authView)));
 }
 function codeView(kind,email=''){
@@ -63,8 +90,9 @@ function codeView(kind,email=''){
  ],async f=>{
   const result=await d.auth.verifyOtp({email:String(f.get('email')).trim(),token:String(f.get('token')).trim(),type:kind});
   if(result.error||!result.data.user)throw new Error('Der Code ist ungültig oder abgelaufen. Bitte prüfe ihn oder lass dir einen neuen schicken.');
-  user=result.data.user;passwordView();
- }),switchAuth('Zurück zur Anmeldung',authView)));
+  user=result.data.user;rememberPasswordStep(result.data.session);passwordView();
+ }),!inviting?switchAuth('Code erneut anfordern',()=>resetView(app.querySelector('[name="email"]').value)):null,
+ switchAuth('Zurück zur Anmeldung',authView)));
 }
 function passwordView(){
  app.replaceChildren(section('Passwort festlegen',p('Wähle ein neues, einzigartiges Passwort mit mindestens 12 Zeichen.','muted'),
@@ -76,7 +104,7 @@ function passwordView(){
   if(password!==String(f.get('repeat')))throw new Error('Die Passwörter stimmen nicht überein.');
   const result=await d.auth.updateUser({password});
   if(result.error)throw new Error('Passwort wurde nicht gespeichert. Wähle ein anderes Passwort und versuche es erneut.');
-  await home(null,'Passwort gespeichert.');
+  forgetPasswordStep();await home(null,'Passwort gespeichert.');
  }),logoutButton()));
 }
 
@@ -85,7 +113,7 @@ function logoutButton(){
   if(b.disabled)return;b.disabled=true;
   const r=await d.auth.signOut({scope:'local'});
   if(r.error){msg('Abmeldung fehlgeschlagen. Bitte erneut probieren.',true);b.disabled=false;return;}
-  msg('Abgemeldet.');authView();
+  forgetPasswordStep();msg('Abgemeldet.');authView();
  });return b;
 }
 async function home(preferred=null,feedback=''){
@@ -251,7 +279,10 @@ function configAllowed(config){
  }
  if(!window.supabase?.createClient){msg('Die Anmeldung konnte nicht geladen werden. Bitte lade die Seite neu.',true);app.replaceChildren();return;}
  d=window.supabase.createClient(config.supabaseUrl,config.publishableKey,{auth:{storageKey:'gc-isolated-pilot-'+new URL(config.supabaseUrl).hostname,detectSessionInUrl:false}});
- d.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')authView();});
- const {data}=await d.auth.getSession();if(data?.session?.user){user=data.session.user;await home();}else authView();
+ d.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){forgetPasswordStep();authView();}});
+ const {data}=await d.auth.getSession();
+ const session=data?.session;
+ if(session?.user){user=session.user;if(resumePasswordStep(session))passwordView();else await home();}
+ else{forgetPasswordStep();authView();}
 })().catch(()=>{msg('Anmeldung nicht verfügbar. Bitte lade die Seite neu.',true);app.replaceChildren();});
 });
