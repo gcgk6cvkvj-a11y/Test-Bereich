@@ -40,4 +40,12 @@ jobs:
             exit 1
           }
           cli status --output json >status.json 2>status.err
-          python3 "$root/tests/ci-local-auth/rehearse.py" exercise status.json "$root/tests/check-pilot-mail.py"
+          python3 -m pip install --disable-pip-version-check --quiet playwright==1.57.0
+          python3 -m playwright install --only-shell chromium >browser-install.log 2>&1 || {
+            echo 'Chromium installation failed'
+            exit 1
+          }
+          curl --proto '=https' --fail --silent --show-error --max-time 45 \
+            https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/dist/umd/supabase.min.js \
+            -o supabase-pinned.js
+          python3 "$root/tests/ci-local-auth/browser.py" "$root" "$work"
