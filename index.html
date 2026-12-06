@@ -2732,6 +2732,7 @@ async function handleLogout(message="Erfolgreich abgemeldet."){
 }
 function gcRenderSignedOut(message="Erfolgreich abgemeldet."){
   gcCloseMobileMenu();
+  fcResetAccount();
   ++gcRouteCheck;
   gcRoutingUserId=null;
   $("gcSchoolAreaLink").hidden=true;
@@ -2937,7 +2938,10 @@ async function gcRouteSession(session){
   }
   if(route==="legacy"||route==="dual"){
     $("gcSchoolAreaLink").hidden=route!=="dual";
-    if(currentUser?.id!==session.user.id)gcClearCourseScope();
+    if(currentUser?.id!==session.user.id){
+      gcClearCourseScope();
+      fcResetAccount();
+    }
     currentUser=session.user;
     gcSetProgressOwner(currentUser.id);
     initUserSession().catch(error=>console.error("Sitzung konnte nicht vollständig geladen werden",error));
@@ -5304,53 +5308,105 @@ function renderRoleTutorial(){
 /* KARTEIKARTEN: private Sets, gezielte E-Mail-Freigabe */
 let fcSets=[],fcCards=[],fcCurrentSet=null,fcStudyCards=[],fcStudyIndex=0,fcRevealed=false;
 const fcEsc=v=>esc(v??"");
+let fcAccountEpoch=0,fcLibraryRequest=0,fcViewRequest=0,fcCardsRequest=0;
+function fcCaptureAccount(){
+ return currentUser?.id&&currentUser.email?{id:currentUser.id,email:currentUser.email.toLowerCase(),epoch:fcAccountEpoch}:null;
+}
+function fcSameAccount(account){
+ return !!account&&account.epoch===fcAccountEpoch&&currentUser?.id===account.id;
+}
+function fcClearView(){
+ ++fcViewRequest;++fcCardsRequest;
+ fcCurrentSet=null;fcCards=[];fcStudyCards=[];fcStudyIndex=0;fcRevealed=false;
+ document.body.classList.remove("fc-studying");
+ $("fcEditorPanel").hidden=true;$("fcStudyPanel").hidden=true;
+ for(const id of ["fcEditingSetId","fcQuestion","fcAnswer","fcImageUrl"])$(id).value="";
+ for(const id of ["fcCardsList","fcStudyFace","fcStudyHint","fcStudyProgress"])$(id).replaceChildren();
+ $("fcEditorTitle").textContent="Kartensatz bearbeiten";
+ $("fcStudyTitle").textContent="Lernen";
+ $("fcStudyImage").hidden=true;$("fcStudyImage").removeAttribute("src");
+ $("fcAgain").hidden=true;$("fcKnown").hidden=true;
+}
+function fcResetAccount(){
+ ++fcAccountEpoch;++fcLibraryRequest;
+ fcClearView();fcSets=[];
+ $("fcMySets").replaceChildren();$("fcSharedSets").replaceChildren();
+ $("fcSetTitle").value="";$("fcSetDescription").value="";
+}
 async function fcLoadAll(){
- if(!currentUser)return;
- $("fcMySets").innerHTML='<p class="muted">Lade …</p>';
+ const account=fcCaptureAccount();
+ if(!account)return;
+ const request=++fcLibraryRequest;
+ const latest=()=>fcSameAccount(account)&&request===fcLibraryRequest;
+ $("fcMySets").textContent="Lade Kartensätze …";
+ $("fcSharedSets").textContent="Lade Freigaben …";
  try{
   const [setsRes,sharedRes]=await Promise.all([
-   _supabase.from("flashcard_sets").select("*").eq("user_id",currentUser.id).order("updated_at",{ascending:false}),
-   _supabase.from("shared_flashcard_sets").select("*").eq("recipient_email",currentUser.email.toLowerCase()).eq("status","pending").order("created_at",{ascending:false})
+   _supabase.from("flashcard_sets").select("*").eq("user_id",account.id).order("updated_at",{ascending:false}),
+   _supabase.from("shared_flashcard_sets").select("*").eq("recipient_email",account.email).eq("status","pending").order("created_at",{ascending:false})
   ]);
+  if(!latest())return;
   if(setsRes.error)throw setsRes.error;if(sharedRes.error)throw sharedRes.error;
   fcSets=setsRes.data||[];
   $("fcMySets").innerHTML=fcSets.map(x=>`<article class="gc-fc-set-card"><div class="gc-fc-set-info"><div class="gc-fc-set-symbol">▧</div><div class="gc-fc-set-copy"><h3>${fcEsc(x.title)}</h3><p class="muted">${fcEsc(x.description||"Eigener Kartensatz")}</p></div></div><div class="gc-fc-set-actions"><button type="button" class="primary fc-study" data-id="${x.id}">Lernen starten <span aria-hidden="true">→</span></button><details class="gc-fc-more"><summary>Weitere Aktionen</summary><div class="gc-fc-more-menu"><button type="button" class="fc-edit" data-id="${x.id}">Bearbeiten</button><button type="button" class="fc-share" data-id="${x.id}">Per E-Mail teilen</button><button type="button" class="danger fc-delete-set" data-id="${x.id}">Kartensatz löschen</button></div></details></div></article>`).join("")||'<p class="muted">Noch keine Kartensätze erstellt.</p>';
   $("fcSharedSets").innerHTML=(sharedRes.data||[]).map(x=>`<div class="signal-card"><h3>${fcEsc(x.set_data?.title||"Geteilter Kartensatz")}</h3><p class="muted">Von: ${fcEsc(x.sender_email)}</p><div class="actions"><button class="good fc-accept" data-id="${x.id}">In meine Sammlung übernehmen</button><button class="danger fc-dismiss" data-id="${x.id}">Entfernen</button></div></div>`).join("")||'<p class="muted">Keine offenen Freigaben.</p>';
- }catch(e){$("fcMySets").textContent="Karteikarten konnten nicht geladen werden: "+e.message;}
+ }catch(e){
+  if(!latest())return;
+  fcSets=[];
+  $("fcMySets").textContent="Karteikarten konnten nicht geladen werden: "+e.message;
+  $("fcSharedSets").textContent="Freigaben konnten nicht geladen werden.";
+ }
 }
-async function fcCreateSet(){
+async function fcCreateSet(account){
  const title=$("fcSetTitle").value.trim(),description=$("fcSetDescription").value.trim();
  if(!title)return notify("Bitte einen Namen für den Kartensatz eingeben.");
- const {data,error}=await _supabase.from("flashcard_sets").insert({user_id:currentUser.id,title,description}).select().single();
+ const {data,error}=await _supabase.from("flashcard_sets").insert({user_id:account.id,title,description}).select().single();
+ if(!fcSameAccount(account))return;
  if(error)return notify("Kartensatz konnte nicht erstellt werden: "+error.message);
- $("fcSetTitle").value="";$("fcSetDescription").value="";await fcLoadAll();fcOpenEditor(data.id);
+ $("fcSetTitle").value="";$("fcSetDescription").value="";
+ await fcLoadAll();
+ if(fcSameAccount(account)&&!$("flashcards").hidden&&data?.id)await fcOpenEditor(data.id,account);
 }
-async function fcOpenEditor(id){
- const set=fcSets.find(x=>String(x.id)===String(id));if(!set)return;
- fcCurrentSet=set;$("fcEditingSetId").value=id;$("fcEditorTitle").textContent="Bearbeiten: "+set.title;$("fcEditorPanel").hidden=false;$("fcStudyPanel").hidden=true;await fcLoadCards();$("fcEditorPanel").scrollIntoView({behavior:gcScrollBehavior(),block:"start"});
+async function fcOpenEditor(id,account){
+ const set=fcSets.find(x=>String(x.id)===String(id));if(!set||!fcSameAccount(account))return;
+ if(fcCurrentSet?.id!==set.id||!$("fcStudyPanel").hidden)fcClearView();
+ const view=fcViewRequest;
+ fcCurrentSet=set;$("fcEditingSetId").value=id;$("fcEditorTitle").textContent="Bearbeiten: "+set.title;$("fcEditorPanel").hidden=false;
+ await fcLoadCards(account);
+ if(fcSameAccount(account)&&view===fcViewRequest&&!$("flashcards").hidden&&!$("fcEditorPanel").hidden)
+  $("fcEditorPanel").scrollIntoView({behavior:gcScrollBehavior(),block:"start"});
 }
-async function fcLoadCards(){
- if(!fcCurrentSet)return;
- const {data,error}=await _supabase.from("flashcards").select("*").eq("set_id",fcCurrentSet.id).order("created_at");
+async function fcLoadCards(account){
+ if(!fcCurrentSet||!fcSameAccount(account)||$("fcEditorPanel").hidden)return;
+ const view=fcViewRequest,request=++fcCardsRequest,id=fcCurrentSet.id;
+ const {data,error}=await _supabase.from("flashcards").select("*").eq("set_id",id).order("created_at");
+ if(!fcSameAccount(account)||view!==fcViewRequest||request!==fcCardsRequest||fcCurrentSet?.id!==id)return;
  if(error)return notify("Karten konnten nicht geladen werden: "+error.message);
  fcCards=data||[];
  $("fcCardsList").innerHTML=fcCards.map((c,i)=>`<div class="signal-card"><strong>${i+1}. ${fcEsc(c.question)}</strong><p>${fcEsc(c.answer)}</p>${c.image_url?`<img src="${fcEsc(c.image_url)}" alt="Kartenbild" style="max-width:100%;max-height:130px">`:""}<button class="danger fc-delete-card" data-id="${c.id}">Karte löschen</button></div>`).join("")||'<p class="muted">Noch keine Karten in diesem Satz.</p>';
 }
-async function fcAddCard(){
- if(!fcCurrentSet)return;
+async function fcAddCard(account){
+ if(!fcCurrentSet||$("fcEditorPanel").hidden)return;
+ const view=fcViewRequest,id=fcCurrentSet.id;
  const question=$("fcQuestion").value.trim(),answer=$("fcAnswer").value.trim(),image_url=$("fcImageUrl").value.trim();
  if(!question||!answer)return notify("Bitte Vorder- und Rückseite ausfüllen.");
  if(image_url&&!/^https:\/\//i.test(image_url))return notify("Bitte eine sichere HTTPS-Bildadresse verwenden.");
- const {error}=await _supabase.from("flashcards").insert({set_id:fcCurrentSet.id,user_id:currentUser.id,question,answer,image_url:image_url||null});
+ const {error}=await _supabase.from("flashcards").insert({set_id:id,user_id:account.id,question,answer,image_url:image_url||null});
+ if(!fcSameAccount(account)||view!==fcViewRequest||fcCurrentSet?.id!==id)return;
  if(error)return notify("Karte konnte nicht gespeichert werden: "+error.message);
- $("fcQuestion").value="";$("fcAnswer").value="";$("fcImageUrl").value="";await fcLoadCards();notify("Karte gespeichert.");
+ $("fcQuestion").value="";$("fcAnswer").value="";$("fcImageUrl").value="";
+ await fcLoadCards(account);
+ if(fcSameAccount(account)&&view===fcViewRequest)notify("Karte gespeichert.");
 }
-async function fcStartStudy(id){
+async function fcStartStudy(id,account){
  const set=fcSets.find(x=>String(x.id)===String(id));if(!set)return;
+ const view=++fcViewRequest;
  const {data,error}=await _supabase.from("flashcards").select("*").eq("set_id",id).order("created_at");
+ if(!fcSameAccount(account)||view!==fcViewRequest||$("flashcards").hidden)return;
  if(error)return notify("Lernen konnte nicht gestartet werden: "+error.message);
  if(!data?.length)return notify("Dieser Kartensatz enthält noch keine Karten.");
- fcCurrentSet=set;fcStudyCards=data;fcStudyIndex=0;fcRevealed=false;
+ fcClearView();
+ fcCurrentSet=set;fcStudyCards=data;
  $("fcEditorPanel").hidden=true;$("fcStudyPanel").hidden=false;
  $("fcStudyTitle").textContent=set.title;
  document.body.classList.add("fc-studying");
@@ -5361,47 +5417,85 @@ function fcRenderStudy(){
  $("fcFlip").hidden=false;
  const c=fcStudyCards[fcStudyIndex];$("fcStudyFace").textContent=fcRevealed?c.answer:c.question;$("fcStudyImage").src=fcRevealed?(c.image_url||""):"";$("fcStudyImage").hidden=!(fcRevealed&&c.image_url);$("fcStudyHint").textContent=fcRevealed?"Rückseite / Antwort":"Vorderseite / Frage – zum Umdrehen tippen";$("fcStudyProgress").textContent=`Karte ${fcStudyIndex+1} von ${fcStudyCards.length}`;$("fcFlip").textContent=fcRevealed?"Frage anzeigen":"Antwort aufdecken";$("fcAgain").hidden=!fcRevealed;$("fcKnown").hidden=!fcRevealed;
 }
-function fcFlip(){fcRevealed=!fcRevealed;fcRenderStudy();}
+function fcFlip(){if($("fcStudyPanel").hidden||!fcStudyCards[fcStudyIndex])return;fcRevealed=!fcRevealed;fcRenderStudy();}
 async function fcRate(known){
+ const account=fcCaptureAccount(),view=fcViewRequest,index=fcStudyIndex,c=fcStudyCards[index];
+ if(!account||!c||$("fcStudyPanel").hidden)return;
  if(!fcRevealed)return notify("Decke zuerst die Antwort auf.");
- const c=fcStudyCards[fcStudyIndex];
- const {data:old,error:readError}=await _supabase.from("flashcard_progress").select("known_count,again_count").eq("user_id",currentUser.id).eq("card_id",c.id).maybeSingle();
+ const valid=()=>fcSameAccount(account)&&view===fcViewRequest&&index===fcStudyIndex;
+ const {data:old,error:readError}=await _supabase.from("flashcard_progress").select("known_count,again_count").eq("user_id",account.id).eq("card_id",c.id).maybeSingle();
+ if(!valid())return;
  if(readError)return notify("Lernfortschritt konnte nicht gespeichert werden: "+readError.message);
- const row={user_id:currentUser.id,card_id:c.id,known_count:(old?.known_count||0)+(known?1:0),again_count:(old?.again_count||0)+(known?0:1),last_seen_at:new Date().toISOString()};
+ const row={user_id:account.id,card_id:c.id,known_count:(old?.known_count||0)+(known?1:0),again_count:(old?.again_count||0)+(known?0:1),last_seen_at:new Date().toISOString()};
  const {error}=await _supabase.from("flashcard_progress").upsert(row,{onConflict:"user_id,card_id"});
+ if(!valid())return;
  if(error)return notify("Lernfortschritt konnte nicht gespeichert werden: "+error.message);
  if(!known)fcStudyCards.push(c);fcStudyIndex++;fcRevealed=false;fcRenderStudy();
 }
-async function fcShare(id){
+async function fcShare(id,account){
  const set=fcSets.find(x=>String(x.id)===String(id));if(!set)return;
  const email=prompt("An welche E-Mail-Adresse soll der Kartensatz geteilt werden?");if(email===null)return;
  const recipient_email=email.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient_email))return notify("Bitte eine gültige E-Mail-Adresse eingeben.");
- const {data:cards,error:cardsError}=await _supabase.from("flashcards").select("question,answer,image_url").eq("set_id",id).order("created_at");if(cardsError)return notify(cardsError.message);if(!cards?.length)return notify("Ein leerer Kartensatz kann nicht geteilt werden.");
- const {error}=await _supabase.from("shared_flashcard_sets").insert({sender_id:currentUser.id,sender_email:currentUser.email.toLowerCase(),recipient_email,set_data:{title:set.title,description:set.description||"",cards}});
+ const {data:cards,error:cardsError}=await _supabase.from("flashcards").select("question,answer,image_url").eq("set_id",id).order("created_at");
+ if(!fcSameAccount(account))return;
+ if(cardsError)return notify(cardsError.message);if(!cards?.length)return notify("Ein leerer Kartensatz kann nicht geteilt werden.");
+ const {error}=await _supabase.from("shared_flashcard_sets").insert({sender_id:account.id,sender_email:account.email,recipient_email,set_data:{title:set.title,description:set.description||"",cards}});
+ if(!fcSameAccount(account))return;
  if(error)return notify("Teilen fehlgeschlagen: "+error.message);notify("Kartensatz wurde per E-Mail-Adresse freigegeben.");
 }
-async function fcAccept(id){
- const {data:share,error}=await _supabase.from("shared_flashcard_sets").select("*").eq("id",id).eq("recipient_email",currentUser.email.toLowerCase()).eq("status","pending").single();if(error)return notify("Freigabe nicht gefunden: "+error.message);
- const payload=share.set_data;if(!payload||!Array.isArray(payload.cards))return notify("Der geteilte Kartensatz ist beschädigt.");
- const {data:set,error:setError}=await _supabase.from("flashcard_sets").insert({user_id:currentUser.id,title:payload.title||"Geteilter Kartensatz",description:payload.description||""}).select().single();if(setError)return notify(setError.message);
- const rows=payload.cards.map(c=>({set_id:set.id,user_id:currentUser.id,question:c.question,answer:c.answer,image_url:c.image_url||null}));
- const {error:insertError}=await _supabase.from("flashcards").insert(rows);if(insertError){await _supabase.from("flashcard_sets").delete().eq("id",set.id);return notify("Karten konnten nicht übernommen werden: "+insertError.message);}
- const {error:updateError}=await _supabase.from("shared_flashcard_sets").update({status:"accepted"}).eq("id",id).eq("recipient_email",currentUser.email.toLowerCase());if(updateError)return notify("Übernommen, aber Freigabe-Status konnte nicht aktualisiert werden: "+updateError.message);
+async function fcAccept(id,account){
+ const {data:share,error}=await _supabase.from("shared_flashcard_sets").select("*").eq("id",id).eq("recipient_email",account.email).eq("status","pending").single();
+ if(!fcSameAccount(account))return;
+ if(error)return notify("Freigabe nicht gefunden: "+error.message);
+ const payload=share?.set_data;if(!payload||!Array.isArray(payload.cards))return notify("Der geteilte Kartensatz ist beschädigt.");
+ const {data:set,error:setError}=await _supabase.from("flashcard_sets").insert({user_id:account.id,title:payload.title||"Geteilter Kartensatz",description:payload.description||""}).select().single();
+ if(!fcSameAccount(account))return;
+ if(setError)return notify(setError.message);
+ if(!set?.id)return notify("Der Kartensatz konnte nicht übernommen werden.");
+ const rows=payload.cards.map(c=>({set_id:set.id,user_id:account.id,question:c.question,answer:c.answer,image_url:c.image_url||null}));
+ const {error:insertError}=await _supabase.from("flashcards").insert(rows);
+ if(!fcSameAccount(account))return;
+ if(insertError){
+  await _supabase.from("flashcard_sets").delete().eq("id",set.id).eq("user_id",account.id);
+  if(fcSameAccount(account))notify("Karten konnten nicht übernommen werden: "+insertError.message);
+  return;
+ }
+ const {error:updateError}=await _supabase.from("shared_flashcard_sets").update({status:"accepted"}).eq("id",id).eq("recipient_email",account.email);
+ if(!fcSameAccount(account))return;
+ if(updateError)return notify("Übernommen, aber Freigabe-Status konnte nicht aktualisiert werden: "+updateError.message);
  notify("Kartensatz in deine Sammlung übernommen.");await fcLoadAll();
 }
 document.addEventListener("click",async e=>{
- const b=e.target.closest("button");if(!b)return;
+ const b=e.target.closest("#flashcards button");if(!b||$("flashcards").hidden)return;
+ const account=fcCaptureAccount();if(!account)return;
  try{
-  if(b.id==="fcCreateSet")await fcCreateSet();
-  else if(b.id==="fcAddCard")await fcAddCard();
-  else if(b.classList.contains("fc-edit"))await fcOpenEditor(b.dataset.id);
-  else if(b.classList.contains("fc-study"))await fcStartStudy(b.dataset.id);
-  else if(b.classList.contains("fc-share"))await fcShare(b.dataset.id);
-  else if(b.classList.contains("fc-delete-card")){if(confirm("Karte wirklich löschen?")){const {error}=await _supabase.from("flashcards").delete().eq("id",b.dataset.id).eq("user_id",currentUser.id);if(error)throw error;await fcLoadCards();}}
-  else if(b.classList.contains("fc-delete-set")){if(confirm("Kartensatz und alle Karten wirklich löschen?")){const {error}=await _supabase.from("flashcard_sets").delete().eq("id",b.dataset.id).eq("user_id",currentUser.id);if(error)throw error;$("fcEditorPanel").hidden=true;await fcLoadAll();}}
-  else if(b.classList.contains("fc-accept"))await fcAccept(b.dataset.id);
-  else if(b.classList.contains("fc-dismiss")){const {error}=await _supabase.from("shared_flashcard_sets").delete().eq("id",b.dataset.id).eq("recipient_email",currentUser.email.toLowerCase());if(error)throw error;await fcLoadAll();}
- }catch(err){notify("Aktion fehlgeschlagen: "+err.message);}
+  if(b.id==="fcCreateSet")await fcCreateSet(account);
+  else if(b.id==="fcAddCard")await fcAddCard(account);
+  else if(b.classList.contains("fc-edit"))await fcOpenEditor(b.dataset.id,account);
+  else if(b.classList.contains("fc-study"))await fcStartStudy(b.dataset.id,account);
+  else if(b.classList.contains("fc-share"))await fcShare(b.dataset.id,account);
+  else if(b.classList.contains("fc-delete-card")){
+   const view=fcViewRequest;
+   if(!confirm("Karte wirklich löschen?")||!fcSameAccount(account))return;
+   const {error}=await _supabase.from("flashcards").delete().eq("id",b.dataset.id).eq("user_id",account.id);
+   if(!fcSameAccount(account)||view!==fcViewRequest)return;
+   if(error)throw error;
+   await fcLoadCards(account);
+  }else if(b.classList.contains("fc-delete-set")){
+   if(!confirm("Kartensatz und alle Karten wirklich löschen?")||!fcSameAccount(account))return;
+   const {error}=await _supabase.from("flashcard_sets").delete().eq("id",b.dataset.id).eq("user_id",account.id);
+   if(!fcSameAccount(account))return;
+   if(error)throw error;
+   if(String(fcCurrentSet?.id)===b.dataset.id)fcClearView();
+   await fcLoadAll();
+  }else if(b.classList.contains("fc-accept"))await fcAccept(b.dataset.id,account);
+  else if(b.classList.contains("fc-dismiss")){
+   const {error}=await _supabase.from("shared_flashcard_sets").delete().eq("id",b.dataset.id).eq("recipient_email",account.email);
+   if(!fcSameAccount(account))return;
+   if(error)throw error;
+   await fcLoadAll();
+  }
+ }catch(err){if(fcSameAccount(account))notify("Aktion fehlgeschlagen: "+err.message);}
 });
 $("fcFlip").addEventListener("click",fcFlip);
 $("fcStudyCard").addEventListener("click",fcFlip);
@@ -5410,15 +5504,14 @@ $("fcAgain").addEventListener("click",()=>fcRate(false));
 $("fcKnown").addEventListener("click",()=>fcRate(true));
   $("fcStopStudy").addEventListener("click",fcStopStudySession);
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("fc-studying"))fcStopStudySession();});
-$("fcCancelEdit").addEventListener("click",()=>{$("fcEditorPanel").hidden=true;});
+$("fcCancelEdit").addEventListener("click",()=>{++fcViewRequest;++fcCardsRequest;$("fcEditorPanel").hidden=true;});
 
 
 function fcStopStudySession(){
-    document.body.classList.remove("fc-studying");
-    $("fcStudyPanel").hidden=true;
-    $("fcEditorPanel").hidden=true;
-    if(fcCurrentSet){
-      const editButton=document.querySelector(`.fc-edit[data-id="${CSS.escape(String(fcCurrentSet.id))}"]`);
+    const setId=fcCurrentSet?.id;
+    fcClearView();
+    if(setId){
+      const editButton=document.querySelector(`.fc-edit[data-id="${CSS.escape(String(setId))}"]`);
       if(editButton)editButton.closest(".gc-fc-set-card")?.scrollIntoView({behavior:gcScrollBehavior(),block:"center"});
     }
   }
