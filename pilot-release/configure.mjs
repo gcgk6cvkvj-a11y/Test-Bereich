@@ -12,10 +12,19 @@ function exactOrigin(raw, label) {
  if (u.protocol!=='https:' || u.origin!==raw || u.port || !u.hostname.includes('.')) throw new Error(label+' must be an exact HTTPS origin, without a trailing slash.');
  return u;
 }
+const forbidden = hostname => /(^|\.)(gleiscampus\.de|github\.io)$/.test(hostname) ||
+ /^(ssvlryttjoeywtzzhnrw|iefvluyvbiusrbccoaju|qfitlansvvbspwutcjgh)\.supabase\.co$/.test(hostname);
+const dnsName = name => /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(name);
 const site = exactOrigin(process.env.GC_PILOT_ORIGIN, 'GC_PILOT_ORIGIN');
-if (/(^|\.)(gleiscampus\.de|github\.io)$/.test(site.hostname)) throw new Error('Use an independent pilot hostname outside the production domain and GitHub Pages.');
+if (!dnsName(site.hostname) || forbidden(site.hostname) || /(^|\.)supabase\.co$/.test(site.hostname)) throw new Error('Use an independent pilot hostname outside existing projects and GitHub Pages.');
 const backend = exactOrigin(process.env.GC_PILOT_SUPABASE_URL, 'GC_PILOT_SUPABASE_URL');
-if (!/^[a-z0-9]{20}\.supabase\.co$/.test(backend.hostname) || /^(ssvlryttjoeywtzzhnrw|iefvluyvbiusrbccoaju)\./.test(backend.hostname)) throw new Error('A fresh, dedicated pilot project is required; production/Backup are prohibited.');
+const backendMode = process.env.GC_PILOT_BACKEND_MODE || 'managed';
+if (!dnsName(backend.hostname) || forbidden(backend.hostname) || backend.origin===site.origin) throw new Error('The pilot needs a separate and freshly initialized API hostname.');
+if (backendMode==='managed') {
+ if (!/^[a-z0-9]{20}\.supabase\.co$/.test(backend.hostname)) throw new Error('Use a dedicated managed pilot project.');
+} else if (backendMode==='self-hosted') {
+ if (/(^|\.)supabase\.co$/.test(backend.hostname)) throw new Error('Use the separate self-hosted pilot API hostname, not a managed Supabase project.');
+} else throw new Error('Choose a supported backend mode: managed or self-hosted.');
 const key = process.env.GC_PILOT_PUBLISHABLE_KEY || '';
 if (!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) throw new Error('Only the new project’s publishable key is allowed.');
 function legalPath(raw,label){
@@ -37,7 +46,7 @@ if(!imprint.trim() || !privacy.trim()) throw new Error('Approved legal files mus
 const rendered=index.replace("connect-src 'none'",'connect-src '+backend.origin)
  .replace('</footer>',` · <a href="${imprintPath}">Impressum</a> · <a href="${privacyPath}">Datenschutz</a></footer>`);
 if(rendered===index || !rendered.includes('connect-src '+backend.origin)) throw new Error('Build failed to pin the API origin.');
-const config={siteOrigin:site.origin,supabaseUrl:backend.origin,publishableKey:key};
+const config={siteOrigin:site.origin,supabaseUrl:backend.origin,publishableKey:key,backendMode};
 const headers=`/*
   Content-Security-Policy: frame-ancestors 'none'
   Referrer-Policy: no-referrer

@@ -230,10 +230,23 @@ async function exportSchool(s,b){
   }
  }catch(e){if(schoolId===s.id)msg(e.message,true);}finally{b.disabled=false;}
 }
+function configAllowed(config){
+ try{
+  if(!config || location.origin!==config.siteOrigin || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(config.publishableKey))return false;
+  const site=new URL(config.siteOrigin), api=new URL(config.supabaseUrl);
+  const dns=name=>/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(name);
+  const forbidden=name=>/(^|\.)(gleiscampus\.de|github\.io)$/.test(name) ||
+     /^(ssvlryttjoeywtzzhnrw|iefvluyvbiusrbccoaju|qfitlansvvbspwutcjgh)\.supabase\.co$/.test(name);
+  if([site,api].some(u=>u.protocol!=="https:"||u.port||!dns(u.hostname)||forbidden(u.hostname))
+     ||api.origin!==config.supabaseUrl||api.origin===site.origin||/(^|\.)supabase\.co$/.test(site.hostname))return false;
+  const mode=config.backendMode??"managed";
+  if(mode==="managed")return /^[a-z0-9]{20}\.supabase\.co$/.test(api.hostname);
+  return mode==="self-hosted"&&!/(^|\.)supabase\.co$/.test(api.hostname);
+ }catch{return false;}
+}
 (async()=>{
  const config=globalThis.GLEIS_CAMPUS_PILOT_CONFIG;
- if(!config || location.origin!==config.siteOrigin || !/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(config.supabaseUrl) || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(config.publishableKey) ||
-    /ssvlryttjoeywtzzhnrw|iefvluyvbiusrbccoaju/.test(config.supabaseUrl) || /(^|\.)(gleiscampus\.de|github\.io)$/.test(location.hostname)){
+ if(!configAllowed(config)){
    msg('Diese Pilotumgebung ist noch nicht freigegeben.',true);app.replaceChildren();return;
  }
  if(!window.supabase?.createClient){msg('Die Anmeldung konnte nicht geladen werden. Bitte lade die Seite neu.',true);app.replaceChildren();return;}

@@ -54,7 +54,36 @@ function simulate(config,host=site){
   {...allow,GC_PILOT_ORIGIN:"https://x.github.io"},
   {...allow,GC_PILOT_ORIGIN:"https://gleiscampus.de"},
   {...allow,GC_PILOT_PRIVACY_PATH:"//wrong.invalid/datenschutz.html"}]) await assert.rejects(build(env));
+ const self="https://api.pilot-separated.invalid";
+ const selfenv={...allow,GC_PILOT_BACKEND_MODE:"self-hosted",GC_PILOT_SUPABASE_URL:self};
+ const selfbuild=await build(selfenv);
+ assert.match(selfbuild["/new-out/index.html"],/connect-src https:\/\/api\.pilot-separated\.invalid/);
+ assert.match(selfbuild["/new-out/pilot-config.js"],/"backendMode":"self-hosted"/);
+ for(const env of [
+  {...selfenv,GC_PILOT_SUPABASE_URL:"https://qfitlansvvbspwutcjgh.supabase.co"},
+  {...selfenv,GC_PILOT_SUPABASE_URL:"https://api.gleiscampus.de"},
+  {...selfenv,GC_PILOT_SUPABASE_URL:site},
+  {...selfenv,GC_PILOT_SUPABASE_URL:"https://127.0.0.1"},
+  {...selfenv,GC_PILOT_SUPABASE_URL:self+"/rest/v1"},
+  {...selfenv,GC_PILOT_SUPABASE_URL:self+":9443"},
+  {...selfenv,GC_PILOT_BACKEND_MODE:"invalid"},
+  {...allow,GC_PILOT_SUPABASE_URL:self}
+ ]) await assert.rejects(build(env));
  const cfg={siteOrigin:site,supabaseUrl:allow.GC_PILOT_SUPABASE_URL,publishableKey:allow.GC_PILOT_PUBLISHABLE_KEY};
+ const selfcfg={...cfg,supabaseUrl:self,backendMode:"self-hosted"};
+ const selfRuntime=simulate(selfcfg);await selfRuntime.pause();
+ assert.deepEqual(selfRuntime.calls[0],["client",self]);
+ for(const x of [
+  {...selfcfg,supabaseUrl:"https://qfitlansvvbspwutcjgh.supabase.co"},
+  {...selfcfg,supabaseUrl:"https://api.gleiscampus.de"},
+  {...selfcfg,supabaseUrl:site},
+  {...selfcfg,supabaseUrl:"https://127.0.0.1"},
+  {...selfcfg,supabaseUrl:self+"/rest/v1"},
+  {...selfcfg,backendMode:"invalid"}
+ ]) {
+  const blocked=simulate(x);await blocked.pause();
+  assert.equal(blocked.calls.length,0);
+ }
  for(const [x,origin] of [[null,site],[cfg,"https://wrong.test-host.de"],[{...cfg,supabaseUrl:"https://iefvluyvbiusrbccoaju.supabase.co"},site]]){
   const sim=simulate(x,origin);await sim.pause();assert.equal(sim.calls.length,0);assert.match(sim.status.textContent,/nicht freigegeben/);
  }

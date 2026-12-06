@@ -2,10 +2,27 @@
 
 **Status:** Das ist ein getrenntes Release-Paket, kein aktiver Pilot. Aktive Bestandsprojekte und produktive Website bleiben unverändert. Dieses Verzeichnis enthält keine Konten, Bestandsdaten, API-Schlüssel, Zugangsdaten oder Freigabe zur Einladung. Die ungebaute Website ist absichtlich gesperrt. Die öffentliche Ausbilder-Demo im Test-Bereich ist weiterhin ausschließlich für fiktive Beispiele bestimmt.
 
+## Schnellstart: interner Probelauf ohne drittes Projekt
+
+```sh
+node tests/ui-operators.cjs
+# Der zweite Test braucht eine lokal bereits installierte PGlite-Version.
+node tests/run-local-sql.mjs /pfad/zu/pglite/dist/index.js
+```
+
+Der zweite Test lädt die echte Pilot-Migration und ausschließlich fiktive Rollen in einen neuen In-Memory-Datenspeicher. Er prüft zwei Schulen, rollenabhängigen Zugriff, Zuweisung und Abgabe, privates Feedback, Anhänge, Export sowie das isolierte Löschen von Testdaten. Beide Tests brauchen keine Zugangsdaten und öffnen keine Verbindung zu GleisCampus, Backup oder echten Postfächern. Sie ersetzen weder einen vollständigen Supabase-Auth-Test noch die Abnahme auf einem echten iPhone.
+
+## Wahl der getrennten Umgebung
+
+- **Managed (Standard):** ein frisches, ausschließlich für den Pilot genutztes Supabase-Projekt. Die zwei aktuellen Free-Projekte werden nicht angefasst; ein zusätzliches verwaltetes Projekt wäre eine getrennte Entscheidung.
+- **Self-hosted:** eine neue, eigenständige Supabase-Instanz auf einem dafür geeigneten, autorisierten Server, sofern vorhandene Infrastruktur, Verantwortliche, Wartung und Wiederherstellung geklärt sind. Eine getrennte Pilot-Domain und eine eigene HTTPS-API-Domain verwenden. Setze beim Build `GC_PILOT_BACKEND_MODE=self-hosted`; die Instanz muss einen eigenen aktuellen öffentlichen `sb_publishable_`-Schlüssel bereitstellen. API-Adresse und Browser-Origin sind fest gebunden. Die App akzeptiert weder bekannte Bestandsprojekte noch einen Fallback darauf. Diese Option ändert keinen Tarif und beschafft keinen Server. Selbsthosting trägt eigene Verantwortung für Updates, TLS, Daten-Region, Mail, Backups, Überwachung und Vorfälle. [Supabase-Selbsthosting](https://supabase.com/docs/guides/self-hosting) · [Self-hosted API-Schlüssel](https://supabase.com/docs/guides/self-hosting/self-hosted-auth-keys).
+
+Für einen Versuch ohne geeigneten Server zuerst lokal mit fiktiven Konten und Mailpit abnehmen, ohne echtes Material oder Lernende. Für den eigentlichen Feldtest: eine Schule, ein Kurs, befristet kostenlos, kein automatisches Abo; Schule und echte Teilnahme erst nach technischer und organisatorischer Freigabe. Gemeinsamen Login zur bestehenden Seite nicht als Voraussetzung behandeln.
+
 ## 1. Vor dem Aufbau
 
-- Ein **neues, leeres** Supabase-Projekt ausschließlich für den Pilot mit eigener Auth, Datenbank und API-Schlüsseln. Keine Kopie von Gleis Campus oder Backup. Nicht eines der beiden aktiven Projekte anhalten, umwidmen oder in einen anderen Tarif verschieben.
-- Im aktuellen Gratis-Setup mit zwei belegten Projektplätzen kann als Folge noch kein weiteres verwaltetes Projekt bereitgestellt werden. Diese Anleitung ist für später; keine zusätzlichen Kosten oder Einladungen durch dieses Paket.
+- Eine **neue, leere** Supabase-Umgebung ausschließlich für den Pilot mit eigener Auth, Datenbank und API-Schlüsseln. Keine Kopie von Gleis Campus oder Backup. Nicht eines der beiden aktiven Projekte anhalten, umwidmen oder in einen anderen Tarif verschieben.
+- Im aktuellen Gratis-Setup sind beide verwalteten Projektplätze belegt. Dieses Paket startet keine Instanz, verursacht keine zusätzlichen Kosten und versendet keine Einladungen.
 - Eigenes Hosting/HTTPS-Ursprung für den Pilot, nicht die vorhandene App-Origin und nicht GitHub Pages für echten Pilotbetrieb. Code kann auf GitHub bleiben. Reale Pilotdaten gehören weder in Git noch in GitHub Pages oder den Test-Bereich.
 - Vertragspartner, für den Einsatz gültige [Auftragsverarbeitung](https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX%3A32016R0679#art_28), Anbieter, Region/Transfers, konkrete Löschfristen, Aufbewahrung von Backups, Sicherheitsmaßnahmen, geprüfte Anbieterkennzeichnung und Datenschutzerklärung klären. Vor Freigabe keine echten Lernendendaten übernehmen.
 - Operator prüft mit getrennter Admin-Anmeldung den neuen Projekt-Ref, leeren Datenbestand und die Domain. MFA für den Betreiberzugang; Projekt-Admin-Schlüssel ausschließlich im Dashboard oder einem autorisierten, vertrauenswürdigen Server, niemals im Browser, Git oder in E-Mail.
