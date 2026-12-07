@@ -2751,6 +2751,7 @@ function gcRenderSignedOut(message="Erfolgreich abgemeldet."){
     activityInterval=null;
   }
 
+  baCloseCourseFile();
   currentUser=null;gcSetProgressOwner(null);gcAccountIsAdmin=false;userRole="user";renderRoleTutorial();
   if(friendRefreshTimer){clearInterval(friendRefreshTimer);friendRefreshTimer=null;}
   confirmedFriendEmails=[];
@@ -4231,6 +4232,7 @@ function gcTrainerFileContext(){
   return view&&gcCourseRequestIsCurrent(view.dataset.courseId,view.dataset.userId,Number(view.dataset.generation))?view:null;
 }
 async function openCourse(courseId,origin=null){
+  baCloseCourseFile();
   const generation=++gcCourseOpenGeneration,userId=currentUser?.id;
   gcSetCourseReturn(courseId,origin);
   $("baExtras")?.remove();
@@ -4491,9 +4493,47 @@ async function baOpenHomeworkEditor(courseId){
     box.querySelectorAll("input").forEach(cb=>{cb.disabled=!showing;});
   }));
 }
+let baFileRequest=0;
+function baCloseCourseFile(){
+ ++baFileRequest;
+ const dialog=$("baCourseFileDialog");
+ if(dialog){if(dialog.open)dialog.close();dialog.remove();}
+}
 async function baOpenFile(row){
- if(row.storage_path){const {data,error}=await _supabase.storage.from(BA_BUCKET).createSignedUrl(row.storage_path,90);if(error)throw error;window.open(data.signedUrl,"_blank","noopener");}
- else if(row.file_data){if(/^data:|^https?:/i.test(row.file_data))window.open(row.file_data,"_blank","noopener");else alert("Altes Dateiformat kann hier nicht geöffnet werden.");}
+ if(!row)throw Error("Datei nicht gefunden. Bitte öffne den Kurs erneut.");
+ if(!row.storage_path){
+   if(row.file_data){if(/^data:|^https?:/i.test(row.file_data))window.open(row.file_data,"_blank","noopener");else alert("Altes Dateiformat kann hier nicht geöffnet werden.");}
+   return;
+ }
+ baCloseCourseFile();
+ const request=baFileRequest,userId=currentUser?.id,courseId=activeCourseId,started=Date.now();
+ if(!userId||!courseId)return;
+ const stillCurrent=()=>baFileRequest===request&&currentUser?.id===userId&&activeCourseId===courseId&&!$("courseDetail").hidden;
+ const {data,error}=await _supabase.storage.from(BA_BUCKET).createSignedUrl(row.storage_path,90);
+ if(!stillCurrent())return;
+ if(error||!data?.signedUrl)throw Error("Das Dokument konnte nicht geladen werden. Öffne den Kurs erneut und versuch es noch einmal.");
+ if(Date.now()-started>=75000)throw Error("Der Dateilink ist abgelaufen. Bitte tippe die Datei erneut an.");
+ const url=new URL(data.signedUrl);
+ if(url.origin!==new URL(SUPABASE_URL).origin||!url.pathname.startsWith("/storage/v1/object/sign/"+BA_BUCKET+"/"))
+   throw Error("Der Dateilink konnte nicht geöffnet werden.");
+ const dialog=document.createElement("dialog");
+ dialog.id="baCourseFileDialog";
+ dialog.setAttribute("aria-label","Kursdokument öffnen");
+ dialog.style.cssText="width:min(92vw,440px);background:#1b2735;color:#f3f6fa;border:1px solid #48a6ff;border-radius:14px;padding:18px";
+ const heading=document.createElement("h3");heading.textContent="Dokument ist bereit";
+ const link=document.createElement("a");
+ link.href=url.href;link.rel="noreferrer";link.style.color="#a9d8ff";link.textContent="Dokument öffnen";
+ // A regular same-tab link, activated by a second gesture, does not depend on popup permission.
+ link.addEventListener("click",event=>{
+   if(!stillCurrent()||Date.now()-started>=85000){event.preventDefault();baCloseCourseFile();notify("Bitte tippe die Datei erneut an.");}
+ });
+ const close=document.createElement("button");close.type="button";close.textContent="Schließen";
+ close.addEventListener("click",()=>dialog.close());
+ const actions=document.createElement("div");actions.className="actions";actions.append(link,close);
+ dialog.append(heading,actions);
+ const timer=setTimeout(()=>{if(dialog.open)dialog.close();},Math.max(0,85000-(Date.now()-started)));
+ dialog.addEventListener("close",()=>{clearTimeout(timer);link.removeAttribute("href");dialog.remove();},{once:true});
+ document.body.append(dialog);dialog.showModal();link.focus();
 }
 async function baLoadMembers(courseId,wrap,isCurrent){
  const {data,error}=await _supabase.from("course_members").select("*").eq("course_id",courseId);
@@ -5548,6 +5588,7 @@ function fcStopStudySession(){
 
 /* NAVIGATION */
 function showPage(page,{overviewReturn=null}={}){
+  baCloseCourseFile();
   if(page!=="courseDetail"){gcCourseReturn=null;$("baModal")?.remove();}
   if(document.body.classList.contains("fc-studying") && page!=="flashcards")fcStopStudySession();
   ["learningHub","examHub","learn","exam","stats","manage","tutorial","support","inbox","shared","friends","friendChat","studyGroups","groupDetail","courses","courseDetail","flashcards","imprint","accountSettings"].forEach(id=>{
