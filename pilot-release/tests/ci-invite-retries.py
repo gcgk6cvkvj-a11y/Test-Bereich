@@ -1,5 +1,7 @@
 """Two synthetic interruption cases against disposable local Auth and Mailpit."""
 import json
+import os
+import subprocess
 from pathlib import Path
 import re
 import runpy
@@ -55,13 +57,19 @@ def exercise(root, status):
         return auth("/verify", {"type": kind, "email": email, "token": token}, want)
     def seed_membership(uid):
         school_id = str(uuid4())
-        for table, body in [
-            ("schools", {"id": school_id, "title": "Fiktive Pilot-Schule"}),
-            ("memberships", {"school_id": school_id, "user_id": uid, "role": "learner",
-                             "display_label": "Fiktive Person"}),
-        ]:
-            http, _ = ask(api, "/rest/v1/gc_pilot_" + table, "POST", body, service, service)
-            need(http == 201, f"Disposable fixture {table} returned HTTP {http}")
+        need(os.environ.get("GITHUB_ACTIONS") == "true", "Fixture seeding is runner-only")
+        user_id, school_id = str(UUID(uid)), str(UUID(school_id))
+        sql = (
+            "begin; "
+            f"insert into public.gc_pilot_schools (id,title) values ('{school_id}','Fiktive Pilot-Schule'); "
+            f"insert into public.gc_pilot_memberships (school_id,user_id,role,display_label) "
+            f"values ('{school_id}','{user_id}','learner','Fiktive Person'); commit;"
+        )
+        result = subprocess.run(
+            ["docker","exec","-i","supabase_db_gc_pilot_isolated_ci","psql","-X","-U","postgres",
+             "-d","postgres","-v","ON_ERROR_STOP=1"], input=sql.encode(), timeout=12,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        need(result.returncode == 0, "Disposable owner fixture could not be seeded")
         return school_id
     def schools(session):
         http, raw = ask(api, "/rest/v1/gc_pilot_schools?select=id", key=public, bearer=session)
