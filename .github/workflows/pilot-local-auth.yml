@@ -2,7 +2,7 @@ name: Pilot local Auth rehearsal
 on:
   push:
     branches: [pilot-local-auth-ci]
-    paths: ['.github/workflows/pilot-local-auth.yml', 'pilot-release/tests/ci-local-auth/**']
+    paths: ['.github/workflows/pilot-local-auth.yml', 'pilot-release/tests/ci-local-auth/**', 'pilot-release/tests/ci-invite-retries.py']
 permissions:
   contents: read
 jobs:
