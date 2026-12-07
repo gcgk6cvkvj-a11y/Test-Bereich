@@ -23,11 +23,13 @@ try {
   `);
   await db.exec(await readFile(migration, 'utf8'));
   await db.exec(await readFile(fixture, 'utf8'));
+  await db.exec(await readFile(new URL('../supabase/migrations/20261207103000_add_operator_school_overview.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../supabase/tests/operator_school_overview.sql', import.meta.url), 'utf8'));
   const check = await db.query('SELECT count(*)::int AS schools FROM public.gc_pilot_schools');
   const accounts = await db.query('SELECT count(*)::int AS users FROM auth.users');
   assert.equal(check.rows[0].schools, 0, 'fictional schools must be rolled back');
   assert.equal(accounts.rows[0].users, 0, 'fictional accounts must be rolled back');
-  console.log('PASS school isolation and fixture rollback in local PostgreSQL. Auth, e-mail and hosting were not tested.');
+  console.log('PASS school isolation, operator-only aggregate overview and fixture rollback in local PostgreSQL. Auth, e-mail and hosting were not tested.');
 } finally {
   await db.close();
 }

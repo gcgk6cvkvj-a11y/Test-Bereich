@@ -1,0 +1,7 @@
+# Betreiber-Schulübersicht (Pilot)
+
+Nach Freigabe und Einrichtung ausschließlich in der separaten Pilotumgebung verfügbar. Über `/?ansicht=schuluebersicht` mit einem persönlichen Betreiberkonto anmelden. Ein vorhandener Schul-Admin-Zugang ist keine Betreiberfreigabe. Der Betreiber wird von einer autorisierten Person nach Prüfung des Zielprojekts und der exakten Auth-ID in der privaten Betreiberliste freigeschaltet. Für den ersten Test ein getrenntes Konto ohne Schulmitgliedschaften verwenden, mit mehrstufiger Anmeldung nach der vorgesehenen Betriebsfreigabe.
+
+Pro Schule sichtbar: Schulname, Zahl der Kurse, Datum der letzten Zuweisung, Abgabe oder Rückmeldung und der Status der letzten 14 Kalendertage (Europe/Berlin, inklusive heute). Die Ansicht unterscheidet erstmalig eingerichtet, kürzlich aktiv und früher aktiv. Öffnen der App oder Login ist keine Aktivität; Signaltraining ist in diesem Pilot keinen Schulen zugeordnet und zählt nicht. Keine Schülerdaten, Antworten, Anhänge oder Kommentare. Kein neues Login-/Klick-Tracking.
+
+Abnahme auf dem freigegebenen Host: Mit fiktiven Schulen einen frischen und einen älteren Vorgang prüfen; für die dritte Schule keine Lernaktivität erzeugen. Schulkonto darf die Übersicht nicht sehen. Betreiberkonto ohne Schulrolle darf über die normalen Ansichten keine Schulunterlagen sehen. Entzug der Betreiberfreigabe muss auf erneutes Laden wirken; bei Ende des Zugangs auch die Sitzung beenden. Im jetzigen Stand gab es nur lokale Datenbank- und Browserchecks.

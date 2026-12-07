@@ -15,7 +15,7 @@ JS = r"""
  const a='school-a', b='school-b', course='course-a', task='task-a';
  const trainer={id:'trainer-a'}, learner={id:'learner-a'}, peer={id:'learner-b'};
  const invitedMail='invited@pilot.invalid', invited={id:'invited'}, initialPass='demo-initial-only', resetPass='demo-recovery-only';
- const byLogin={'trainer@pilot.invalid':trainer,'learner@pilot.invalid':learner,'peer@pilot.invalid':peer};
+ const byLogin={'operator@pilot.invalid':{id:'owner'},'trainer@pilot.invalid':trainer,'learner@pilot.invalid':learner,'peer@pilot.invalid':peer};
  let invitedPass=localStorage.getItem('mock-pass')||'', recoveryRequested=false;
  let inviteUsed=localStorage.getItem('mock-invited')==='yes', recoveryUsed=localStorage.getItem('mock-reset')==='yes';
  const schools=[{id:a,title:'Fiktive Schule A'},{id:b,title:'Fiktive Schule B'}];
@@ -80,6 +80,15 @@ JS = r"""
    },
    async signOut(){useSession(null);onAuth('SIGNED_OUT');return result(null);}
   },async rpc(name,p){
+   if(name==='gc_pilot_operator_school_overview'){
+    if(session?.user.id!=='owner')return {data:null,error:{code:'42501'}};
+    return result([
+     {title:'Fiktive Schule A', courses:2, active_recently:true,last_day:'2026-12-07'},
+     {title:'Fiktive Schule B', courses:1, active_recently:false,last_day:'2026-11-02'},
+     {title:'Fiktive Schule C', courses:0, active_recently:false,last_day:null}
+    ]);
+   }
+
    if(name!=='gc_pilot_submit'||session?.user.id!==learner.id||p.p_school!==a||p.p_assignment!==task)return {error:true};
    submissions.push({id:'s'+submissions.length,assignment_id:task,course_id:course,
      learner_id:learner.id,school_id:a,response:p.p_response,created_at:'2026-01-02T00:00:00Z'});
@@ -125,7 +134,8 @@ def main():
             pw_pass = page.get_by_label("Passwort", exact=True)
             pw_pass.fill("only-fake-pilot-pass")
             pw_pass.press("Enter")
-            expect(page.get_by_role("heading",name="Meine Schule")).to_be_visible()
+            if "ansicht=schuluebersicht" not in page.url:
+                expect(page.get_by_role("heading",name="Meine Schule")).to_be_visible()
 
         def logout():
             page.get_by_role("button",name="Abmelden").click()
@@ -226,8 +236,26 @@ def main():
         page.get_by_role("button",name="Antwort abgeben").click()
         expect(page.get_by_text("Fiktive Fundstelle plus Stand.",exact=True)).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+        logout()
+        page.goto(base+'/?ansicht=schuluebersicht')
+        login("learner")
+        expect(page.get_by_role("heading",name="Keine Betreiberfreigabe")).to_be_visible()
+        expect(page.get_by_role("heading",name="Fiktive Schule B")).to_have_count(0)
+        logout()
+        login("operator")
+        expect(page.get_by_role("heading",name="Schulübersicht")).to_be_visible()
+        expect(page.get_by_text("Aktiv in den letzten 14 Tagen",exact=True)).to_be_visible()
+        expect(page.get_by_text("Seit 14 Tagen nicht aktiv",exact=True)).to_be_visible()
+        expect(page.get_by_text("Noch keine Lernaktivität",exact=True)).to_be_visible()
+        expect(page.get_by_text("Letzte Lernaktivität: 07.12.2026")).to_be_visible()
+        expect(page.get_by_text("Bitte ergänze den Stand.",exact=True)).to_have_count(0)
+        page.get_by_role("button",name="Übersicht aktualisieren").click()
+        expect(page.get_by_role("heading",name="Fiktive Schule C")).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+        logout()
+        expect(page.get_by_role("heading",name="Fiktive Schule C")).to_have_count(0)
         assert not errors, errors
-        print("PASS standalone iPhone emulation: invite and recovery forms, sign-in, submission, private revision, school switch and resubmission. Mock backend only.")
+        print("PASS standalone iPhone emulation: invite and recovery forms, sign-in, submission, private revision, school switch, resubmission and operator-view access/scope. Mock backend only.")
         browser.close()
 
 

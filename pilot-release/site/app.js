@@ -4,6 +4,7 @@ const app=document.querySelector('#app'), status=document.querySelector('#status
 const table=n=>'gc_pilot_'+n;
 let d, user=null, schoolId=null, generation=0, loading=false;
 const passwordStepKey='gc-pilot-password-step';
+const operatorMode=new URLSearchParams(location.search).get('ansicht')==='schuluebersicht';
 function passwordSessionId(session){
  // UI continuity only. Supabase authorizes password updates on the server.
  try{
@@ -59,10 +60,10 @@ async function need(result,note='Daten konnten nicht geladen werden.'){
 function toggleBusy(v){app.setAttribute('aria-busy',String(v));loading=v;}
 function authView(){
  schoolId=null;user=null;++generation;toggleBusy(false);
- app.replaceChildren(section('Anmelden',p('Benutze dein persönliches Schulkonto. Eine öffentliche Registrierung gibt es nicht.','muted'),
+ app.replaceChildren(section('Anmelden',p(operatorMode?'Melde dich mit deinem persönlichen Betreiberkonto an.':'Benutze dein persönliches Schulkonto. Eine öffentliche Registrierung gibt es nicht.','muted'),
  form('Anmelden',[field('E-Mail-Adresse','email','input',{type:'email',autocomplete:'username',required:true}),field('Passwort','password','input',{type:'password',autocomplete:'current-password',required:true})],async f=>{
   const result=await d.auth.signInWithPassword({email:String(f.get('email')).trim(),password:String(f.get('password'))});
-  if(result.error||!result.data.user)throw new Error('Anmeldung fehlgeschlagen. Prüfe E-Mail und Passwort deines Schulkontos.');
+  if(result.error||!result.data.user)throw new Error('Anmeldung fehlgeschlagen. Prüfe E-Mail und Passwort deines Kontos.');
   forgetPasswordStep();user=result.data.user;await home();
  }), switchAuth("Einladungscode eingeben",()=>codeView("invite")), switchAuth("Passwort vergessen?",()=>resetView())));
 }
@@ -117,7 +118,39 @@ function logoutButton(){
   forgetPasswordStep();msg('Abgemeldet.');authView();
  });return b;
 }
+function operatorRefresh(){
+ const b=button('Übersicht aktualisieren','outline');
+ b.addEventListener('click',()=>operatorHome());
+ return b;
+}
+function schoolDay(value){
+ const iso=typeof value==='string' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+ return iso?iso[3]+'.'+iso[2]+'.'+iso[1]:null;
+}
+async function operatorHome(){
+ const ident=++generation; schoolId=null; toggleBusy(true); msg();
+ app.replaceChildren(section('Schulübersicht',p('Übersicht wird geladen …','muted')));
+ try{
+  const {data,error}=await d.rpc('gc_pilot_operator_school_overview');
+  if(ident!==generation)return;
+  if(error?.code==='42501'){
+   app.replaceChildren(section('Keine Betreiberfreigabe',p('Dieses Konto darf keine schulübergreifende Übersicht sehen.','muted'),logoutButton()));
+   return;
+  }
+  if(error||!Array.isArray(data))throw new Error('Die Schulübersicht konnte nicht geladen werden.');
+  const cards=data.map(s=>{
+   const day=schoolDay(s.last_day);
+   return el('article',null,el('h3',null,s.title),
+    el('span',{class:'chip'},s.active_recently===true?'Aktiv in den letzten 14 Tagen':day?'Seit 14 Tagen nicht aktiv':'Noch keine Lernaktivität'),
+    p('Kurse: '+s.courses), p(day?'Letzte Lernaktivität: '+day:'Noch keine Zuweisung, Abgabe oder Rückmeldung.','muted'));
+  });
+  app.replaceChildren(section('Schulübersicht',p('Gezählt werden Aufgabenzuweisungen, Abgaben und Rückmeldungen. Eine Anmeldung allein zählt nicht. Es werden keine Schülernamen, Antworten oder Kommentare angezeigt.','muted'),
+    el('div',{class:'row'},operatorRefresh(),logoutButton()), ...(cards.length?cards:[p('Noch keine Schulen eingerichtet.','muted')])));
+ }catch(e){if(ident===generation){msg(e.message,true);app.replaceChildren(section('Schulübersicht',operatorRefresh(),logoutButton()));}}
+ finally{if(ident===generation)toggleBusy(false);}
+}
 async function home(preferred=null,feedback=''){
+ if(operatorMode)return operatorHome();
  const ident=++generation;msg(feedback);toggleBusy(true);
  app.replaceChildren(p('Schulen werden geladen …','muted'));
  try{
