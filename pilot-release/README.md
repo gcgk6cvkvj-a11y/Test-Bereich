@@ -66,6 +66,12 @@ Für einen Versuch ohne geeigneten Server zuerst lokal mit fiktiven Konten und M
 - Nur Betreiber ordnet unter `gc_pilot_memberships` die exakte Auth-User-ID der exakten Schul-ID zu und setzt nötige Rolle plus sparsame Anzeigenbezeichnung: `school_admin`, `trainer` oder `learner`. Nicht aus dem E-Mail-Domainnamen, Benutzermetadaten oder der allgemeinen Gleis-Campus-Rolle ableiten. Ohne Zuordnung zeigt die App keinen Schulinhalt. Vor Versand des Schulstarts gegentesten: Schulverwaltung sieht eigene Schule/Export; Ausbilder sieht eigene Kurse; Teilnehmer sieht persönliche Aufgaben, Abgaben und Feedback.
 - Uploads sind anfänglich optional, ein PDF/TXT bis 1 MiB pro Abgabe; weder sensible zusätzliche Angaben noch fremde Unterlagen hochladen. Dokumentierte Dateityp-/Sicherheitsmaßnahmen vor echtem Einsatz verifizieren. Es handelt sich nicht um Prüfungsaufsicht oder einen Nachweis einer Anerkennung.
 
+### Wenn die Anmeldung unterbrochen wurde
+
+- **Code abgelaufen, noch nicht bestätigt:** Die zuständige Ansprechperson prüft das bestehende Testkonto und stößt über den freigegebenen Admin-Weg eine neue Einladung für dieselbe Adresse an. Keine Identität löschen oder duplizieren. Im [lokalen Probelauf](https://github.com/gcgk6cvkvj-a11y/Test-Bereich/actions/runs/47762878072) blieb dabei die gleiche Auth-ID samt Schulzuordnung erhalten; der alte Code funktionierte nicht mehr. Die eingesetzte Bedienoberfläche im späteren Host separat prüfen.
+- **Code schon bestätigt, aber kein Passwort gesetzt:** In einem abgemeldeten Browser mit derselben Adresse „Passwort vergessen?“ nutzen. Supabase lehnte im lokalen Test eine neue Einladung für die bereits bestätigte Adresse ab. Rücksetzung setzte das erste Passwort für dieselbe Identität; ohne Schulzuordnung blieb der Zugriff gesperrt.
+- Einladungen möglichst kurz vor dem betreuten Start auslösen. Tatsächliche Code-Gültigkeit, Versandgrenzen, Absender und beide Fälle vor Ort bzw. auf dem freigegebenen Host mit fiktiven Konten prüfen. Die künstlich kurze Frist im Test ist keine Einstellung für den späteren Pilot.
+
 ## 4. Abschluss und Offboarding
 
 - Schule erhält über Schul-Admin den JSON-Export ihrer eigenen Pilotdaten inklusive Dateinamen und Dateibytes (hex); enthält keine Auth-Passwörter oder Konto-E-Mails. Ab mehr als 20 Anhängen oder mehr als 1.000 Zeilen je Tabelle betreuter schulbezogener Export statt Teilresultat. Sichere Übergabe und Empfang eigenständig kontrollieren.
