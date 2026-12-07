@@ -84,6 +84,7 @@ function codeView(kind,email=''){
  const inviting=kind==='invite';
  app.replaceChildren(section(inviting?'Einladung annehmen':'Bestätigungscode eingeben',
  p(inviting?'Nutze die E-Mail-Adresse und den Code aus deiner persönlichen Einladung.':'Trage deine E-Mail-Adresse und den Code aus der Rücksetzmail ein.','muted'),
+ inviting?p('Fehlt die E-Mail oder ist der Code abgelaufen? Bitte deine Ansprechperson für den Schulpiloten um Hilfe.','muted'):null,
  form('Code bestätigen',[
   field('E-Mail-Adresse','email','input',{type:'email',value:email,autocomplete:'username',required:true}),
   field('Code','token','input',{type:'text',inputmode:'numeric',autocomplete:'one-time-code',pattern:'[0-9]{6,8}',required:true})
