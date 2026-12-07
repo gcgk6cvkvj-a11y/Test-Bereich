@@ -34,6 +34,30 @@ jobs:
           cp "$root"/supabase/migrations/20261205222852_add_isolated_school_pilot.sql supabase/migrations/
           cp "$root"/templates/{invite,recovery}.html supabase/templates/
           python3 "$root/tests/ci-local-auth/rehearse.py" configure supabase/config.toml
+          # Short lifetime on this fresh synthetic run only; never change pilot or production.
+          if grep -q '^otp_expiry = ' supabase/config.toml; then
+            sed -i 's/^otp_expiry = .*/otp_expiry = 25/' supabase/config.toml
+          else
+            sed -i '/^\[auth\.email\]$/a otp_expiry = 25' supabase/config.toml
+          fi
+          grep -q '^otp_expiry = 25
+          python3 "$root/tests/check-pilot-mail.py" --self-test
+          cli start --exclude studio,imgproxy  >start.log 2>&1 || {
+            echo 'Supabase local services failed to start (no credentials or raw logs emitted)'
+            exit 1
+          }
+          cli status --output json >status.json 2>status.err
+          python3 -m pip install --disable-pip-version-check --quiet playwright==1.57.0
+          python3 -m playwright install --only-shell chromium >browser-install.log 2>&1 || {
+            echo 'Chromium installation failed'
+            exit 1
+          }
+          curl --proto '=https' --fail --silent --show-error --max-time 45 \
+            https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/dist/umd/supabase.min.js \
+            -o supabase-pinned.js
+          python3 "$root/tests/ci-local-auth/browser.py" "$root" "$work"
+          python3 "$root/tests/ci-invite-retries.py" "$root" status.json
+ supabase/config.toml
           python3 "$root/tests/check-pilot-mail.py" --self-test
           cli start --exclude studio,imgproxy  >start.log 2>&1 || {
             echo 'Supabase local services failed to start (no credentials or raw logs emitted)'
