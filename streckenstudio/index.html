@@ -1,0 +1,987 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101722"><title>Gleis Campus · Streckenstudio</title><style>*{box-sizing:border-box} :root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#142738;background:#eef2f6;font-size:14px}body{margin:0;height:100dvh;display:flex;flex-direction:column;overflow:hidden}button,input,select{font:inherit}button{cursor:pointer;background:white;border:1px solid #d5dfe6;border-radius:7px;padding:9px 12px;color:#243b4c;font-weight:600;white-space:nowrap}button:hover{background:#e8f4f3;border-color:#76b9b1}button:disabled{opacity:.35;cursor:not-allowed}button.primary,.active{background:#087e76!important;color:white!important;border-color:#087e76!important}header{background:#102a38;color:white;display:flex;align-items:center;gap:25px;padding:13px 22px;min-height:76px}.brand{display:flex;gap:11px;align-items:center;white-space:nowrap}.logo{background:#0b9385;color:white;width:44px;height:44px;display:grid;place-items:center;font-size:28px;border-radius:10px}.brand b{font-size:15px;letter-spacing:1.3px}.brand small{display:block;color:#9ebcc4;letter-spacing:2px;font-size:10px;margin-top:3px}.project{border-left:1px solid #38515e;padding-left:22px;flex:1;min-width:120px}.project span{font-size:10px;letter-spacing:1.6px;color:#9ebcc4}.project input{display:block;background:transparent;border:0;color:white;font-weight:650;font-size:16px;width:100%;padding:4px 0}.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button:not(.primary){background:#1b3947;border-color:#385664;color:#e5edf1}.subbar{display:flex;gap:18px;align-items:center;padding:9px 18px;background:white;border-bottom:1px solid #d6e0e7}.seg,.history{display:flex;gap:4px}.subbar button{padding:7px 12px}.save{margin-left:auto;color:#52706f;font-size:12px;white-space:nowrap}.save i{display:inline-block;width:7px;height:7px;background:#159b76;border-radius:50%;margin-right:5px}#status{font-size:13px;color:#627483}main{display:flex;flex:1;min-height:0}aside{width:218px;background:#fff;flex:none;overflow:auto;border-right:1px solid #d9e2e8}#inspector{width:262px;border-right:none;border-left:1px solid #d9e2e8}.sidehead{padding:19px 15px 13px;border-bottom:1px solid #edf1f4}.sidehead span,.eyebrow{font-size:11px;color:#527686;letter-spacing:1.5px;font-weight:800}.sidehead p{font-size:12px;margin:6px 0 0;color:#778997}#palette{padding:9px}.group{color:#738795;font-size:11px;font-weight:700;letter-spacing:.8px;padding:11px 6px 5px}.tool{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:white;border-color:transparent;padding:9px;font-size:13px}.tool em{font-size:18px;font-style:normal;width:27px;text-align:center;color:#0a827b}.tool.active em{color:white}.tips{border:1px solid #dce8e7;background:#f2f8f7;margin:12px;border-radius:8px;padding:12px;font-size:12px;line-height:1.5}.tips p{margin:6px 0}.workspace{display:flex;flex:1;flex-direction:column;min-width:0;background:#f5f7fa}.canvashead{display:flex;justify-content:space-between;align-items:center;padding:24px 24px 18px;gap:10px}.canvashead h1{font-size:25px;margin:7px 0 3px;letter-spacing:-.7px}.canvashead p{margin:0;color:#708395;font-size:12px}.zoom{display:flex;align-items:center;gap:6px}.zoom button{padding:6px 12px}.zoom span{min-width:46px;text-align:center}#canvaswrap{margin:0 18px 12px;border:1px solid #c8d6df;border-radius:11px;flex:1;min-height:0;overflow:hidden;position:relative;background:#f3f6f9;box-shadow:0 4px 15px #1537460b}#canvas{height:100%;width:100%;display:block;touch-action:none;user-select:none}.canvasfoot{display:flex;gap:14px;padding:0 20px 12px;font-size:12px;color:#617684;align-items:center;flex-wrap:wrap}.canvasfoot span:last-child{margin-left:auto}footer{background:white;border-top:1px solid #d9e2e8;display:flex;justify-content:space-between;gap:10px;font-size:11px;color:#71838e;padding:9px 18px}footer a{color:#087e76}#props{padding:15px}.empty{color:#778894;line-height:1.6;margin-top:15px}.empty b{display:block;font-size:16px;color:#2d4857;margin-bottom:8px}.field{display:block;margin:13px 0 5px;font-size:12px;font-weight:700;color:#5a7180}.field+input,.field+select{width:100%;border:1px solid #cddbe0;padding:9px;background:#fff;border-radius:6px;color:#173546}.prophead{font-size:17px;font-weight:750;margin:0 0 5px}.preview{display:flex;justify-content:center;align-items:center;background:#eef3f6;border:1px solid #d2e0e7;border-radius:9px;margin-top:13px;padding:8px;height:145px}.state{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.state button{padding:9px 5px;font-size:12px}.state button.on{border:2px solid #0a827b;color:#087e76;background:#e9f8f5}.danger{color:#a32b31;border-color:#e4c2c2}.wide{width:100%;margin-top:7px}.note{font-size:12px;color:#6b808d;line-height:1.5}.selected{filter:drop-shadow(0 0 3px #0c9d99)}.blink{animation:blink 1.1s step-end infinite}@keyframes blink{50%{opacity:.14}}.present #tools,.present #inspector,.present .subbar,.present .canvashead,.present .canvasfoot,.present footer{display:none}.present #canvaswrap{margin:0;border:0;border-radius:0}.present header{min-height:55px;padding:6px 15px}.present header .actions button:not(#present){display:none}.operate #tools{display:none}.operate #canvas{cursor:pointer}@media(max-width:900px){header{gap:10px;flex-wrap:wrap}.project{flex:1}.actions{width:100%}.actions button{font-size:12px;padding:6px 9px}aside{width:154px}#inspector{width:190px}.canvashead{padding:12px}.canvashead h1{font-size:18px}.canvashead p{display:none}.zoom{gap:2px}#canvaswrap{margin:0 5px 8px}.tool{font-size:12px}.tool em{width:18px}.save{display:none}}@media(max-width:600px){body{height:auto;min-height:100dvh;overflow:auto}main{flex-wrap:wrap}#tools{width:100%;max-height:160px}#palette{display:flex;flex-wrap:wrap;gap:2px}.tool{width:auto}.group,.tips{display:none}.workspace{width:100%;min-height:480px}#inspector{width:100%;border-top:1px solid #d9e2e8}.subbar{flex-wrap:wrap;gap:5px}.canvashead h1{font-size:18px}footer{flex-wrap:wrap}}
+.navigation{display:flex;align-items:center;gap:8px;margin:0 18px 10px}.navigation input{flex:1;min-width:40px;accent-color:#087e76}.navigation button{font-size:12px;padding:7px}.present .navigation{margin:8px 18px}.present #inspector{display:block;width:262px}.present #inspector .sidehead p{display:none}
+/* Studio workspace: an open drafting surface and a separate, compact controls drawer */
+:root{color:#263b42;background:#f0f3f3}header{background:#18383d;min-height:65px;padding:10px 19px}.logo{background:#187b6c}.brand b{letter-spacing:1px}.brand small{color:#b8d2cf}.subbar{background:#fefefe;padding:7px 15px}.workspace{background:#f6f8f6;position:relative}.canvashead{background:#fafbf9;padding:14px 20px 11px}.canvashead h1{font-size:21px;margin:5px 0}.canvashead p{font-size:12px}.eyebrow{color:#76948d}.canvashead .zoom button{background:#fff;border-radius:6px}#tools{width:178px;background:#fcfdfc}.sidehead{padding:14px 13px 10px}.sidehead p{line-height:1.4}.tool{padding:8px 7px;font-size:13px;border-radius:5px}.tool em{width:22px;font-size:18px}.group{padding-top:8px}.tips{padding:9px;font-size:11px}.canvasfoot{background:#f6f8f6;padding-bottom:8px}.navigation{margin:0 12px 9px}.navigation input{height:12px}.navigation button{border-radius:5px}main{position:relative}#canvaswrap{margin:0 12px 8px;border-color:#ccd8d6;border-radius:7px;background:#fcfcfa;box-shadow:none}.selected{filter:drop-shadow(0 0 2px #007f76) drop-shadow(0 0 3px #79d4bf)}#inspector{display:none;position:absolute;right:13px;top:15px;bottom:57px;width:300px;z-index:5;border:1px solid #c9d6d3;border-radius:11px;box-shadow:0 9px 34px #1a3b3529;background:white}.has-selection #inspector{display:block}.has-selection .canvashead{padding-right:330px}.has-selection #canvaswrap{margin-right:325px}.closeprops{position:absolute;right:11px;top:11px;font-size:21px;padding:2px 9px;line-height:1.2;color:#697c79}.preview{background:#f4f7f5;height:143px}.field{font-size:13px}.configtitle{font-weight:750;border-top:1px solid #e0e9e6;padding-top:14px;margin-top:14px;font-size:15px}.toggleline{display:flex;align-items:center;gap:8px;margin:11px 0;font-size:14px}.toggleline input{accent-color:#087e76;width:17px;height:17px}.state button{min-height:37px}.present #inspector{display:none}.present.has-selection #inspector{display:block}.present.has-selection #canvaswrap{margin-right:325px}footer{background:#fff;padding:7px 15px}.present .navigation{margin:7px 13px}
+@media(min-width:1000px){#tools{width:184px}.canvashead h1{font-size:22px}}
+@media(max-width:900px){#tools{width:145px}#inspector{width:250px;right:7px}.has-selection .canvashead{padding-right:12px}.has-selection #canvaswrap,.present.has-selection #canvaswrap{margin-right:260px}}
+@media(max-width:600px){#tools{width:100%}#inspector{position:static;width:100%;height:auto;max-height:70vh;box-shadow:none;border-radius:0}.has-selection #canvaswrap,.present.has-selection #canvaswrap{margin-right:5px}.has-selection .canvashead{padding-right:12px}.canvashead p{display:none}.navigation{flex-wrap:wrap}.navigation input{min-width:100px}}
+.has-selection #canvaswrap,.present.has-selection #canvaswrap{margin-right:12px}.has-selection .canvashead{padding-right:20px}@media(max-width:600px){.has-selection #canvaswrap,.present.has-selection #canvaswrap{margin-right:5px}}
+#stops{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:0 12px 9px;background:#f6f8f6;flex:none}#stops button{flex:1;min-width:106px;text-align:left;background:#fff;border:1px solid #d5e0dc;border-radius:6px;line-height:1.15;padding:8px 11px;font-size:13px;font-weight:750;color:#23464a}#stops button span{display:block;color:#6b8783;letter-spacing:.5px;font-size:9px;font-weight:800;margin-bottom:4px}#stops button:hover{border-color:#168779;background:#ebf7f3}#stops .stopempty{font-size:12px;color:#718783}.preview{height:184px}.present #stops{display:none}.present #loadexample{display:none}@media(max-width:600px){#stops{padding-bottom:6px}#stops button{min-width:100px}}
+.catalogbutton{background:#e8f4ef;border:1px solid #c1e0d4;margin-bottom:8px;color:#0c695d}.catalogbutton em{color:#0c695d}#catalogDialog{width:min(920px,94vw);max-height:85vh;border:1px solid #bbd0ca;border-radius:13px;padding:0;box-shadow:0 12px 70px #112c3180;color:#213b40}#catalogDialog::backdrop{background:#233b3d77}.cataloghead{padding:18px 22px;display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid #e1ece7}.cataloghead h2{margin:0;font-size:23px}.cataloghead p{font-size:13px;margin:6px 0 0;color:#687d78}.catalogfilter{display:flex;padding:14px 22px;gap:8px}.catalogfilter input,.catalogfilter select{padding:10px;border:1px solid #c7d7d1;border-radius:6px;min-width:0;background:#fff}.catalogfilter input{flex:1}.catalogfilter select{max-width:45%}#catalogresults{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;max-height:49vh;overflow:auto;padding:0 22px 18px}.catalogcard{display:flex;flex-direction:column;text-align:left;gap:4px;padding:12px;white-space:normal;min-height:91px}.code301{font-size:17px;font-weight:800}.catalogname{font-size:12px;font-weight:500;line-height:1.4}.catstatus{font-size:10px;color:#84674b;font-weight:700}.catstatus.isvector{color:#148075}.catalogfoot{padding:14px 22px;border-top:1px solid #dfe9e5;background:#f6faf8;font-size:12px;line-height:1.5}.preview{height:248px}
+
+/* Adaptive studio: full-height working area, drawers on tablets and phones. */
+#actiontoggle,#tooltoggle,.touchhint{display:none}
+@media (pointer:coarse){.mousehint{display:none}.touchhint{display:inline}button,.tool{min-height:44px}.closeprops{min-width:44px}.toggleline input{width:22px;height:22px}.field+input,.field+select,.catalogfilter input,.catalogfilter select{font-size:16px}.navigation input{height:28px}.navigation button{min-height:42px}}
+@media(max-width:1100px){
+body{height:100dvh;min-height:0;overflow:hidden;padding-bottom:env(safe-area-inset-bottom,0px)}
+header{gap:10px;flex-wrap:nowrap;min-height:60px;padding:8px 12px}.brand{gap:6px}.brand b{font-size:12px}.brand small{font-size:8px;letter-spacing:1px}.logo{height:36px;width:36px;font-size:23px}
+.project{min-width:0;padding-left:9px}.project input{font-size:14px;min-width:0;text-overflow:ellipsis}
+#actiontoggle,#tooltoggle{display:inline-flex;align-items:center;justify-content:center;min-height:40px}
+#actiontoggle{background:#244a4b;border-color:#48716d;color:#fff;flex:none}
+.actions{display:none;position:absolute;z-index:20;right:10px;top:58px;background:#18383d;padding:10px;box-shadow:0 10px 24px #172f3450;border-radius:9px;width:min(360px,calc(100vw - 20px));grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.actions button{min-height:44px;font-size:14px}
+body.actions-open .actions{display:grid}
+.subbar{gap:7px;flex-wrap:nowrap;overflow-x:auto;padding:6px 8px;min-height:51px;flex:none}.subbar button{font-size:12px;padding:8px}.seg,.history{flex:none}#status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.save{display:none}
+main{flex:1;min-height:0;flex-wrap:nowrap;width:100%;overflow:hidden}
+.workspace{width:100%;min-height:0}
+#tools{display:none;position:absolute;left:8px;top:8px;bottom:8px;width:min(310px,calc(100% - 16px));max-height:none;z-index:8;border:1px solid #c9d6d3;border-radius:10px;box-shadow:0 8px 30px #1a3b3535;overflow:auto}
+body.tools-open:not(.operate):not(.present) #tools{display:block}
+#palette{display:block;padding:9px}.tool{width:100%;font-size:14px;padding:10px}.group,.tips{display:block}
+#inspector{position:absolute;top:8px;right:8px;bottom:8px;width:min(340px,calc(100% - 16px));height:auto;max-height:none;z-index:9;border-radius:10px;box-shadow:0 8px 30px #1a3b3535;overflow:auto}
+body.has-selection #inspector{display:block}
+.canvashead,.has-selection .canvashead{padding:9px 10px;gap:6px}.canvashead h1{font-size:18px;margin:3px 0}.canvashead p{display:block;font-size:11px;line-height:1.3}
+#canvaswrap,.has-selection #canvaswrap,.present.has-selection #canvaswrap{margin:0 8px 6px}
+#stops{padding:0 8px 6px;gap:5px}#stops button{flex:0 0 auto;min-width:112px;padding:8px 10px;min-height:43px}
+.navigation{margin:0 8px 6px;flex-wrap:nowrap;gap:5px}.navigation input{min-width:35px}.navigation button{font-size:11px;padding:7px 8px}
+.canvasfoot{padding:0 9px 7px;gap:9px;font-size:11px}.canvasfoot span:last-child{display:none}footer{font-size:10px;padding:5px 8px;flex-wrap:nowrap;flex:none}footer span:first-child{display:none}
+.present #actiontoggle{display:inline-flex}.present #tooltoggle{display:none}.present .actions button:not(#present){display:none}.present .actions{grid-template-columns:1fr}
+.operate #tooltoggle{display:none}
+}
+@media(max-width:600px){
+header .brand b{font-size:11px}.brand small{font-size:7px}.brand .logo{width:30px;height:30px;font-size:19px}.project span{font-size:9px}.project input{font-size:13px}.brand{flex:none}.project{padding-left:6px}.actions{top:52px}header{min-height:53px;padding:6px 8px}
+#actiontoggle{font-size:12px;padding:8px}.subbar #status{display:none}.subbar{gap:5px}.subbar button{font-size:11px;padding:7px 8px}.history{margin-left:auto}
+.canvashead h1{font-size:15px}.eyebrow{font-size:9px}.canvashead p{font-size:10px}.canvashead .zoom{gap:2px}.canvashead .zoom button{padding:5px 9px;min-height:36px}.zoom span{min-width:36px;font-size:11px}
+#stops button{min-width:104px;font-size:12px}.navigation button{font-size:10px;padding:6px}.canvasfoot span:first-child{font-size:10px}.canvasfoot label{font-size:10px}footer{font-size:9px}
+#inspector{top:auto;bottom:0;right:0;left:0;width:100%;max-height:58%;border-radius:16px 16px 0 0;border-bottom:0;box-shadow:0 -8px 34px #1a3b3533}
+#props{padding:14px 15px 20px}.preview{height:180px}.preview svg{max-height:170px}
+#catalogDialog{width:calc(100vw - 16px);max-height:90dvh}.cataloghead{padding:12px}.cataloghead h2{font-size:18px}.cataloghead p{font-size:11px}.catalogfilter{flex-wrap:wrap;padding:9px 12px}.catalogfilter input,.catalogfilter select{width:100%;max-width:100%;flex:auto}#catalogresults{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 12px 12px;max-height:48dvh}.catalogfoot{padding:10px 12px}.catalogcard{min-height:90px;padding:9px}.catalogcard .code301{font-size:15px}
+}
+@media(max-width:380px){header .brand b{display:none}.brand small{display:none}#tooltoggle{font-size:10px}.subbar button{padding:7px 6px}.canvasfoot{gap:5px}.canvashead h1{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(max-height:500px) and (max-width:1100px){header{min-height:45px;padding:4px 8px}.brand small,.project span,.canvashead .eyebrow,.canvashead p,footer,.canvasfoot{display:none}.subbar{min-height:43px;padding:3px 7px}.canvashead{padding:4px 9px}.canvashead h1{font-size:15px}.navigation{margin-bottom:3px}#stops{padding-bottom:3px}#stops button{min-height:32px;padding:4px 8px}#stops button span{font-size:8px;margin-bottom:2px}#inspector{max-height:none;top:4px;bottom:4px;left:auto;right:4px;width:min(320px,47vw)}}
+@media(max-width:600px){
+#inspector .preview{height:112px;margin-top:8px}#inspector .preview svg{max-height:106px}
+#inspector .sidehead{padding:10px 13px 8px}#inspector .sidehead p{margin:4px 0 0}
+#props .prophead{font-size:16px}
+body.placing .subbar{flex-wrap:wrap}body.placing .subbar #status{display:block;flex-basis:100%;font-size:11px;white-space:normal;padding:0 3px 4px}
+}
+.trainpanel{margin-top:12px;padding:12px;border:1px solid #cfe0da;border-radius:10px;background:#f5faf8}.trainreadout{display:flex;align-items:center;justify-content:space-between;color:#22564e}.trainreadout>span{font-size:11px;font-weight:800;letter-spacing:1px}.trainreadout strong{font-size:26px;font-variant-numeric:tabular-nums}.trainreadout small{font-size:12px}#trainrange{width:100%;accent-color:#087e76;margin:14px 0}.trainpanel .state button{min-height:44px}
+body.train-dragging #inspector{display:none!important}body.train-dragging #canvas{cursor:grabbing!important}
+
+.tracklegend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:7px 12px;background:#edf5f2;border-top:1px solid #d5e0dc;font-size:12px;color:#23464a}
+.tracklegend[hidden]{display:none}
+.tracklegend [role=group]{display:flex;gap:4px}
+.tracklegend button{font-size:12px;padding:6px 9px}
+.tracklegend button[aria-pressed=true]{background:#17675d;color:#fff;border-color:#17675d}
+.tracklegend small{color:#4d6864}
+@media(max-width:680px){.tracklegend{gap:4px 8px;padding:5px 8px}.tracklegend button{min-height:36px}.tracklegend small{display:none}}
+
+.stop-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:4px 12px 7px;background:#f6f8f6;color:#23464a;font-size:12px}
+.stop-tools[hidden]{display:none}
+.stop-tools select{font-size:16px;width:auto;min-width:145px;border:1px solid #becfcb;border-radius:6px;background:#fff;color:#23464a;padding:3px 8px}
+.stop-tools span{color:#52716c}
+
+#band-bounds{display:flex;gap:6px;margin-left:auto}
+#band-bounds[hidden]{display:none}
+#band-bounds button{font-size:12px;padding:4px 8px;min-height:31px}
+@media(max-width:680px){#band-bounds button{min-height:36px}}
+/* Gleis Campus theme — keep the drawing surface light so signal colours remain legible. */
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:dark;--gc-bg:#101722;--gc-panel:#1b2735;--gc-panel2:#243448;--gc-text:#f3f6fa;--gc-muted:#aab8c8;--gc-accent:#48a6ff;--gc-green:#38c98b;--gc-red:#ff6474;--gc-border:#34465b;color:var(--gc-text);background:var(--gc-bg)}
+body{background:var(--gc-bg);height:100%;min-height:0;overflow:hidden}
+html{height:100%;overflow:hidden}
+header,.subbar,.workspace,.canvashead,.canvasfoot,#stops,.stop-tools,footer{background:var(--gc-bg);color:var(--gc-text);border-color:var(--gc-border)}
+header{background:var(--gc-panel);gap:12px;padding-top:max(8px,env(safe-area-inset-top))}
+.logo{background:var(--gc-accent);color:#101722}
+.project{border-color:var(--gc-border)}
+.brand small,.project span,.eyebrow,.sidehead span,.sidehead p,.canvashead p,.group,.note,.field,.save,#status,.empty,.stop-tools span,.tracklegend small{color:var(--gc-muted)}
+button,.actions button:not(.primary),#actiontoggle,#stops button,.canvashead .zoom button,.stop-tools select,.field+input,.field+select,.catalogfilter input,.catalogfilter select{background:var(--gc-panel2);color:var(--gc-text);border-color:var(--gc-border)}
+button:hover{background:#304866;border-color:var(--gc-accent)}
+button.primary,button.active,.tracklegend button[aria-pressed=true]{background:var(--gc-accent)!important;color:#101722!important;border-color:var(--gc-accent)!important}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gc-accent);outline-offset:2px}
+#tools,#inspector,#catalogDialog,.actions,.tips,.tracklegend,.trainpanel,.catalogfoot{background:var(--gc-panel);color:var(--gc-text);border-color:var(--gc-border)}
+#inspector,#tools{box-shadow:0 8px 28px #0008}
+.sidehead,.configtitle,.cataloghead,.catalogfoot{border-color:var(--gc-border)}
+.tool{background:transparent;color:var(--gc-text);border-color:transparent}
+.tool.active em,.logo{color:#101722}.tool em,.catalogbutton,.catalogbutton em,footer a,.catalogfoot a{color:var(--gc-accent)}
+.catalogbutton{background:var(--gc-panel2);border:1px solid var(--gc-border)}
+#stops button span,.trainreadout,.closeprops,.empty b,.cataloghead p{color:var(--gc-muted)}
+#stops button:hover{background:#304866;border-color:var(--gc-accent)}
+.state button.on{color:var(--gc-accent);border-color:var(--gc-accent);background:#183b5e}
+.danger{color:var(--gc-red);border-color:#76434c}
+input[type=checkbox],input[type=range],.navigation input,.toggleline input{accent-color:var(--gc-accent)}
+.save i{background:var(--gc-green)}
+.preview{background:#f4f7f7;border-color:var(--gc-border);color:#173546;color-scheme:light}
+#canvaswrap{border-color:#456078;background:#fcfcfa;color-scheme:light}
+.catstatus{color:#ffad42}.catstatus.isvector{color:var(--gc-green)}
+#gc-back{display:none;flex:none;font-size:18px;min-width:44px;min-height:44px;padding:6px 10px}
+.embedded #gc-back{display:inline-flex;align-items:center;justify-content:center}
+#catalogDialog::backdrop{background:#07111cbb}
+[hidden]{display:none!important}
+@media(max-width:1100px){
+ header{gap:8px;padding:6px 10px}.actions{width:min(360px,calc(100% - 20px));max-height:calc(100dvh - 64px);overflow:auto}
+ #tools,#inspector{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ .navigation{flex-wrap:wrap}.navigation input{height:28px}.navigation button{flex-shrink:0}
+}
+@media(max-width:680px){
+ header{min-height:52px;gap:6px;padding:4px 8px}.brand{gap:0}.brand>div:nth-child(2){display:none}.brand .logo{width:29px;height:29px}
+ .project{border:0;padding-left:0;min-width:0;flex:1}.project input{font-size:16px;padding:2px 0}.project span{display:none}
+ #gc-back{min-width:44px;padding:4px 8px}
+ #actiontoggle{min-height:44px;font-size:12px;padding:6px 8px}
+ .subbar{display:flex;flex-wrap:nowrap;gap:4px;padding:4px 6px;overflow-x:auto;min-height:52px}
+ .subbar button{min-height:44px;padding:6px 7px;font-size:12px}
+ .history{gap:3px;margin-left:auto}.history button{min-width:33px;padding:4px}
+ .canvashead,.has-selection .canvashead{padding:6px 8px;min-height:51px}
+ .canvashead h1{display:none}.canvashead p#kmnote{display:none}.canvashead p{font-size:11px;line-height:1.3}
+ .canvashead .eyebrow{font-size:9px;margin-bottom:4px}.canvashead .zoom button{min-width:40px;min-height:44px;padding:5px 6px}.zoom span{min-width:36px}
+ .stop-tools{gap:4px;padding:3px 7px;font-size:11px;flex-wrap:nowrap}.stop-tools label,.stop-tools #stop-total{display:none}.stop-tools select{min-width:0;width:110px;height:44px;font-size:16px;flex:1}
+ #band-bounds{gap:4px;margin-left:0}#band-bounds button{min-height:44px;font-size:10px;padding:4px 6px}
+ #stops{padding:0 7px 5px}#stops button{min-height:44px;font-size:12px;padding:6px 9px}
+ .tracklegend{display:flex;flex-wrap:nowrap;overflow:auto;white-space:nowrap;gap:7px;padding:3px 7px;font-size:10px}.tracklegend>span,.tracklegend small{display:none}.tracklegend button{min-height:44px;font-size:10px;padding:6px}
+ #canvaswrap,.has-selection #canvaswrap,.present.has-selection #canvaswrap{min-height:100px;margin:0 6px 5px}
+ .navigation{display:grid;grid-template-columns:auto minmax(45px,1fr) auto auto;gap:4px;margin:0 6px 4px;align-items:center}
+ .navigation button{font-size:11px;min-height:44px;padding:5px 8px}
+ #prev,#next{font-size:0;min-width:38px}#prev::after{content:"◀";font-size:14px}#next::after{content:"▶";font-size:14px}
+ #overview{font-size:10px}#parallel-demo{grid-column:1/-1;min-height:44px}
+ .canvasfoot{padding:0 6px 4px;gap:8px;white-space:nowrap;overflow-x:auto;min-height:25px}.canvasfoot label{display:inline-flex;align-items:center;gap:3px}.canvasfoot input{width:19px;height:19px;margin:0}
+ footer{display:none}.body.placing .subbar{flex-wrap:wrap}body.placing .subbar #status{display:block;flex-basis:100%}
+ #inspector{max-height:55%;bottom:0;margin:0;border-radius:15px 15px 0 0}
+ #inspector .closeprops{min-height:44px;min-width:44px;top:5px;right:7px}
+ #inspector .field+input,#inspector .field+select{font-size:16px;min-height:44px}
+ .state button,.wide,.cataloghead button{min-height:44px}
+ .catalogfilter input,.catalogfilter select{min-height:44px;font-size:16px}
+ .trainpanel{padding:9px}.trainpanel input[type=range]{height:36px;width:100%}
+}
+@media(max-height:500px) and (max-width:1100px){
+ header{min-height:44px;padding:2px 7px}.canvashead{min-height:44px;padding:2px 7px}.canvashead p,.eyebrow{display:none!important}
+ .tracklegend,.canvasfoot{display:none!important}
+ .stop-tools{padding:2px 7px}#band-bounds button,.stop-tools select,#stops button{min-height:36px;height:36px}
+ .navigation{display:flex;flex-wrap:nowrap}.navigation button{min-height:40px}#parallel-demo{flex:0 0 auto;font-size:10px}
+ #canvaswrap{min-height:65px}
+ #inspector{top:3px;bottom:3px;right:3px;left:auto;width:min(340px,50vw);max-height:none;border-radius:10px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head><body>
+<header><button type="button" id="gc-back" aria-label="Zurück zu Gleis Campus" title="Zurück zu Gleis Campus">←</button><div class="brand"><div class="logo">▥</div><div><b>GLEIS CAMPUS</b><small>STRECKENSTUDIO</small></div></div><div class="project"><span>PROJEKT</span><input id="title" value="Bahnhof Lindenfeld" aria-label="Projektname"></div><button id="actiontoggle" aria-expanded="false" aria-controls="projectactions" aria-label="Projektaktionen">☰ Projekt</button><div class="actions" id="projectactions"><button id="new">＋ Neu</button><button id="loadexample" title="Aktuelle Beispielstrecke laden">Beispiel</button><button id="open">Öffnen</button><button id="save">Speichern</button><button id="export">Export SVG</button><button class="primary" id="present">Präsentieren</button></div></header>
+<div class="subbar"><button id="tooltoggle" aria-expanded="false" aria-controls="tools">☰ Baukasten</button><div class="seg"><button id="edit" class="active">✎ Bearbeiten</button><button id="operate">● Simulation</button></div><div class="history"><button id="undo" title="Rückgängig">↶</button><button id="redo" title="Wiederholen">↷</button></div><div id="status">Bereit</div><div class="save"><i></i> Lokal gespeichert</div></div>
+<main><aside id="tools"><div class="sidehead"><span>BAUKASTEN</span><p>Element auswählen und platzieren</p></div><div id="palette"></div><div class="tips"><b>Bedienung</b><p>Gleis: zwei Punkte anklicken. Elemente mit der Maus ziehen; am Touchscreen über die Positionseingaben verschieben. Signal anklicken, um das Signalbild zu ändern.</p><small>Entf = Löschen · Esc = Abbrechen</small></div></aside>
+<section class="workspace"><div class="canvashead"><div><div class="eyebrow">STRECKENBAND · EDITOR</div><h1 id="heading">Bahnhof Lindenfeld</h1><p id="kmnote">Kilometrierung</p><p><span class="mousehint">Scrollen: Strecke verschieben · Strg + Scrollen: zoomen</span><span class="touchhint">Wischen zum Verschieben · Zwei Finger zum Zoomen</span></p></div><div class="zoom"><button id="minus" aria-label="Herauszoomen">−</button><span id="zoomlabel">100%</span><button id="plus" aria-label="Hineinzoomen">+</button><button id="fit" title="Ansicht zurücksetzen">⌂</button></div></div><div class="stop-tools" id="stop-tools" hidden><label for="stop-kind">Stelle finden</label><select id="stop-kind"><option value="">Alle Stellen</option><option value="station">Bahnhöfe</option><option value="junction">Abzweigstellen</option><option value="crossover">Überleitstellen</option><option value="block">Blockstellen</option><option value="crossing">Bahnübergänge</option><option value="halt">Haltepunkte</option></select><span id="stop-total" role="status"></span><div id="band-bounds" role="group" aria-label="Streckenenden" hidden><button type="button" id="band-start">Zum Anfang</button><button type="button" id="band-end">Zum Ende</button></div></div><div id="stops" aria-label="Betriebsstellen-Navigation"></div><div id="tracklegend" class="tracklegend" hidden><span>Freie zweigleisige Strecke</span><div role="group" aria-label="Fahrtrichtung der Gleislegende"><button type="button" id="trackdir-up">→ Aufsteigend</button><button type="button" id="trackdir-down">← Absteigend</button></div><strong id="trackroles" aria-live="polite"></strong><small>Legende, keine Fahrterlaubnis</small></div><div id="canvaswrap"><svg id="canvas" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700"><defs><linearGradient id="housing" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#343c40"/><stop offset="1" stop-color="#171d20"/></linearGradient><linearGradient id="mast" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#405b4d"/><stop offset=".5" stop-color="#789085"/><stop offset="1" stop-color="#374c41"/></linearGradient><radialGradient id="litRed" cx="43%" cy="35%" r="62%"><stop offset="0" stop-color="#fff1d2"/><stop offset=".48" stop-color="#ff552e"/><stop offset="1" stop-color="#a90b08"/></radialGradient><radialGradient id="litGreen" cx="43%" cy="35%" r="62%"><stop offset="0" stop-color="#edffcc"/><stop offset=".48" stop-color="#3ce96c"/><stop offset="1" stop-color="#087833"/></radialGradient><radialGradient id="litYellow" cx="43%" cy="35%" r="62%"><stop offset="0" stop-color="#fffad0"/><stop offset=".48" stop-color="#ffcf33"/><stop offset="1" stop-color="#bf7909"/></radialGradient><radialGradient id="litWhite" cx="43%" cy="35%" r="62%"><stop offset="0" stop-color="#ffffff"/><stop offset=".48" stop-color="#f4f9ff"/><stop offset="1" stop-color="#a1b6c4"/></radialGradient><radialGradient id="lens"><stop stop-color="#505655"/><stop offset=".52" stop-color="#252a2b"/><stop offset="1" stop-color="#0d1113"/></radialGradient><filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation=".75" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#e0e5e5" stroke-width=".8" stroke-dasharray="3 6"/></pattern></defs><rect width="100%" height="100%" fill="#fcfcfa"/><rect id="gridrect" width="3600" height="700" fill="url(#grid)"/><g id="scene"></g><g id="temp"></g></svg></div><div class="navigation"><button id="prev" aria-label="Vorheriger Streckenabschnitt">◀ Abschnitt</button><input id="pan" type="range" min="0" max="2400" value="0" step="10" aria-label="Streckenposition"><button id="next" aria-label="Nächster Streckenabschnitt">Abschnitt ▶</button><button id="overview">Gesamtstrecke</button><button type="button" class="primary" id="parallel-demo" hidden>▶ Beide Beispielzüge starten</button></div><div class="canvasfoot"><span id="offsetlegend" hidden>Gestrichelt: tatsächlicher Signalstandort</span><span id="count"></span><label><input id="snap" type="checkbox" checked> Rasterfang</label><label><input id="gridtoggle" type="checkbox" checked> Raster</label><span>20 px Raster · Übungsmodus</span></div></section>
+<aside id="inspector"><div class="sidehead"><span>EIGENSCHAFTEN</span><p>Ausgewähltes Element</p></div><div id="props"></div></aside></main>
+<footer><span>Gleis Campus / Streckenstudio</span><span>Nur für Unterricht und Übung · keine betriebliche Stellwerkslogik</span><a href="https://www.dbinfrago.com/resource/blob/13174940/cb13a4d1ee7bc79e64ecad219bbd91c4/Ril-301-INB-2026-data.pdf" target="_blank" rel="noopener">Ril 301 · Signalbuch bis 12.12.2026</a><a href="https://www.dbinfrago.com/resource/blob/13699534/f8aa2f00d7c281a066d7846bbeb1e41a/Ril-301-INB-2027-data.pdf" target="_blank" rel="noopener">Ril 301 ab 13.12.2026</a></footer>
+<input type="file" id="file" accept=".json,application/json" hidden><dialog id="catalogDialog"><div class="cataloghead"><div><h2>Signalkatalog · Ril 301</h2><p>Signalbilder und Lernreferenzen · INB 2026</p></div><button id="closecatalog">Schließen ×</button></div><div class="catalogfilter"><input id="catalogsearch" placeholder="Signal suchen, z. B. Zs 3 oder Ne 5"><select id="cataloggroup" aria-label="Signalgruppe"></select></div><div id="catalogresults"></div><div class="catalogfoot">Darstellungen mit „Referenz“ sind bewusst nur beschriftete Platzhalter und noch keine regelwerksgetreuen Grafiken. <a href="https://www.dbinfrago.com/resource/blob/13174940/cb13a4d1ee7bc79e64ecad219bbd91c4/Ril-301-INB-2026-data.pdf" target="_blank" rel="noopener">Original-Signalbuch</a></div></dialog><script>
+/* Reference categories from DB InfraGO Ril 301, INB 2026; original vector illustrations. */
+const signalCatalog=[
+['Hp','301.0101','Hauptsignale','Hp 0|Hp 1|Hp 2'],
+['Ks','301.0102','Kombinationssignale','Ks 1|Ks 2'],
+['Hl','301.0103','Lichthaupt- und Lichtvorsignale (DV)','Hl 1|Hl 2|Hl 3a|Hl 3b|Hl 4|Hl 5|Hl 6a|Hl 6b|Hl 7|Hl 8|Hl 9a|Hl 9b|Hl 10|Hl 11|Hl 12a|Hl 12b'],
+['Sv','301.0104','Haupt- und Vorsignalverbindungen','Sv 0|Sv 1|Sv 2|Sv 3|Sv 4|Sv 5|Sv 6'],
+['Vr','301.0201','Vorsignale','Vr 0|Vr 1|Vr 2|Vr 1/2'],
+['Zs','301.0301','Zusatzsignale','Zs 1|Zs 2|Zs 2v|Zs 3|Zs 3v|Zs 6|Zs 7|Zs 8|Zs 9|Zs 10|Zs 12|Zs 13|Zs 103'],
+['Ts','301.0401','Schiebelokomotiven und Sperrfahrten','Ts 1|Ts 2|Ts 3'],
+['Lf','301.0501','Langsamfahrsignale','Lf 1|Lf 1/2|Lf 2|Lf 3|Lf 4|Lf 5|Lf 6|Lf 7'],
+['Sh','301.0601','Schutzsignale','Sh 0|Sh 1|Sh 2|Sh 3|Sh 5'],
+['Ra','301.0701–0703','Rangierdienst','Ra 1|Ra 2|Ra 3|Ra 4|Ra 5|Ra 6|Ra 7|Ra 8|Ra 9|Ra 10|Ra 11|Ra 12|Ra 13'],
+['Wn','301.0801','Weichensignale','Wn 1|Wn 2|Wn 3|Wn 4|Wn 5|Wn 6|Wn 7'],
+['Zp','301.0901–0904','Signale für Zugpersonal','Zp 1|Zp 2|Zp 3|Zp 4|Zp 5|Zp 6|Zp 7|Zp 8|Zp 9|Zp 10|Zp 11|Zp 12'],
+['El','301.1001','Fahrleitungssignale','El 1|El 1v|El 2|El 3|El 4|El 5|El 6'],
+['Zg','301.1101','Signale an Zügen','Zg 1|Zg 2'],
+['Fz','301.1201','Signale an einzelnen Fahrzeugen','Fz 1|Fz 2'],
+['Ro','301.1301','Rottenwarnsignale','Ro 1|Ro 2|Ro 3|Ro 4'],
+['Ne','301.1401','Nebensignale','Ne 1|Ne 2|Ne 3|Ne 4|Ne 5|Ne 6|Ne 7|Ne 12|Ne 13|Ne 14'],
+['So','301.1401 / 301.1501','Nebensignale und BÜ (DV)','So 1|So 2|So 3|So 4|So 5|So 6|So 7|So 8|So 9|So 14|So 15|So 16|So 17|So 18|So 19|So 20'],
+['Bü','301.1501','Bahnübergangssignale','Bü 0|Bü 1|Bü 2|Bü 3|Bü 4|Bü 5'],
+['Pf','301.1501','Pfeiftafeln (DV)','Pf 1|Pf 2'],
+['Oz','301.9001','Orientierungszeichen','PZB BÜ|PZB 2000 Hz|Blockkennzeichen|GSM-R-Funknetztafel|Zuglänge|Kilometertafel|HET'],
+['Sk','301.9002','Signalkombinationen','Sk 1|Sk 2']
+].flatMap(([group,mod,groupName,codes])=>codes.split('|').map(code=>({group,mod,groupName,code})));
+const names301={'Hp 0':'Halt','Hp 1':'Fahrt','Hp 2':'Langsamfahrt','Vr 0':'Halt erwarten','Vr 1':'Fahrt erwarten','Vr 2':'Langsamfahrt erwarten','Zs 1':'Ersatzsignal','Zs 2':'Richtungsanzeiger','Zs 2v':'Richtungsvoranzeiger','Zs 3':'Geschwindigkeitsanzeiger','Zs 3v':'Geschwindigkeitsvoranzeiger','Zs 6':'Gegengleisanzeiger','Zs 7':'Vorsichtsignal','Zs 8':'Gegengleisfahrt-Ersatzsignal','Zs 9':'Bahnübergangstafel','Zs 10':'Endesignal','Zs 12':'M-Tafel','Zs 13':'Stumpfgleis- und Frühhaltanzeiger','Zs 103':'Rautentafel','Lf 1':'Langsamfahrscheibe','Lf 2':'Anfangscheibe','Lf 3':'Endscheibe','Lf 4':'Geschwindigkeitstafel','Lf 5':'Anfangtafel','Lf 6':'Geschwindigkeits-Ankündesignal','Lf 7':'Geschwindigkeitssignal','Ne 1':'Trapeztafel','Ne 2':'Vorsignaltafel','Ne 3':'Vorsignalbaken','Ne 4':'Schachbretttafel','Ne 5':'Haltetafel','Ne 6':'Haltepunkttafel','Ne 7':'Schneepflugtafel','Ne 14':'ETCS-Halttafel','Bü 0':'Halt vor dem Bahnübergang','Bü 1':'Bahnübergang darf befahren werden','Bü 2':'Rautentafel','Bü 3':'Merktafel','Bü 4':'Pfeiftafel','Bü 5':'Läutetafel','Ra 10':'Rangierhalttafel','Ra 11':'Wartezeichen','Ra 12':'Rangierfahrtsignal (DV)','Sh 0':'Halt! Fahrverbot','Sh 1':'Fahrverbot aufgehoben','Sh 2':'Schutzhalt','Zp 9':'Abfahrsignal','Zp 10':'Türschließauftrag','El 1':'Ausschaltsignal','El 1v':'Ausschaltsignal erwarten','El 2':'Einschaltsignal','El 3':'Bügel ab ankündigen','El 4':'Bügel ab','El 5':'Bügel an','El 6':'Halt für Fahrzeuge mit gehobenem Stromabnehmer'};
+const vectorCodes=new Set(['Hp 0','Hp 1','Hp 2','Ks 1','Ks 2','Vr 0','Vr 1','Vr 2','Sh 0','Sh 1','Sh 2','Zs 1','Zs 2','Zs 2v','Zs 3','Zs 3v','Zs 6','Zs 7','Zs 8','Zs 10','Zs 12','Zs 13','Zs 103','Lf 2','Lf 3','Lf 5','Lf 6','Lf 7','Ne 1','Ne 2','Ne 3','Ne 4','Ne 5','Bü 0','Bü 1','Bü 3','Ra 10','Ra 11','Zp 9','Zp 10']);
+const numberCodes=new Set(['Zs 3','Zs 3v','Lf 6','Lf 7','Ne 3']);
+const lettersCodes=new Set(['Zs 2','Zs 2v']);
+
+for(const x of signalCatalog)if(["Hl","Sv","Sk"].includes(x.group))vectorCodes.add(x.code);
+
+</script><script>
+/* Original schematics for classroom use: DB InfraGO Ril 301.0002, .0003, .0101, .0201, .1401. */
+const mastPlateNames=Object.freeze({
+ wrw:'Weiß–Rot–Weiß', dv:'Rotes Dreieck auf Weiß (DV)',
+ wywyw:'Weiß–Gelb–Weiß–Gelb–Weiß',
+ red:'Rot · Gleichstrom-S-Bahn Berlin',
+ wbwbw:'Weiß–Schwarz–Weiß–Schwarz–Weiß · Gleichstrom-S-Bahn Berlin/Hamburg',
+ dots:'Weiß mit zwei schwarzen Punkten (DV · Lichtsperrsignal)'
+});
+const formTools=Object.freeze({formMain:'main',formDistant:'distant',ne1:'Ne 1',ne2:'Ne 2'});
+const isForm=o=>o.construction==='form'&&['main','distant'].includes(o.type);
+const signalStates=o=>isForm(o)?(o.type==='main'?(o.formWings===1?['Hp 0','Hp 1']:['Hp 0','Hp 1','Hp 2']):['Vr 0','Vr 1','Vr 2']):null;
+const allowedMastPlates=o=>isForm(o)?[]:['main','ks'].includes(o.type)?['wrw','dv','wywyw','red','wbwbw']:o.type==='sh'?['dots']:[];
+function mastPlateChoice(o,value=o.mastPlate){
+ const allowed=allowedMastPlates(o);
+ return value==='none'||allowed.includes(value)?value:['main','ks'].includes(o.type)&&!isForm(o)?'wrw':'none';
+}
+function mastPlateGraphic(o,x=0,y=78){
+ const choice=mastPlateChoice(o);
+ if(choice==='none')return '';
+ let plate='<rect x="-7" y="0" width="14" height="32" fill="#faf8ef"/>';
+ if(choice==='wrw')plate+='<path d="M-7 7H7V25H-7Z" fill="#bb2423"/>';
+ if(choice==='dv')plate+='<path d="M0 2L6.5 31H-6.5Z" fill="#bc2324"/>';
+ if(choice==='wywyw'||choice==='wbwbw')plate+='<path d="M-7 6.4H7V12.8H-7Z M-7 19.2H7V25.6H-7Z" fill="'+(choice==='wywyw'?'#f2cd3a':'#171a1b')+'"/>';
+ if(choice==='red')plate+='<rect x="-7" width="14" height="32" fill="#bc2324"/>';
+ if(choice==='dots')plate+='<circle cy="10" r="3.1" fill="#161819"/><circle cy="22" r="3.1" fill="#161819"/>';
+ plate+='<rect x="-7" y="0" width="14" height="32" fill="none" stroke="#484f51" stroke-width=".8"/>';
+ if(o.mastDistant&&['main','ks'].includes(o.type))plate+='<path d="M-7 37H7L0 64Z" fill="#f3cc41" stroke="#414446" stroke-width="1"/>';
+ return '<g data-mastschild="'+choice+'" transform="translate('+x+' '+y+')">'+plate+'</g>';
+}
+function formPole(long,mark){
+ const base=long?96:76;
+ return '<path d="M-5 -54H5L10 '+base+'H-10Z" fill="#87949a" stroke="#44545b" stroke-width="2"/><path d="M-4 -45L6 '+(base-4)+'M4 -45L-6 '+(base-4)+'" stroke="#d4d9d8" stroke-width="1"/><path d="M-12 '+base+'H12V'+(base+8)+'H-12Z" fill="#667476"/>'+
+ (mark?'<path d="M-5 25H5V59H-5Z" fill="#f5f2e7"/><path d="M-5 25H5V36H-5Z M-5 47H5V58H-5Z" fill="#b92828"/>':'');
+}
+function formGraphic(o){
+ const a=o.aspect,night=o.formNight===true,main=o.type==='main';
+ let art=formPole(o.mastStyle==='Lang',main);
+ if(main){
+   if(night)art+=lamp(0,-38,true,a==='Hp 0'?red:green,8)+(a==='Hp 2'?lamp(0,-13,true,yellow,7):'');
+   else{
+     const arm=(lift,y)=>'<g data-wing="'+(lift?'raised':'horizontal')+'" transform="translate(0 '+y+') rotate('+(lift?-45:0)+')"><path d="M0 -4H37V4H0Z" fill="#f1eee5" stroke="#a52224" stroke-width="2.8"/><circle cx="40" r="8" fill="#f2eee6" stroke="#a52224" stroke-width="3"/><circle r="3.5" fill="#515d60"/></g>';
+     art+=arm(a!=='Hp 0',-40);
+     if(a==='Hp 2')art+=arm(true,-14);
+     else if(o.formWings!==1)art+='<g data-wing="rest"><path d="M-4 -14H4V29H-4Z" fill="#f1eee5" stroke="#a52224" stroke-width="2.8"/><circle cy="-15" r="6.5" fill="#f2eee6" stroke="#a52224" stroke-width="3"/></g>';
+   }
+ }else{
+   if(night)art+=lamp(-12,-19,true,a==='Vr 1'?green:yellow,7)+lamp(13,-43,true,a==='Vr 0'?yellow:green,7);
+   else{
+     art+=a==='Vr 1'?'<path d="M-22 -35H22V-31H-22Z" fill="#e5e2d9" stroke="#262c2c" stroke-width="1.5"/>':'<circle cy="-34" r="22" fill="#faf7ed" stroke="#22292d"/><circle cy="-34" r="17.5" fill="#eeba26" stroke="#171c1e" stroke-width="2.5"/>';
+     art+='<g transform="translate(0 '+(a==='Vr 2'?11:-6)+') rotate('+(a==='Vr 2'?-45:0)+')"><path d="M-4 '+(a==='Vr 2'?-24:0)+'H4V30L0 35L-4 30Z" fill="#eeba26" stroke="#23282b" stroke-width="2.8" paint-order="stroke"/><path d="M-4 '+(a==='Vr 2'?-24:0)+'H4V30L0 35L-4 30Z" fill="none" stroke="#fff9e8" stroke-width="1"/></g>';
+   }
+ }
+ return '<g data-formbild="'+esc(a)+'" data-ansicht="'+(night?'nacht':'tag')+'">'+art+'</g>';
+}
+function neGraphic(o){
+ if(o.signalCode==='Ne 1'){
+   let km=String(o.boardKm||'').trim();
+   if(o.boardCounter&&!km)km=kmAt(o.x);
+   const pole='<rect x="-4" y="12" width="8" height="43" fill="#f5f3ea" stroke="#303636"/><path d="M-4 18L4 13V20L-4 25Z M-4 32L4 27V34L-4 39Z M-4 46L4 41V48L-4 53Z" fill="#242a2a"/>';
+   const ref=o.boardCounter?'<rect x="-20" y="20" width="40" height="18" rx="1" fill="#f9faf7" stroke="#292f31"/>'+text(0,32,km,10,'#181e20',800):'';
+   return '<g data-ne="1">'+pole+'<path d="M-27 12L-17 -13H17L27 12Z" fill="#f9faf7" stroke="#1b2022" stroke-width="2.9"/>'+ref+'</g>';
+ }
+ return '<g data-ne="2"><rect x="-3" y="21" width="6" height="34" fill="#7c8a83"/><rect x="-16" y="-25" width="32" height="50" rx="1" fill="#fff" stroke="#202728" stroke-width="2.5"/><path d="M-9 -16L0 0L9 -16 M-9 16L0 0L9 16" fill="none" stroke="#171c1d" stroke-width="4.3" stroke-linejoin="miter"/></g>';
+}
+
+</script><script>
+// Track geometry and a simple, independent classroom movement model.
+const trainRunning=new Set(), trainCursor=new Map();
+let graphCache=null,graphKey='',lastTrainFrame=0,lastTrainSave=0;
+const trainSpeed=o=>Math.max(0,Math.min(300,Number(o.speed??80)||0));
+function trackPoint(t,u){let dx=t.x2-t.x,dy=t.y2-t.y;if(Math.abs(dx)<=25||Math.abs(dy)<=5)return {x:t.x+dx*u,y:t.y+dy*u};let v=1-u;return {x:v*v*v*t.x+3*v*v*u*(t.x+dx*.32)+3*v*u*u*(t.x2-dx*.32)+u*u*u*t.x2,y:v*v*v*t.y+3*v*v*u*t.y+3*v*u*u*t.y2+u*u*u*t.y2}}
+function projectSegment(p,a,b){let dx=b.x-a.x,dy=b.y-a.y,l2=dx*dx+dy*dy;if(!l2)return {t:0,x:a.x,y:a.y,d:Math.hypot(p.x-a.x,p.y-a.y)};let t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l2)),x=a.x+t*dx,y=a.y+t*dy;return {t,x,y,d:Math.hypot(p.x-x,p.y-y)}}
+function trackGraph(tracks){let key=JSON.stringify(tracks.map(t=>[t.id,t.x,t.y,t.x2,t.y2]));if(graphCache&&key===graphKey)return graphCache;graphKey=key;trainCursor.clear();let nodes=new Map(),edges=[];
+const node=p=>{let k=(Math.round(p.x*10)/10)+','+(Math.round(p.y*10)/10);if(!nodes.has(k))nodes.set(k,{x:p.x,y:p.y,edges:[]});return nodes.get(k)};
+let endpoints=tracks.flatMap(t=>[{x:t.x,y:t.y},{x:t.x2,y:t.y2}]);
+for(let t of tracks){let curved=Math.abs(t.x2-t.x)>25&&Math.abs(t.y2-t.y)>5,pts=[];
+if(curved){for(let i=0;i<=32;i++)pts.push(trackPoint(t,i/32))}
+else{let a=trackPoint(t,0),b=trackPoint(t,1),ts=[0,1];for(let p of endpoints){let q=projectSegment(p,a,b);if(q.d<.2)ts.push(q.t)}pts=[...new Set(ts)].sort((a,b)=>a-b).map(u=>trackPoint(t,u))}
+for(let i=1;i<pts.length;i++){let a=node(pts[i-1]),b=node(pts[i]),len=Math.hypot(b.x-a.x,b.y-a.y);if(len<.01)continue;let e={a,b,len,track:t.id};edges.push(e);a.edges.push(e);b.edges.push(e)}}
+return graphCache={edges,nodes}}
+function nearestRail(p,graph){let best=null;for(let e of graph.edges){let q=projectSegment(p,e.a,e.b);if(!best||q.d<best.d)best={...q,e}}return best}
+function setTrainOnRail(o,p,graph=trackGraph(data.items.filter(t=>t.type==='track'))){let q=nearestRail(p,graph);if(!q)return false;let desired=o.trainDir==='down'?-1:1,sign=(q.e.b.x-q.e.a.x||q.e.b.y-q.e.a.y)*desired>=0?1:-1;let cur={e:q.e,t:q.t,sign};trainCursor.set(o.id,cur);applyTrainCursor(o,cur);return true}
+function applyTrainCursor(o,c){o.x=c.e.a.x+(c.e.b.x-c.e.a.x)*c.t;o.y=c.e.a.y+(c.e.b.y-c.e.a.y)*c.t;o.rotation=Math.atan2((c.e.b.y-c.e.a.y)*c.sign,(c.e.b.x-c.e.a.x)*c.sign)*180/Math.PI}
+function chooseNext(c,at,switches){let prev=c.sign===1?c.e.a:c.e.b,ix=at.x-prev.x,iy=at.y-prev.y,il=Math.hypot(ix,iy);let candidates=at.edges.filter(e=>e!==c.e).map(e=>{let next=e.a===at?e.b:e.a;return {e,sign:e.a===at?1:-1,score:(ix*(next.x-at.x)+iy*(next.y-at.y))/(il*e.len)}}).filter(k=>k.score>-.25).sort((a,b)=>b.score-a.score);if(!candidates.length)return null;
+let sw=switches.find(s=>Math.hypot(at.x-s.x,at.y-s.y)<3);if(sw?.aspect==='Abzweig'&&candidates.length>1){let branch=candidates.filter(k=>k.e.track!==c.e.track);if(branch.length)return branch.at(-1)}return candidates[0]}
+function advanceTrain(o,d,graph,switches){let c=trainCursor.get(o.id);if(!c){if(!setTrainOnRail(o,o,graph))return false;c=trainCursor.get(o.id)}let guard=0;while(d>0&&guard++<300){let rest=(c.sign===1?1-c.t:c.t)*c.e.len;if(d<rest){c.t+=c.sign*d/c.e.len;d=0;break}d-=rest;c.t=c.sign===1?1:0;let at=c.sign===1?c.e.b:c.e.a,next=chooseNext(c,at,switches);if(!next){applyTrainCursor(o,c);return false}c={...next,t:next.sign===1?0:1};trainCursor.set(o.id,c)}applyTrainCursor(o,c);return true}
+function trainLabel(o){return (o.name||'Zug')+' · '+(trainRunning.has(o.id)?trainSpeed(o):0)+' km/h'}
+function trainFrame(now){requestAnimationFrame(trainFrame);let dt=Math.min(.1,(now-(lastTrainFrame||now))/1000);lastTrainFrame=now;if(!trainRunning.size)return;
+let graph=trackGraph(data.items.filter(t=>t.type==='track')),switches=data.items.filter(t=>t.type==='switch');let stopped=false;for(let id of [...trainRunning]){let o=data.items.find(t=>t.id===id&&t.type==='train');if(!o||!trainSpeed(o)){trainRunning.delete(id);stopped=true;continue}if(!advanceTrain(o,trainSpeed(o)/3.6*.1*10*dt,graph,switches)){trainRunning.delete(id);stopped=true}
+let g=$('scene').querySelector('[data-id="'+id+'"] > g');if(g){g.setAttribute('transform','translate('+o.x+' '+o.y+')');g.firstElementChild.setAttribute('transform','rotate('+o.rotation+') scale(1)');let label=g.querySelector('.traincaption');if(label)label.textContent=trainLabel(o)}}
+if(stopped){renderScene();if(data.items.some(o=>o.id===selected&&o.type==='train'))inspector();persist()}else if(now-lastTrainSave>1000){lastTrainSave=now;persist()}
+}
+function startTrain(o){if(!trackGraph(data.items.filter(t=>t.type==='track')).edges.length){alert('Zeichne zuerst ein Gleis.');return}if(!trainSpeed(o)){alert('Stelle zuerst eine Geschwindigkeit über 0 km/h ein.');return}if(!setTrainOnRail(o,o)){return}trainRunning.add(o.id);render();persist()}
+function stopTrain(o){trainRunning.delete(o.id);render();persist()}
+function reverseTrain(o){o.trainDir=o.trainDir==='down'?'up':'down';let c=trainCursor.get(o.id);if(c){c.sign*=-1;applyTrainCursor(o,c)}else setTrainOnRail(o,o);render();persist()}
+
+let trainDragPointer=null;
+function beginTrainDrag(o,x,y){const p=point({clientX:x,clientY:y});trainDragPointer={o,clientX:x,clientY:y,offsetX:o.x-p.x,offsetY:o.y-p.y};document.body.classList.add('train-dragging')}
+function updateTrainDrag(x,y){if(!trainDragPointer)return;trainDragPointer.clientX=x;trainDragPointer.clientY=y;const p=point({clientX:x,clientY:y});setTrainOnRail(trainDragPointer.o,{x:p.x+trainDragPointer.offsetX,y:p.y+trainDragPointer.offsetY});renderScene()}
+function endTrainDrag(){trainDragPointer=null;document.body.classList.remove('train-dragging')}
+function trainDragFrame(){requestAnimationFrame(trainDragFrame);if(!trainDragPointer)return;let r=$('canvas').getBoundingClientRect(),x=trainDragPointer.clientX,y=trainDragPointer.clientY,margin=Math.min(65,r.width/5),before=pan,oldY=verticalCenter;
+let dx=x<r.left+margin?-Math.min(1,(r.left+margin-x)/margin):x>r.right-margin?Math.min(1,(x-r.right+margin)/margin):0;
+let dy=y<r.top+margin?-Math.min(1,(r.top+margin-y)/margin):y>r.bottom-margin?Math.min(1,(y-r.bottom+margin)/margin):0;if(!dx&&!dy)return;
+let scale=$('canvas').getScreenCTM().a;pan+=dx*9/scale;verticalCenter+=dy*9/scale;setZoom(zoom);if(before!==pan||oldY!==verticalCenter)updateTrainDrag(x,y)}
+
+</script><script>
+// Display offsets only. Track coordinates and the stored signal model never change.
+function signalDisplayOffsets(items, width = 3600, height = 700) {
+  const gap = 6;
+  const overlaps = (a, b) => a.x < b.x + b.w + gap && a.x + a.w + gap > b.x &&
+    a.y < b.y + b.h + gap && a.y + a.h + gap > b.y;
+  const inSheet = b => b.x >= 4 && b.y >= 4 && b.x + b.w <= width - 4 && b.y + b.h <= height - 4;
+  const placed = [];
+  return items.map(({ box, side }, index) => {
+    const free = b => !placed.some(other => overlaps(b, other));
+    let offset = { dx: 0, dy: 0 };
+    if (!free(box)) {
+      // Avoid covering signals that have not yet been placed, too. Prefer the
+      // smallest move and, at equal distance, stay on the original track side.
+      const obstacles = [...placed, ...items.slice(index + 1).map(item => item.box)];
+      const candidates = [];
+      const add = (dx, dy) => {
+        if (dx || dy) candidates.push({dx, dy, cost: Math.hypot(dx, dy) + (dy * side < 0 ? 9 : 0)});
+      };
+      for (const other of obstacles) {
+        if (Math.abs(other.x - box.x) > box.w + other.w + 250 || Math.abs(other.y - box.y) > box.h + other.h + 250) continue;
+        const left = other.x - gap - box.w - box.x, right = other.x + other.w + gap - box.x;
+        const up = other.y - gap - box.h - box.y, down = other.y + other.h + gap - box.y;
+        for (const dx of [0, left, right]) for (const dy of [0, up, down]) add(dx, dy);
+      }
+      candidates.sort((a,b) => a.cost - b.cost);
+      const at = ({dx,dy}) => ({...box,x:box.x+dx,y:box.y+dy});
+      const within = candidate => inSheet(at(candidate));
+      let found = candidates.find(c => within(c) && !obstacles.some(b => overlaps(at(c), b))) ||
+        candidates.find(c => within(c) && free(at(c)));
+      if (!found) {
+        // Dense clusters: find any free spot inside the exported band first.
+        for (let x = 4; x + box.w <= width - 4 && !found; x += 16) {
+          for (let y = 4; y + box.h <= height - 4 && !found; y += 16) {
+            if (free({...box,x,y})) found = {dx:x-box.x,dy:y-box.y};
+          }
+        }
+      }
+      if (!found) {
+        const rightEdge = Math.max(box.x, ...placed.map(b=>b.x+b.w));
+        found = {dx:rightEdge+gap-box.x,dy:0};
+      }
+      offset = found;
+    }
+    placed.push({...box,x:box.x+offset.dx,y:box.y+offset.dy});
+    return offset;
+  });
+}
+
+</script><script>
+// Supported teaching examples, not a PZB planning or commissioning tool.
+function pzbChoicesFor(signal) {
+  if (signal.type === 'distant') return ['1000'];
+  if (signal.type === 'ks' && signal.mastDistant && signal.mastPlate !== 'none') return ['2000','1000/2000'];
+  if (signal.type === 'ks' || signal.type === 'main') return ['2000'];
+  return [];
+}
+
+function pzbAnchorFor(signal, tracks, direction, gauge = 8) {
+  const offset = direction === 'up' ? 1 : -1;
+  const nearby = tracks.filter(t => t.type === 'track' && t.x !== t.x2 &&
+    Math.abs(t.y - t.y2) < 1 && signal.x >= Math.min(t.x, t.x2) && signal.x <= Math.max(t.x, t.x2))
+    .map(t=>({y:t.y,d:(signal.y-t.y)*offset}))
+    .filter(t=>t.d>=0 && t.d<=70)
+    .sort((a,b)=>a.d-b.d);
+  if (!nearby.length) return null;
+  const y = nearby[0].y;
+  return {x:signal.x,y:y+offset*(gauge===true?15:gauge||8),trackY:y,offset};
+}
+
+function shownPzb(signal,tracks,direction,wide) {
+  if(!pzbChoicesFor(signal).includes(signal.pzbEquip)) return null;
+  const anchor=pzbAnchorFor(signal,tracks,direction,wide);
+  return anchor && {...anchor,frequency:signal.pzbEquip};
+}
+
+</script><script>
+// Original fictional training layout inspired by the uploaded track diagrams.
+// Coordinates are drawing units; signaling and movement are teaching aids only.
+const EXAMPLE_BAND_SPREAD = 1.7;
+const exampleBandX = x => Math.round((40 + (x-40)*EXAMPLE_BAND_SPREAD)*10)/10;
+const exampleBaseX = x => 40 + (x-40)/EXAMPLE_BAND_SPREAD;
+
+function spreadExampleBand(items) {
+  return items.map(o=>{
+    const x = o.type==='buffer' ? exampleBandX(o.x-10)+10 : exampleBandX(o.x);
+    return {...o,x,...(o.type==='track'?{x2:exampleBandX(o.x2)}:{}),
+      ...(o.type==='platform'?{width:Math.round(o.width*EXAMPLE_BAND_SPREAD)}:{})};
+  });
+}
+function buildExampleRoute(make, railLine, {spread=true}={}) {
+  const items=[];
+  const upper=270, lower=450;
+  const track=(name,pts)=>pts.slice(1).forEach(([x,y],i)=>items.push(railLine(...pts[i],x,y,name)));
+  const label=(x,y,name)=>items.push(make('label',x,y,name));
+  const w=(x,y,n)=>items.push(make('switch',x,y,'W '+n));
+  const platform=(x,y,name,width)=>items.push(make('platform',x,y,name,'',{width}));
+  const buffer=(x,y)=>items.push(make('buffer',x+10,y,'Prellbock'));
+  const signal=(x,y,name,useRole,direction,trackNumber,station,extra={})=>
+    items.push(make('main',x,y,name,'Hp 0',{useRole,direction,trackNumber,station,...extra}));
+  const running=(name,y,xs)=>track(name,xs.map(x=>[x,y]));
+
+  // The straight bands are identifiable through each side connection.
+  running('Streckengleis ↓',upper,[40,620,1350,2370,2810,3580,5050]);
+  running('Streckengleis ↑',lower,[40,1100,2550,2630,3750,4550,4800]);
+
+  label(965,54,'Bf Hainbrück');
+  label(960,218,'Gleis 1 · Durchfahrt');
+  label(960,500,'Gleis 2 · Durchfahrt');
+  label(960,169,'Gleis 3 · Überholgleis');
+  track('Überholgleis Hainbrück',[[620,upper],[760,135],[1170,135],[1350,upper]]);
+  track('Stumpfgleis Hainbrück',[[1100,lower],[1220,550],[1430,550]]);
+  [[620,upper],[1100,lower],[1350,upper]].forEach(([x,y],i)=>w(x,y,i+1));
+  platform(970,86,'Bahnsteig · Überholgleis',240);
+  platform(965,360,'Bahnsteig · Gleis 1 / 2',370);
+  label(1310,586,'Gleis 4 · Stumpfgleis');buffer(1430,550);
+  signal(440,lower+47,'A','Esig','up','2','Hainbrück');
+  signal(1510,upper-47,'F','Esig','down','1','Hainbrück');
+  signal(800,upper-47,'P1','Asig','down','1','Hainbrück');
+  signal(1200,lower+47,'N2','Asig','up','2','Hainbrück');
+  signal(800,88,'P3','Asig','down','3','Hainbrück');
+  signal(1130,182,'N3','Asig','up','3','Hainbrück');
+
+  // Long double-track approach with its road crossing separate from the switches.
+  label(1830,75,'BÜ Eichenweg');
+  items.push(make('cross',1830,360,'Eichenweg','Geschlossen',
+    {crossKind:'half',het:true,roadWidth:42,roadHeight:292,electrified:false}));
+
+  label(2590,72,'Üst Fichtenrain');
+  track('Überleitung W 1 / W 2',[[2370,upper],[2550,lower]]);
+  track('Überleitung W 3 / W 4',[[2630,lower],[2810,upper]]);
+  [[2370,upper],[2550,lower],[2630,lower],[2810,upper]].forEach(([x,y],i)=>w(x,y,i+1));
+  signal(2250,lower+47,'101','Bksig','up','2','Fichtenrain',{sequence:1});
+  signal(2250,upper+47,'103','Bksig','up','1','Fichtenrain',{sequence:2});
+  signal(2940,upper-47,'102','Bksig','down','1','Fichtenrain',{sequence:1});
+  signal(2940,lower-47,'104','Bksig','down','2','Fichtenrain',{sequence:2});
+
+  // Unlike Hainbrück, Moorfeld has an asymmetric fan of two stubs,
+  // plus a platform loop on the opposite side of the main tracks.
+  label(4250,46,'Bf Moorfeld');
+  label(4145,317,'Gleis 1 · Durchfahrt');
+  label(4145,403,'Gleis 2 · Durchfahrt');
+  label(4240,592,'Gleis 5 · Bahnsteiggleis');
+  track('Abstellgleis 3',[[3580,upper],[3760,138],[3840,138],[4180,138]]);
+  track('Abstellgleis 4',[[3840,138],[3970,62],[4160,62]]);
+  buffer(4180,138);buffer(4160,62);
+  label(4070,109,'Gleis 3 · Abstellgleis');label(4060,34,'Gleis 4 · Abstellgleis');
+  track('Bahnsteiggleis Moorfeld',[[3750,lower],[3920,555],[4370,555],[4550,lower]]);
+  [[3580,upper],[3750,lower],[3840,138],[4550,lower]].forEach(([x,y],i)=>w(x,y,i+1));
+  platform(4145,502,'Bahnsteig · Gleis 2 / 5',310);
+  platform(4150,220,'Bahnsteig · Gleis 1',300);
+  signal(3360,lower+47,'A','Esig','up','2','Moorfeld');
+  signal(3910,upper-47,'P1','Asig','down','1','Moorfeld');
+  signal(4420,lower+47,'N2','Asig','up','2','Moorfeld');
+  signal(3950,602,'N5','Asig','up','5','Moorfeld');
+
+  track('Gleisverbindung · Übergang Moorfeld',[[4800,lower],[5050,upper]]);
+  w(5050,upper,5);
+  track('Eingleisiger Streckenabschnitt Moorfeld – Heideblick',[[5050,upper],[5690,upper],[5960,upper]]);
+  label(5440,76,'Eingleisig · Moorfeld – Heideblick');
+  label(5690,166,'Hp Heideblick');
+  platform(5690,324,'Bahnsteig Heideblick',180);
+  signal(5150,upper-47,'F','Esig','down','1','Moorfeld');
+  items.push(make('distant',5420,upper-47,'f','Vr 0',{
+    useRole:'Vsig',direction:'down',targetSignal:'F',station:'Moorfeld'
+  }));
+
+  // The added sections share the single line after Heideblick, then branch out.
+  track('Eingleisiger Streckenabschnitt Heideblick – Erlental',[[5960,upper],[6220,upper],[6490,upper]]);
+  label(6160,70,'Eingleisig · Heideblick – Erlental');
+
+  label(6800,55,'Bf Erlental');
+  track('Gleis 1 Erlental',[[6490,upper],[7130,upper]]);
+  track('Gleis 2 Erlental · Ausweichgleis',[[6490,upper],[6650,430],[6970,430],[7130,upper]]);
+  w(6490,upper,1);w(7130,upper,2);
+  platform(6820,350,'Bahnsteig Erlental',265);
+  label(6810,226,'Gleis 1 · Durchfahrt');
+  label(6810,472,'Gleis 2 · Ausweichgleis');
+  signal(6380,upper+47,'A','Esig','up','1','Erlental');
+  signal(7240,upper-47,'F','Esig','down','1','Erlental');
+  signal(6590,upper-47,'P1','Asig','down','1','Erlental');
+  signal(7030,upper+47,'N1','Asig','up','1','Erlental');
+  signal(6720,383,'P2','Asig','down','2','Erlental');
+  signal(6930,477,'N2','Asig','up','2','Erlental');
+
+  track('Eingleisiger Streckenabschnitt Erlental – Kranichmoor',[[7130,upper],[7500,upper]]);
+  label(7500,80,'Abzw Kranichmoor');
+  w(7500,upper,1);
+  signal(7370,upper+47,'109','Bksig','up','1','Kranichmoor',{sequence:5});
+  track('Streckenast Seefeld',[[7500,upper],[8110,upper],[9050,upper]]);
+  signal(7800,upper-47,'110','Bksig','down','1','Kranichmoor',{sequence:5});
+  label(8650,148,'Hp Seefeld');
+  platform(8650,325,'Bahnsteig Seefeld',195);
+
+  track('Streckenast Buchenau',[[7500,upper],[7770,445],[8030,445],[8270,505],[9300,505]]);
+  signal(7910,398,'112','Bksig','down','1','Kranichmoor',{sequence:6});
+  items.push(make('cross',8460,505,'BÜ Mühlenweg','Geschlossen',
+    {crossKind:'lights',het:false,roadWidth:38,roadHeight:119,electrified:false}));
+  label(8980,397,'Hp Buchenau');
+  platform(8980,554,'Bahnsteig Buchenau',192);
+
+  // Continue both older branches instead of replacing their scenery.
+  track('Eingleisiger Streckenabschnitt Seefeld – Silberau',[[9050,270],[9550,270],[9900,270]]);
+  label(9470,86,'Bk Seefelder Heide');
+  signal(9410,317,'113','Bksig','up','1','Seefelder Heide',{sequence:7});
+  signal(9530,223,'114','Bksig','down','1','Seefelder Heide',{sequence:7});
+  track('Streckenast Buchenau Ost',[[9300,505],[9390,505],[9750,505]]);
+  track('Buchenau Ost · Stumpfgleis 2',[[9390,505],[9540,580],[9740,580]]);
+  w(9390,505,1);buffer(9750,505);buffer(9740,580);
+  label(9580,392,'Bf Buchenau Ost');
+  platform(9580,468,'Kopfbahnsteig · Gleis 1',179);
+  label(9590,546,'Gleis 2 · Stumpfgleis');
+
+  // Eastbound corridor: two independent main lines, with individual
+  // junction nodes and no implicit connections through road crossings.
+  running('Streckengleis Ost ↓',270,[9900,10230,10820,11750,12330,13300,16580]);
+  track('Übergang Silberau · Gleis 2',[[9900,270],[10050,450]]);
+  running('Streckengleis Ost ↑',450,[10050,11960,12120,13780,14450,15680,16580]);
+  w(9900,270,1);
+  label(10530,68,'Bf Silberau');
+  track('Überholgleis Silberau',[[10230,270],[10370,137],[10670,137],[10820,270]]);
+  w(10230,270,2);w(10820,270,3);
+  platform(10520,357,'Inselbahnsteig · Gleis 1 / 2',345);
+  platform(10520,99,'Bahnsteig · Gleis 3',190);
+  label(10520,215,'Gleis 1 · Durchfahrt');
+  label(10520,496,'Gleis 2 · Durchfahrt');
+  label(10520,178,'Gleis 3 · Überholgleis');
+  signal(9820,317,'A','Esig','up','1','Silberau');
+  signal(10950,223,'F','Esig','down','1','Silberau');
+  signal(10380,223,'P1','Asig','down','1','Silberau');
+  signal(10670,497,'N2','Asig','up','2','Silberau');
+  signal(10620,184,'N3','Asig','up','3','Silberau');
+
+  const crossing=(x,y,name,crossKind,roadHeight,het=false)=>
+    items.push(make('cross',x,y,name,'Geschlossen',{crossKind,roadWidth:42,roadHeight,het,electrified:false}));
+  crossing(11200,360,'BÜ Kirchweg','full',285,true);
+  label(12050,64,'Üst Bruchfeld');
+  track('Überleitung Bruchfeld W 1 / W 2',[[11750,270],[11960,450]]);
+  track('Überleitung Bruchfeld W 3 / W 4',[[12120,450],[12330,270]]);
+  [[11750,270],[11960,450],[12120,450],[12330,270]].forEach(([x,y],i)=>w(x,y,i+1));
+  signal(11640,497,'115','Bksig','up','2','Bruchfeld',{sequence:8});
+  signal(12460,223,'116','Bksig','down','1','Bruchfeld',{sequence:8});
+  crossing(12850,360,'BÜ Lindendamm','half',273,true);
+  label(12720,74,'Bk Lindendamm');
+  signal(12650,497,'117','Bksig','up','2','Lindendamm',{sequence:9});
+  signal(12790,223,'118','Bksig','down','1','Lindendamm',{sequence:9});
+
+  label(13320,62,'Abzw Weidenkreuz');
+  track('Streckenast Kiefernwald',[[13300,270],[13550,105],[14280,105],[15760,105]]);
+  w(13300,270,1);
+  signal(13180,317,'119','Bksig','up','1','Weidenkreuz',{sequence:10});
+  signal(13630,223,'120','Bksig','down','1','Weidenkreuz',{sequence:10});
+  signal(13650,58,'122','Bksig','down','1','Weidenkreuz',{sequence:11});
+  crossing(14320,105,'BÜ Waldweg','lights',108);
+  label(15090,55,'Hp Kiefernwald');
+  platform(15090,154,'Bahnsteig Kiefernwald',200);
+
+  label(14110,203,'Bf Talbrück');
+  track('Gleis 3 Talbrück · Bahnsteiggleis',[[13780,450],[13930,549],[14290,549],[14450,450]]);
+  w(13780,450,1);w(14450,450,2);
+  platform(14110,500,'Bahnsteig · Gleis 2 / 3',310);
+  label(14110,311,'Gleis 1 · Durchfahrt');
+  label(14110,407,'Gleis 2 · Durchfahrt');
+  label(14110,585,'Gleis 3 · Bahnsteiggleis');
+  signal(13685,497,'A','Esig','up','2','Talbrück');
+  signal(14650,223,'F','Esig','down','1','Talbrück');
+  signal(14355,596,'N3','Asig','up','3','Talbrück');
+  label(14910,224,'Bk Flussbogen');
+  signal(14820,497,'123','Bksig','up','2','Flussbogen',{sequence:12});
+  signal(15000,223,'124','Bksig','down','1','Flussbogen',{sequence:12});
+  crossing(15300,360,'BÜ Deichstraße','full',288);
+
+  label(16080,168,'Bf Seehafen');
+  track('Gleis 3 Seehafen · Ladegleis',[[15680,450],[15840,551],[16300,551]]);
+  w(15680,450,1);buffer(16300,551);
+  platform(16080,359,'Bahnsteig · Gleis 1 / 2',312);
+  platform(16060,598,'Laderampe · Gleis 3',260);
+  label(16080,311,'Gleis 1 · Durchfahrt');
+  label(16080,497,'Gleis 2 · Durchfahrt');
+  signal(15540,497,'A','Esig','up','2','Seehafen');
+  signal(16460,223,'F','Esig','down','1','Seehafen');
+  signal(16160,497,'N2','Asig','up','2','Seehafen');
+
+  // Two independent starting points on the straight, double-track approach.
+  items.push(make('train',550,upper,'Zug 1 ←','',{demoTrain:1,speed:75,trainDir:'down',rotation:180}),
+             make('train',580,lower,'Zug 2 →','',{demoTrain:2,speed:100,trainDir:'up'}));
+  return {title:'Streckennetz Hainbrück – Erlental – Seehafen',items:spread?spreadExampleBand(items):items,exampleVersion:spread?17:16,kmAxis:true};
+}
+
+</script><script>
+const $=id=>document.getElementById(id), uid=()=>Math.random().toString(36).slice(2,10), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const defs={formMain:['Formhauptsignal','⚑','Hp 0'],formDistant:['Formvorsignal','◉','Vr 0'],ne1:['Ne 1 · Trapeztafel','▱',''],ne2:['Ne 2 · Vorsignaltafel','▣',''],catalog:['Signal aus Katalog','▨',''],main:['Hauptsignal','◉','Hp 0'],distant:['Vorsignal','⦿','Vr 0'],ks:['Ks-Signal','●','Hp 0'],sh:['Sperrsignal','◈','Hp 0'],cross:['Bahnübergang','╫','Offen'],het:['HET','▣','Bereit'],switch:['Weiche','⑂','Gerade'],platform:['Bahnsteig','▬',''],buffer:['Prellbock','⊣',''],pzb:['PZB am Signal','◇','Aktiv'],station:['Gebäude','▤',''],label:['Beschriftung','T',''],train:['Zug','▰','']};
+const groups=[['WERKZEUGE',[['select','Auswählen','↖'],['hand','Verschieben','✥'],['track','Gleis zeichnen','═']]],['LICHTSIGNALE',['main','distant','ks','sh']],['FORMSIGNALE & TAFELN',['formMain','formDistant','ne1','ne2']],['INFRASTRUKTUR',['switch','cross','het','platform','buffer','pzb','station','label','train']]];
+const states={main:['Hp 0','Hp 1','Hp 2','Kennlicht','Dunkel'],distant:['Vr 0','Vr 1','Vr 2','Dunkel'],ks:['Hp 0','Ks 1','Ks 2','Kennlicht','Dunkel'],sh:['Hp 0','Sh 1','Kennlicht','Dunkel'],cross:['Offen','Geschlossen','Gestört'],het:['Bereit','Betätigt'],switch:['Gerade','Abzweig'],pzb:['Aktiv','Inaktiv']};
+const descriptions={'Hp 0':'Halt','Hp 1':'Fahrt','Hp 2':'Langsamfahrt','Vr 0':'Halt erwarten','Vr 1':'Fahrt erwarten','Vr 2':'Langsamfahrt erwarten','Ks 1':'Fahrt','Ks 2':'Halt erwarten','Sh 1':'Fahrverbot aufgehoben','Zs 1':'Ersatzsignal','Zs 7':'Vorsichtsignal','Zs 8':'Gegengleisfahrt-Ersatzsignal','Kennlicht':'Kennlicht','Dunkel':'Kein Licht'};
+const mk=(type,x,y,name,aspect,extra={})=>({id:uid(),type,x,y,name:name??defs[type][0],aspect:aspect??defs[type][2],zs:'Kein',rotation:0,...(type==='cross'?{crossKind:'half',het:true,hetPressed:false,electrified:false,roadWidth:58,roadHeight:240}:{}),...extra});
+const line=(x,y,x2,y2,name='')=>({id:uid(),type:'track',x,y,x2,y2,name});
+const worldWidth=()=>Math.max(data.exampleVersion>=17?28600:data.exampleVersion>=16?16800:data.exampleVersion>=15?9400:data.exampleVersion>=13?6000:data.exampleVersion>=11?4800:3600,data.items.reduce((max,o)=>Math.max(max,o.x+150,(o.x2||0)+150),0));
+function example(){const d=buildExampleRoute(mk,line); d.items=d.items.filter(o=>o.type!=='pzb');for(const o of d.items)delete o.pzbEquip;return d}
+
+const embedded=window.parent!==window;
+let storageKey='gc-studio-standalone-v1';
+if(embedded){try{if(typeof parent.gcStudioStorageKey==='string'&&parent.gcStudioStorageKey.startsWith('gc-studio-user-v1:'))storageKey=parent.gcStudioStorageKey;else storageKey=null}catch{storageKey=null}document.body.classList.add('embedded');$('gc-back').onclick=()=>{persist();parent.postMessage({type:'gc-studio-close'},location.origin)}}
+let data;try{data=(storageKey&&JSON.parse(localStorage.getItem(storageKey)))||example();if(!Array.isArray(data.items)||typeof data.title!=='string')data=example()}catch{data=example()}for(const o of data.items)if(o.type==='cross'&&!o.crossKind){o.crossKind='half';o.het=data.items.some(h=>h.type==='het'&&Math.hypot(h.x-o.x,h.y-o.y)<170);o.roadWidth=58;o.roadHeight=240}if(!data.exampleVersion&&data.title==='Lindenfeld – Eichenberg – Nordtal'){let v=JSON.stringify(data.items.map(({id,...o})=>o)),h=2166136261;for(let i=0;i<v.length;i++)h=Math.imul(h^v.charCodeAt(i),16777619);if((h>>>0)===2166532650){try{storageKey&&localStorage.setItem(storageKey+'-before-naming',JSON.stringify(data))}catch{}data=example()}}
+
+let pendingCatalog=null,tool='select',selected=null,first=null,drag=null,mode='edit',zoom=1,pan=0,verticalCenter=350,history=[],future=[];
+function persist(){const badge=document.querySelector('.save');try{if(!storageKey)throw Error();localStorage.setItem(storageKey,JSON.stringify(data));if(badge)badge.innerHTML='<i></i> Lokal gespeichert'}catch{if(badge)badge.textContent='Nicht lokal gespeichert · JSON exportieren'}}
+window.addEventListener('pagehide',persist);
+function record(){history.push(JSON.stringify(data));if(history.length>80)history.shift();future=[]}
+function commit(fn){record();fn();render();persist()}
+function undo(){if(!history.length)return;trainRunning.clear();trainCursor.clear();future.push(JSON.stringify(data));data=JSON.parse(history.pop());selected=null;render();persist()}
+function redo(){if(!future.length)return;trainRunning.clear();trainCursor.clear();history.push(JSON.stringify(data));data=JSON.parse(future.pop());selected=null;render();persist()}
+function lamp(x,y,on,color,r=6,blink=false){let id=color==='#ff3c30'?'litRed':color==='#32f07b'?'litGreen':color==='#ffce31'?'litYellow':'litWhite';return '<g'+(on&&blink?' class="blink"':'')+'><circle cx="'+x+'" cy="'+(y+.6)+'" r="'+(r+1.6)+'" fill="#06090a" stroke="#424a4d" stroke-width=".7"/><path d="M'+(x-r-1)+' '+y+' A'+(r+1)+' '+(r+1)+' 0 0 1 '+(x+r+1)+' '+y+'" fill="none" stroke="#090d0f" stroke-width="2.1"/><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#'+(on?id:'lens')+')" '+(on?'filter="url(#glow)"':'')+'/><path d="M'+(x-r*.55)+' '+(y-r*.48)+'Q'+x+' '+(y-r*.97)+' '+(x+r*.5)+' '+(y-r*.48)+'" fill="none" stroke="#fff" stroke-width=".65" opacity="'+(on?.45:.1)+'"/></g>'}
+const green='#32f07b',red='#ff3c30',yellow='#ffce31',white='#ffffff';
+const roles={'':'Nicht festgelegt','Esig':'Einfahrsignal','Asig':'Ausfahrsignal','Bksig':'Blocksignal','Zsig':'Zwischensignal','Dsig':'Deckungssignal','Sbk':'Selbstblocksignal','Vsig':'Vorsignal'};
+function ledPanel(content,y,wide=38){return '<g transform="translate(0 '+y+')"><rect x="'+(-wide/2)+'" y="-16" width="'+wide+'" height="32" rx="2" fill="#22292d" stroke="#667176" stroke-width="1"/><path d="M'+(-wide/2+2)+' -13H'+(wide/2-2)+'" stroke="#586164" stroke-width="1"/>'+content+'</g>'}
+function ledText(value,color,y=0){return '<text x="0" y="'+(y+8)+'" text-anchor="middle" font-family="monospace" font-size="24" font-weight="800" fill="'+color+'" filter="url(#glow)">'+esc(value)+'</text>'}
+function extraGraphic(code,value){const stroke=(d,color)=>'<path d="'+d+'" stroke="'+color+'" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';switch(code){
+case 'Zs 3':return ledText(value||'6',white);case 'Zs 3v':return ledText(value||'4',yellow);case 'Zs 2':return ledText(value||'A',white);case 'Zs 2v':return ledText(value||'A',yellow);
+case 'Zs 6':return stroke('M-10 -11V-5L10 5V11',white);
+case 'Zs 13':return stroke('M-9 -10V10M-9 0H11',yellow);
+case 'Zs 1':return lamp(0,-8,true,white,3.8)+lamp(-10,8,true,white,3.8)+lamp(10,8,true,white,3.8);
+case 'Zs 7':return lamp(-10,-8,true,yellow,3.8)+lamp(10,-8,true,yellow,3.8)+lamp(0,8,true,yellow,3.8);
+case 'Zs 8':return lamp(0,-8,true,white,3.8,true)+lamp(-10,8,true,white,3.8,true)+lamp(10,8,true,white,3.8,true);
+case 'Zp 9':return Array.from({length:10},(_,i)=>lamp(Math.cos(i*Math.PI/5)*10,Math.sin(i*Math.PI/5)*10,true,green,2)).join('');
+case 'Zp 10':return stroke('M-11 0H11',white);default:return ''}
+}
+function configuredExtras(o){let vals=[['Zs 3',o.zs3],['Zs 2',o.zs2],['Zs 6',o.zs6],['Zs 13',o.zs13],['Zs 3v',o.zs3v],['Zs 2v',o.zs2v],['Zp 9',o.zp9],['Zp 10',o.zp10]].filter(([c,v])=>v);let top=vals.filter(([c])=>['Zs 3','Zs 2','Zs 6','Zs 13'].includes(c)),bottom=vals.filter(([c])=>!['Zs 3','Zs 2','Zs 6','Zs 13'].includes(c));return top.map(([c,v],i)=>ledPanel(extraGraphic(c,v),-65-i*35)).join('')+bottom.map(([c,v],i)=>ledPanel(extraGraphic(c,v),o.zs&&o.zs!=='Kein'?82+i*35:48+i*35)).join('')}
+function signal(o){if(isForm(o))return formGraphic(o);let a=o.aspect,z=o.zs,main=o.type==='main',ks=o.type==='ks',sh=o.type==='sh',distant=o.type==='distant';
+let length=o.mastStyle==='Kurz'?0:o.mastStyle==='Lang'?80:48;let s='<g transform="translate(0 '+length+')"><rect x="-13" y="115" width="26" height="13" rx="1" fill="#a0a5a2" stroke="#616c68" stroke-width="1"/><rect x="-9" y="117" width="18" height="7" fill="#7b8580"/><path d="M-5 25H5V119H-5Z" fill="url(#mast)" stroke="#35463b" stroke-width=".8"/><path d="M-5 26H5M-5 68H5M-5 112H5" stroke="#35453c" stroke-width="2"/><path d="M-8 119L-5 109M8 119L5 109" stroke="#526458" stroke-width="2"/></g><path d="M-4 25H4V'+(35+length)+'H-4Z" fill="url(#mast)"/>';
+if(main){s+='<path d="M-22 -41L-17 -46H22L25 -42V31H-25V-42Z" fill="url(#housing)" stroke="#444d52" stroke-width="1.25"/><path d="M-23 -40V29M23 -41V29" stroke="#626a6d" stroke-width=".8" opacity=".8"/>';
+s+=lamp(-11,-31,a==='Hp 0',red,8)+lamp(10,-31,a==='Hp 1'||a==='Hp 2',green,8)+lamp(-11,15,a==='Kennlicht',white,8)+lamp(10,15,a==='Hp 2',yellow,8)}
+if(ks){s+='<path d="M-23 -39L-20 -44H20L24 -39V18H-24V-39Z" fill="url(#housing)" stroke="#4e5659" stroke-width="1.1"/>'+lamp(0,-29,a==='Hp 0',red,8.5)+lamp(-12,1,a==='Ks 1',green,8)+lamp(12,1,a==='Ks 2',yellow,8)+lamp(0,-8,a==='Kennlicht',white,3.8)}
+if(distant){s+='<path d="M-28 -27L-20 -41H16L29 -26V15L20 26H-16L-29 12Z" fill="url(#housing)" stroke="#555d60" stroke-width="1.1"/>'+lamp(-13,10,a!=='Dunkel',a==='Vr 1'?green:yellow,7.5)+lamp(13,-22,a!=='Dunkel',a==='Vr 0'?yellow:green,7.5)}
+if(sh){s='<rect x="-17" y="22" width="34" height="9" fill="#8a938c" stroke="#505952"/><rect x="-18" y="-19" width="36" height="41" rx="4" fill="url(#housing)" stroke="#596366"/>'+lamp(-9,-7,a==='Hp 0',red,5.5)+lamp(9,-7,a==='Hp 0'||a==='Sh 1'||a==='Kennlicht',a==='Hp 0'?red:white,5.5)+lamp(-9,9,a==='Sh 1',white,5.5)}
+if((main||ks)&&z&&z!=='Kein'){s+='<rect x="-17" y="34" width="34" height="29" rx="2" fill="#20282b" stroke="#798083" stroke-width="1"/>';if(z==='Zs 7'){s+=lamp(-10,41,true,yellow,4.2)+lamp(10,41,true,yellow,4.2)+lamp(0,56,true,yellow,4.2)}else{s+=lamp(0,41,true,white,4.2,z==='Zs 8')+lamp(-10,56,true,white,4.2,z==='Zs 8')+lamp(10,56,true,white,4.2,z==='Zs 8')}}
+return s+(main||ks?mastPlateGraphic(o,0,66+length):sh?mastPlateGraphic(o,20,-9):'')+((main||ks||distant)?configuredExtras(o):'')}
+const text=(x,y,t,size=13,color='#294654',weight=600)=>'<text x="'+x+'" y="'+y+'" fill="'+color+'" font-family="Segoe UI,Arial,sans-serif" font-size="'+size+'" text-anchor="middle" font-weight="'+weight+'">'+esc(t)+'</text>';
+const places={Bf:'BAHNHOF','Üst':'ÜBERLEITSTELLE',Abzw:'ABZWEIGSTELLE',Hp:'HALTEPUNKT',Bk:'BLOCKSTELLE'};
+function placeInfo(o){if(o.type!=='label')return null;
+let single=String(o.name||'').match(/^Eingleisig · (.+)$/i);if(single)return {kind:'EINGLEISIG',name:single[1]};let m=String(o.name||'').match(/^(Bf|Üst|Abzw|Hp|Bk)\s+(.+)$/i);if(!m)return o.placeKind?{kind:o.placeKind,name:o.name}:null;let key=Object.keys(places).find(k=>k.toLowerCase()===m[1].toLowerCase());return {kind:places[key],name:m[2]}}
+function trackLabelGraphic(name){
+ const width=Math.max(102,name.length*6.8+22);
+ return '<rect x="'+(-width/2)+'" y="-13" width="'+width+'" height="26" rx="5" fill="#fcfcfa" stroke="#a8bfbb" stroke-width="1"/>'+
+   text(0,4,name,11.5,'#23474b',750);
+}
+function placeGraphic(o){let p=placeInfo(o);if(!p)return /^Gleis [1-9] · /.test(o.name)?trackLabelGraphic(o.name):text(0,4,o.name,15);let w=Math.max(150,Math.min(450,p.name.length*12+46));return '<rect x="'+(-w/2)+'" y="-36" width="'+w+'" height="57" rx="6" fill="#fdfefd" stroke="#bed2ce" stroke-width="1.25"/><rect x="'+(-w/2)+'" y="-36" width="5" height="57" rx="2" fill="#137c70"/>'+text(0,-18,p.kind,10,'#298279',800)+text(0,6,p.name,22,'#1d393d',800)}
+const crossingKinds={half:'Halbschranken + Lichtzeichen',full:'Vollschranken + Lichtzeichen',lights:'Nur Lichtzeichen',none:'Nicht technisch gesichert'};
+function bu(o,part='all'){
+let k=Object.hasOwn(crossingKinds,o.crossKind)?o.crossKind:'half',w=Math.max(32,Math.min(140,Number(o.roadWidth)||58)),h=Math.max(90,Math.min(520,Number(o.roadHeight)||240)),secured=k!=='none'&&o.aspect==='Geschlossen',fault=o.aspect==='Gestört',t=-h/2,b=h/2,x=w/2;
+let road='<rect x="'+(-x-4)+'" y="'+t+'" width="'+(w+8)+'" height="'+h+'" rx="2" fill="#cbc9c4"/><rect x="'+(-x)+'" y="'+t+'" width="'+w+'" height="'+h+'" fill="#777d80"/><path d="M'+(-x+3)+' '+t+'V'+b+' M'+(x-3)+' '+t+'V'+b+'" stroke="#e9e9e4" stroke-width="1.7"/><path d="M0 '+t+'V'+b+'" stroke="#eee" stroke-width="1.3" stroke-dasharray="11 9"/>';
+if(part==='road')return road;
+let detail='';
+function crossbuck(px,py){return '<g transform="translate('+px+' '+py+')"><path d="M-7 -9L7 9M-7 9L7 -9" stroke="#fbf9f4" stroke-width="6"/><path d="M-7 -9L-4 -5M4 5L7 9M-7 9L-4 5M4 -5L7 -9" stroke="#cb302f" stroke-width="6"/></g>'}
+function roadLamp(px,py){return '<g transform="translate('+px+' '+py+')"><rect x="-7" y="-13" width="14" height="23" rx="3" fill="#30373b" stroke="#92999c"/>'+lamp(0,-6,secured,red,4)+lamp(0,4,fault,yellow,4,fault)+'</g>'}
+for(let [px,py] of [[-x-13,t+27],[x+13,b-27]]){detail+=crossbuck(px,py);if(k!=='none')detail+=roadLamp(px,py+(py<0?22:-22));}
+function boom(px,py,direction,length){let dx=secured?direction*length:0,dy=secured?0:(py<0?-length:length);let d='M'+px+' '+py+'l'+dx+' '+dy;return '<path d="'+d+'" stroke="#494c4e" stroke-width="7" stroke-linecap="round"/><path d="'+d+'" stroke="#faf9f2" stroke-width="5"/><path d="'+d+'" stroke="#d83a36" stroke-width="5" stroke-dasharray="8 8"/><rect x="'+(px-5)+'" y="'+(py-6)+'" width="10" height="12" rx="2" fill="#555e60" stroke="#303b3e"/>'}
+if(k==='half'||k==='full'){let length=k==='full'?w:w/2;detail+=boom(-x-2,t+42,1,length)+boom(x+2,b-42,-1,length)}
+if(o.electrified)detail+='<path d="M'+(-x-10)+' '+(t+9)+'H'+(x+10)+' M'+(-x-10)+' '+(b-9)+'H'+(x+10)+'" stroke="#8e642d" stroke-width="1.5" stroke-dasharray="3 4"/>';
+if(o.het){let px=x+20,py=b-12;detail+='<g transform="translate('+px+' '+py+')"><rect x="-10" y="-12" width="20" height="24" rx="2" fill="#f3bd46" stroke="#664d22"/>'+text(0,-3,'HET',7,'#342b19',800)+lamp(0,5,!!o.hetPressed,green,3)+'</g>'}
+return (part==='all'?road:'')+detail+text(0,t-12,o.name,14,'#2b424d',700)+text(0,b+20,k==='none'?'Nicht technisch gesichert':fault?'Gestört':secured?'Gesichert':'Offen',11,fault?'#b46e10':secured?'#087e76':'#52636d');
+}
+function catalogGraphic(o){let code=o.signalCode||'?',v=o.signalValue||'6',n=esc(code),post='<rect x="-2.5" y="12" width="5" height="44" fill="#7c8a83"/>';let box=(fill,stroke,w=42,h=44)=>'<rect x="'+(-w/2)+'" y="'+(-h/2)+'" width="'+w+'" height="'+h+'" rx="1" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2"/>';
+if(code.startsWith('Hl ')){let n=code.slice(3),upper=['1','2','3a','3b','4','5','6a','6b'].includes(n)?green:yellow,blink=['4','5','6a','6b','7','8','9a','9b'].includes(n),lower=!['1','4','7','10'].includes(n),strip=['2','5','8','11'].includes(n)?green:['3b','6b','9b','12b'].includes(n)?yellow:null;
+return post+box('#242a2c','#4f5c60',46,74)+lamp(-11,-22,upper===yellow,yellow,7,blink)+lamp(11,-22,upper===green,green,7,blink)+lamp(-11,1,lower,yellow,7)+lamp(11,1,false,red,7)+lamp(0,22,false,white,4)+(strip?'<rect x="-20" y="39" width="40" height="12" rx="2" fill="#22292b"/>'+[-12,-4,4,12].map(x=>lamp(x,45,true,strip,2.4)).join(''):'')}
+if(code.startsWith('Sv ')){let n=+code.slice(3),left=n===0?yellow:green,right=[0,2,6].includes(n)?yellow:green;return post+box('#252b2e','#5b686a',50,75)+lamp(-11,-23,true,left,7)+lamp(11,-23,true,right,7)+lamp(-11,0,false,white,6)+lamp(11,0,false,white,6)+lamp(-11,24,[4,5,6].includes(n),yellow,7)+lamp(11,24,[3,5].includes(n),yellow,7)}
+if(code.startsWith('Sk '))return post+box('#202628','#546164',26,44)+lamp(0,-11,code==='Sk 1',green,7)+lamp(0,11,code==='Sk 2',yellow,7);
+if(['Hp 0','Hp 1','Hp 2','Ks 1','Ks 2','Vr 0','Vr 1','Vr 2','Sh 0','Sh 1'].includes(code)){let type=code.startsWith('Hp')?'main':code.startsWith('Ks')?'ks':code.startsWith('Vr')?'distant':'sh';return '<g transform="scale(.6)">'+signal({...o,type,aspect:code==='Sh 0'?'Hp 0':code,zs:'Kein'})+'</g>'}
+if(['Zs 1','Zs 2','Zs 2v','Zs 3','Zs 3v','Zs 6','Zs 7','Zs 8','Zs 13','Zp 9','Zp 10'].includes(code))return post+ledPanel(extraGraphic(code,v),0,44);
+switch(code){
+case 'Lf 6':return post+'<path d="M-25 -22H25L0 29Z" fill="#f3c640" stroke="#1b2224" stroke-width="3"/>'+text(0,0,v,22,'#171b1c',800);
+case 'Lf 7':return post+box('#fff','#181f20')+text(0,8,v,25,'#151c1c',800);
+case 'Lf 2':case 'Lf 3':case 'Lf 5':return post+box(code==='Lf 2'?'#f2cd3a':'#fff',code==='Lf 2'?'#fff':'#242a2c')+text(0,10,code==='Lf 3'?'E':'A',29,'#161c1d',750);
+case 'Ne 1':case 'Ne 2':return neGraphic(o);
+case 'Ne 3':return post+box('#f8f9f8','#283032',24,64)+Array.from({length:Math.max(1,Math.min(3,Number(v)||3))},(_,i)=>'<path d="M-10 '+(-21+i*12)+'l20 9" stroke="#151b1c" stroke-width="4"/>').join('');
+case 'Ne 4':return post+box('#fff','#171b1c',28,64)+Array.from({length:8},(_,i)=>'<rect x="'+(-13+(i%2)*13)+'" y="'+(-31+Math.floor(i/2)*15.5)+'" width="13" height="15.5" fill="#171b1c"/>').join('');
+case 'Ne 5':return post+box('#fff','#202525',30,42)+text(0,10,'H',29,'#151a1a',750);
+case 'Sh 2':return post+box('#c9312e','#fff',47,32);
+case 'Ra 10':return post+box('#fff','#1b2020',52,24)+text(0,4,'Halt für Rangierfahrten',4.8,'#202525',750);
+case 'Ra 11':return post+text(0,12,'W',44,'#e1ad29',900);
+case 'Zs 10':return post+'<path d="M0 -27L23 -4H10V26H-10V-4H-23Z" fill="#202524"/><path d="M0 19V-13M-10 -3L0 -13L10 -3" fill="none" stroke="white" stroke-width="4"/>';
+case 'Zs 12':return post+box('#fff','#c52424',36,36)+text(0,9,'M',27,'#c52424',650);
+case 'Zs 103':return post+box('#1e2425','#121819',25,58)+[-16,0,16].map(y=>'<path d="M0 '+(y-5)+'l6 5-6 5-6-5Z" fill="white"/>').join('');
+case 'Bü 0':case 'Bü 1':return post+box('#242a2c','#e4c331',31,49)+lamp(0,-14,code==='Bü 1',white,5,true)+ '<circle cy="10" r="7" fill="#eac43c"/><path d="M-4 27L4 33M-4 37L4 43M-4 47L4 53" stroke="white" stroke-width="3"/>';
+case 'Bü 3':return post+box('#fff','#202626',23,46)+[-13,0,13].map(y=>'<rect x="-10" y="'+y+'" width="20" height="7" fill="#1d2223"/>').join('');
+default:return '<rect x="-35" y="-22" width="70" height="42" rx="6" fill="#f3f5f4" stroke="#97aaa5" stroke-dasharray="4 3"/>'+text(0,-4,n,13,'#264e49',800)+text(0,11,'LERNREFERENZ',7.4,'#71867e',700)
+}}
+function graphic(o){if(['main','distant','ks','sh'].includes(o.type))return signal(o);switch(o.type){case 'catalog':return catalogGraphic(o);case 'cross':return bu(o);
+case 'het':return '<rect x="-13" y="-15" width="26" height="30" rx="3" fill="#e2e9ea" stroke="#405b69"/>'+text(0,-3,'HET',8)+lamp(0,6,o.aspect==='Betätigt',green,4);
+case 'switch':return '<circle cx="0" cy="0" r="12" fill="transparent"/>';
+case 'platform':return '<rect x="'+(-(o.width||240)/2)+'" y="-15" width="'+(o.width||240)+'" height="30" rx="4" fill="#d4e0e5" stroke="#8195a2"/><path d="M'+(-(o.width||240)/2+5)+' 10h'+((o.width||240)-10)+'" stroke="white" stroke-dasharray="9 6" stroke-width="2"/>'+text(0,4,o.name,12);
+case 'buffer':return '<path d="M-10 -12V12M-10 0H14M-10 -12L14 0L-10 12" fill="none" stroke="#40525d" stroke-width="4"/>';
+case 'pzb':return '<rect x="-12" y="-6" width="24" height="12" rx="2" fill="'+(o.aspect==='Aktiv'?'#d4a849':'#acb8bd')+'" stroke="#576d79"/>';
+case 'station':return '<rect x="-75" y="-26" width="150" height="52" rx="5" fill="#dbe5e8" stroke="#8ba0ac"/><path d="M-75 -26L0 -47L75 -26" fill="#7893a2"/>'+text(0,5,o.name,13);
+case 'train':return '<rect x="-63" y="-17" width="126" height="34" rx="9" fill="#ecf1f0" stroke="#30434b" stroke-width="1.5"/><path d="M-56 -13H33V13H-56Z" fill="#aebbc3"/><rect x="-53" y="-11" width="80" height="7" rx="1" fill="#425e69"/><rect x="-53" y="4" width="80" height="7" rx="1" fill="#425e69"/><path d="M34 -15H49Q63 -13 63 0Q63 13 49 15H34Z" fill="'+(o.demoTrain===2?'#25678e':'#bd302b')+'"/><path d="M43 -9Q55 -9 57 0Q55 9 43 9Z" fill="#253b46"/><circle cx="58" cy="-9" r="2.5" fill="#fff5c3"/><circle cx="58" cy="9" r="2.5" fill="#fff5c3"/><path d="M-58 -16H29M-58 16H29" stroke="'+(o.demoTrain===2?'#25678e':'#bb302b')+'" stroke-width="2.5"/>';
+
+case 'label':return placeGraphic(o);default:return ''}}
+function rail(o,part='all'){
+let dx=o.x2-o.x,dy=o.y2-o.y,len=Math.hypot(dx,dy);if(!len)return '';const wide=data.exampleVersion>=9, crisp=data.exampleVersion>=10;
+const connector=crisp&&/^(Überleitung|Gleisverbindung)/.test(o.name);
+const gauge=connector?10:crisp?12:wide?15:8;
+const bed=connector?36:crisp?46:wide?57:29,sleepersWidth=bed-5;let curved=Math.abs(dx)>25&&Math.abs(dy)>5, nx=curved?0:-dy/len*gauge,ny=curved?gauge:dx/len*gauge;function path(ox=0,oy=0){let a=o.x+ox,b=o.y+oy,c=o.x2+ox,e=o.y2+oy;return curved?'M'+a+' '+b+'C'+(a+dx*.32)+' '+b+' '+(c-dx*.32)+' '+e+' '+c+' '+e:'M'+a+' '+b+'L'+c+' '+e}let d=path();
+let sleepers='<path fill="none" d="'+d+'" stroke="#dedbd1" stroke-width="'+bed+'" stroke-linecap="round"/><path fill="none" d="'+d+'" stroke="#6e5346" stroke-width="'+sleepersWidth+'" stroke-dasharray="5 6"/><path fill="none" d="'+d+'" stroke="#a27e65" stroke-width="'+(sleepersWidth-2)+'" stroke-dasharray="4.3 6.7"/>';
+let rails=[-1,1].map(m=>{let p=path(nx*m,ny*m);return '<path fill="none" d="'+p+'" stroke="#565d61" stroke-width="4.3" stroke-linecap="round"/><path fill="none" d="'+p+'" stroke="#c3c6c7" stroke-width="2.2" stroke-linecap="round"/><path fill="none" d="'+p+'" stroke="#f6f7f5" stroke-width=".7" stroke-linecap="round"/>'}).join('');
+if(part==='sleepers')return sleepers;return rails+'<path fill="none" d="'+d+'" stroke="transparent" stroke-width="'+(bed+3)+'"/>';
+}
+const isSignal=o=>['main','ks','distant','sh'].includes(o.type);
+function transform(o){return 'translate('+o.x+' '+o.y+') rotate('+(Number(o.rotation)||0)+')'}
+function closestTrack(o){return data.items.filter(x=>x.type==='track'&&x.x2!==x.x&&Math.abs(x.y-x.y2)<1&&o.x>=Math.min(x.x,x.x2)&&o.x<=Math.max(x.x,x.x2)).sort((a,b)=>Math.abs(a.y-o.y)-Math.abs(b.y-o.y))[0]}
+function directionOf(o){if(o.direction==='up'||o.direction==='down')return o.direction;let near=closestTrack(o);let up=near?o.y>near.y:true;return ((Number(o.rotation)||0)%360===180?!up:up)?'up':'down'}
+function signalAngle(o){return (directionOf(o)==='up'?-90:90)+(o.direction?0:(Number(o.rotation)||0)%180)}
+const kmAt=x=>((data.exampleVersion>=17?exampleBaseX(x):x)/100).toFixed(1).replace('.',',');
+function suggestedName(o){let up=directionOf(o)==='up',track=String(o.trackNumber||'1').trim(),n=Math.max(1,Math.floor(Number(o.sequence)||1)),role=o.useRole;
+if(o.type==='sh')return 'L'+track+(up?'X':'Y');
+if(o.type==='distant')return String(o.targetSignal||'A').toLowerCase();
+if(role==='Esig'){let letter=(up?'ABCDE':'FGHJK')[Math.min(4,n-1)];return letter+(o.counterTrack?letter:'')}
+if(role==='Asig')return (up?'N':'P')+track;
+if(role==='Zsig')return (up?'RTV':'SUW')[Math.min(2,n-1)]+track;
+if(role==='Bksig'||role==='Sbk'){let block=101+2*(n-1)+(up?0:1);return (role==='Sbk'?'Sbk ':'')+block}
+return o.name||''}
+function kmAxis(){
+ if(!data.kmAxis)return '';
+ const long=data.exampleVersion>=17,end=worldWidth()-40, lastKm=Math.floor((long?exampleBaseX(end):end)/100)*100;
+ let s='<path d="M40 625H'+end+'" stroke="#a1b4b1" stroke-width="1.1"/>'+
+  text(120,610,'← absteigend',11,'#41645f',700)+text(440,610,'aufsteigend →',11,'#41645f',700);
+ for(let base=100;base<=lastKm;base+=100){
+  const x=long?exampleBandX(base):base, major=base%500===0;
+  s+='<path d="M'+x+' 625v'+(major?10:5)+'" stroke="#829a96"/>';
+  if(major||base===100||base===lastKm)s+=text(x,651,'km '+kmAt(x),12,'#405e5a',650);
+ }
+ return s;
+}
+
+
+function wrapItem(o,body){return '<g data-id="'+o.id+'" style="cursor:pointer" '+(o.type==='train'&&o.demoTrain?'data-demo-train="'+o.demoTrain+'" ':'')+(o.type==='pzb'?'data-legacy-pzb ':'')+(o.id===selected?'class="selected"':'')+'>'+body+'</g>'}
+function spaceSignalGraphics(scene, signals) {
+  const groups = [...scene.querySelectorAll('[data-signal-display]')];
+  let boxes = groups.map((group,i)=>{
+    const {x,y,width,height}=group.getBBox(), o=signals[i], near=closestTrack(o);
+    return {box:{x:x+o.x,y:y+o.y,w:width,h:height},side:near&&o.y<near.y?-1:1};
+  });
+  const connectors = [];
+  signalDisplayOffsets(boxes,worldWidth(),700).forEach(({dx,dy},i)=>{
+    if(!dx&&!dy)return;
+    const o=signals[i],box=boxes[i].box;
+    groups[i].setAttribute('transform','translate('+dx+' '+dy+')');
+    groups[i].parentElement.setAttribute('data-signal-offset','true');
+    const endX=Math.max(box.x+dx,Math.min(o.x,box.x+dx+box.w));
+    const endY=Math.max(box.y+dy,Math.min(o.y,box.y+dy+box.h));
+    connectors.push('<path d="M'+o.x+' '+o.y+'L'+endX+' '+endY+'" fill="none" stroke="#326d66" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="'+o.x+'" cy="'+o.y+'" r="3" fill="#326d66" stroke="#fff"/>');
+  });
+  scene.querySelector('[data-signal-connectors]').innerHTML=connectors.join('');
+  $('offsetlegend').hidden=!connectors.length;
+}
+function renderPzbOnRail(o, tracks) {
+  if (!isSignal(o) || !o.pzbEquip) return '';
+  const mag=shownPzb(o,tracks,directionOf(o),data.exampleVersion>=10?12:data.exampleVersion>=9?15:8);
+  if (!mag) return '';
+  return '<g data-pzb-frequency="'+esc(mag.frequency)+'" transform="translate('+mag.x+' '+mag.y+')" pointer-events="none">'+
+    '<title>'+esc(o.name)+' · '+esc(mag.frequency)+' Hz (schematisch)</title>'+
+    '<rect x="-11" y="-3.5" width="22" height="7" rx="1" fill="#404e54" stroke="#fff" stroke-width="1"/>'+
+    text(0,-mag.offset*10+(mag.offset<0?5:0),mag.frequency+' Hz',9,'#274247',750)+'</g>';
+}
+function renderScene(){
+let tracks=data.items.filter(o=>o.type==='track'),crossings=data.items.filter(o=>o.type==='cross'),objects=data.items.filter(o=>!['track','cross'].includes(o.type)&&(o.type!=='pzb'||mode==='edit')).sort((a,b)=>(a.type==='train')-(b.type==='train'));
+let inner=tracks.map(o=>wrapItem(o,rail(o,'sleepers'))).join('');
+inner+=crossings.map(o=>wrapItem(o,'<g transform="'+transform(o)+'">'+bu(o,'road')+'</g>')).join('');
+inner+=tracks.map(o=>wrapItem(o,rail(o,'rails'))).join('');
+inner+=crossings.map(o=>wrapItem(o,'<g transform="'+transform(o)+'">'+bu(o,'furniture')+'</g>')).join('');
+inner+=objects.map(o=>renderPzbOnRail(o,tracks)).join('');
+inner+='<g pointer-events="none" data-signal-connectors aria-hidden="true"></g>';
+const signals=[];
+inner+=objects.map(o=>{let sig=isSignal(o), arrangement=sig||o.type==='catalog',angle=isForm(o)?0:sig?signalAngle(o):o.rotation||0,scale=sig?.58:1;
+if(arrangement)signals.push(o);
+let body='<g transform="translate('+o.x+' '+o.y+')">'+(arrangement?'<g data-signal-display>':'')+'<g transform="rotate('+angle+') scale('+scale+')">'+graphic(o)+'</g>';
+if(sig){let near=closestTrack(o),upper=near&&o.y<near.y,y=upper?-30:30;let name=String(o.name||'').trim()+(isForm(o)?(directionOf(o)==='up'?' →':' ←'):''),w=Math.max(25,name.length*6.8+9);body+='<title>'+esc(o.name)+' · Signal-Details öffnen</title><rect x="-13" y="-12" width="26" height="24" fill="transparent" pointer-events="all"/><g transform="translate(0 '+y+')"><rect x="'+(-w/2)+'" y="-10" width="'+w+'" height="20" rx="1" fill="#fafafa" stroke="#69716f" stroke-width=".8"/>'+text(0,3.8,name,11.5,'#17201e',800)+'</g>'}
+else if(o.type==='train'){body+='<text class="traincaption" x="0" y="-25" text-anchor="middle" font-size="13" font-weight="750" stroke="#fcfcfa" stroke-width="3" paint-order="stroke" fill="#263e46">'+esc(trainLabel(o))+'</text>'}else if(o.type==='switch'){let active=o.aspect==='Abzweig';let w=Math.max(33,String(o.name).length*7+18);body+='<g transform="translate(0 26)"><rect x="'+(-w/2)+'" y="-10" width="'+w+'" height="20" rx="4" fill="#fdfefd" stroke="'+(active?'#12887b':'#b8c5c2')+'"/><path d="M'+(-w/2+6)+' 2h7'+(active?'l-4 -5':'')+'" stroke="#148275" stroke-width="1.5"/>'+text(5,4,o.name,10,'#3f5b5c',700)+'</g>'}else if(o.type==='catalog'){body+=text(0,72,o.signalCode,11,'#385758',750)}else if(!['label','platform','station','train'].includes(o.type)){body+=text(0,23,o.name+(o.type==='pzb'?' · ungeprüft':''),11)}
+return wrapItem(o,body+(arrangement?'</g>':'')+'</g>')}).join('');
+$('scene').innerHTML=kmAxis()+inner;
+let o=data.items.find(x=>x.id===selected);if(o?.type==='track'&&mode==='edit')$('scene').insertAdjacentHTML('beforeend',[['start',o.x,o.y],['end',o.x2,o.y2]].map(([h,x,y])=>'<circle data-id="'+o.id+'" data-handle="'+h+'" cx="'+x+'" cy="'+y+'" r="7" fill="#fff" stroke="#078d82" stroke-width="3" style="cursor:move"/>').join(''));
+spaceSignalGraphics($('scene'),signals);
+}
+const placeFilterKinds={station:'BAHNHOF',junction:'ABZWEIGSTELLE',crossover:'ÜBERLEITSTELLE',block:'BLOCKSTELLE',crossing:'BAHNÜBERGANG',halt:'HALTEPUNKT'};
+function mapStop(o){
+ if(o.type==='cross'&&data.exampleVersion>=16) return {kind:'BAHNÜBERGANG',name:o.name};
+ return placeInfo(o);
+}
+function renderStops(){
+ const extended=data.exampleVersion>=16,selector=$('stop-kind'),bar=$('stop-tools'),rail=$('stops'),scroll=rail.scrollLeft;
+ bar.hidden=!extended;
+ $('band-bounds').hidden=data.exampleVersion<17||!extended;
+ const kind=extended?placeFilterKinds[selector.value]:null;
+ const stops=data.items.map(o=>({o,p:mapStop(o)})).filter(({p})=>p&&(!kind||p.kind===kind)).sort((a,b)=>a.o.x-b.o.x);
+ rail.innerHTML=stops.length?stops.map(({o,p})=>'<button data-stop="'+o.id+'" title="'+esc(p.kind)+'"><span>'+esc(p.kind)+'</span>'+esc(p.name)+'</button>').join(''):'<span class="stopempty">Keine passenden Stellen</span>';
+ rail.scrollLeft=scroll;
+ $('stop-total').textContent=stops.length+' Stellen';
+}
+function jumpBandEdge(end) {
+ selected=null;render();pan=end?worldWidth():0;verticalCenter=350;setZoom(1);
+}
+$('band-start').onclick=()=>jumpBandEdge(false);
+$('band-end').onclick=()=>jumpBandEdge(true);
+$('stop-kind').onchange=()=>{$('stops').scrollLeft=0;renderStops()};
+$('stops').onclick=e=>{
+ const b=e.target.closest('[data-stop]');if(!b)return;
+ const o=data.items.find(n=>n.id===b.dataset.stop);if(!o)return;
+ selected=null;render();verticalCenter=350;const z=innerWidth<=680?0.72:1;pan=o.x-baseWidth()/z/2;setZoom(z);
+};
+let trackViewDirection='up';
+function renderTrackLegend(){
+ const shown=data.exampleVersion>=11;
+ const group=$('tracklegend');group.hidden=!shown;if(!shown)return;
+ const up=trackViewDirection==='up';
+ $('trackdir-up').setAttribute('aria-pressed',String(up));
+ $('trackdir-down').setAttribute('aria-pressed',String(!up));
+ $('trackroles').textContent=up?'Oben: Gegengleis · Unten: Regelgleis':'Oben: Regelgleis · Unten: Gegengleis';
+}
+$('trackdir-up').onclick=()=>{trackViewDirection='up';renderTrackLegend()};
+$('trackdir-down').onclick=()=>{trackViewDirection='down';renderTrackLegend()};
+function demoTrains(){
+ return [1,2].map(n=>data.items.find(o=>o.type==='train'&&o.demoTrain===n)).filter(Boolean);
+}
+function renderDemoControl(){
+ const trains=demoTrains(),btn=$('parallel-demo'),running=trains.some(o=>trainRunning.has(o.id));
+ btn.hidden=trains.length!==2;
+ btn.textContent=running?'■ Beide Züge stoppen':'▶ Beide Züge starten';
+}
+$('parallel-demo').onclick=()=>{
+ const trains=demoTrains();if(trains.length!==2)return;
+ if(trains.some(o=>trainRunning.has(o.id))){
+   trains.forEach(o=>trainRunning.delete(o.id));render();persist();return;
+ }
+ const sx=x=>data.exampleVersion>=17?exampleBandX(x):x;
+ const points=[{x:sx(550),y:270,dir:'down'},{x:sx(580),y:450,dir:'up'}];
+ const tracks=data.items.filter(o=>o.type==='track'),graph=trackGraph(tracks);
+ if(!points.every(p=>nearestRail(p,graph)?.d<1)){
+   $('status').textContent='Die beiden Demogleise wurden verändert. Bitte Züge einzeln starten.';return;
+ }
+ trains.forEach((train,i)=>{
+   const p=points[i];train.trainDir=p.dir;
+   if(!trainSpeed(train))train.speed=i===0?75:100;
+   if(setTrainOnRail(train,p,graph))trainRunning.add(train.id);
+ });
+ selected=null;pan=sx(565)-baseWidth()/2;verticalCenter=350;setZoom(1);
+ setMode('operate');persist();
+};
+function render(){renderStops();renderTrackLegend();renderDemoControl();$('gridrect').setAttribute('width',worldWidth());setZoom(zoom); $('title').value=data.title;$('heading').textContent=data.title;$('kmnote').textContent=data.kmAxis?'← absteigende km · aufsteigende km → · schematisch'+(data.exampleVersion>=7?' · Fiktive Übungsstrecke':''):'Neue Musterstrecke mit realistischen Signalnamen über „Beispiel“ laden';$('count').textContent=data.items.length+' Elemente · '+data.items.filter(o=>['main','ks','distant','sh'].includes(o.type)).length+' Signale';$('undo').disabled=!history.length;$('redo').disabled=!future.length;renderScene();inspector();}
+function toggleTools(open){document.body.classList.toggle('tools-open',open);$('tooltoggle').setAttribute('aria-expanded',String(open))}
+function closeTools(){toggleTools(false)}
+function toggleActions(open){document.body.classList.toggle('actions-open',open);$('actiontoggle').setAttribute('aria-expanded',String(open))}
+$('tooltoggle').onclick=()=>{toggleActions(false);toggleTools(!document.body.classList.contains('tools-open'))};
+$('actiontoggle').onclick=()=>{closeTools();toggleActions(!document.body.classList.contains('actions-open'))};
+$('projectactions').addEventListener('click',e=>{if(e.target.closest('button'))toggleActions(false)});
+$('canvas').addEventListener('pointerdown',()=>{closeTools();toggleActions(false)},true);
+function setTool(t){closeTools();document.body.classList.toggle('placing',t!=='select');tool=t;first=null;$('temp').innerHTML='';document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));$('status').textContent=t==='select'?'Element anklicken oder ziehen':t==='track'?'Ersten Gleispunkt anklicken':t==='pzb'?'Zugehöriges Signal anklicken':t==='hand'?'Arbeitsfläche ziehen':'Position für '+defs[t][0]+' anklicken';$('canvas').style.cursor=t==='select'?'default':t==='hand'?'grab':'crosshair'}
+$('palette').innerHTML=groups.map(([name,arr])=>'<div class="group">'+name+'</div>'+arr.map(t=>{let [id,label,icon]=Array.isArray(t)?t:[t,...defs[t]];return '<button class="tool" data-tool="'+id+'"><em>'+icon+'</em>'+label+'</button>'}).join('')).join('');document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));let catButton=document.createElement('button');catButton.className='tool catalogbutton';catButton.innerHTML='<em>▤</em> Signalkatalog 301';catButton.onclick=()=>{renderCatalog();$('catalogDialog').showModal()};$('palette').prepend(catButton);
+$('cataloggroup').innerHTML='<option value="">Alle Signalgruppen</option>'+[...new Map(signalCatalog.map(x=>[x.group,x.groupName])).entries()].map(([g,n])=>'<option value="'+g+'">'+esc(g+' · '+n)+'</option>').join('');
+function renderCatalog(){let q=$('catalogsearch').value.toLowerCase().trim(),g=$('cataloggroup').value,items=signalCatalog.filter(x=>(!g||x.group===g)&&(!q||(x.code+' '+(names301[x.code]||'')+' '+x.groupName).toLowerCase().includes(q)));$('catalogresults').innerHTML=items.map(x=>'<button class="catalogcard" data-code="'+esc(x.code)+'"><span class="code301">'+esc(x.code)+'</span><span class="catalogname">'+esc(names301[x.code]||x.groupName)+'</span><span class="catstatus '+(vectorCodes.has(x.code)?'isvector':'')+'">'+(vectorCodes.has(x.code)?'Grafik':'Referenz')+' · '+x.mod+'</span></button>').join('')||'<p>Keine passenden Signale.</p>';document.querySelectorAll('[data-code]').forEach(b=>b.onclick=()=>{pendingCatalog=b.dataset.code;$('catalogDialog').close();setTool('catalog');$('status').textContent=pendingCatalog+' platzieren: Position anklicken'})}
+$('catalogsearch').oninput=renderCatalog;$('cataloggroup').onchange=renderCatalog;$('closecatalog').onclick=()=>$('catalogDialog').close();
+
+function inspector(){let o=data.items.find(x=>x.id===selected);document.body.classList.toggle('has-selection',!!o);if(!o){$('props').innerHTML='<div class="empty"><b>Kein Element ausgewählt</b>Wähle ein Gleis oder Signal im Streckenplan aus. Hier kannst du Bezeichnung, Signalbild und Position ändern.<br><br><span class="note">Im Simulationsmodus bleiben die Gleise fest; Signalbilder lassen sich weiterhin einstellen.</span></div>';return}
+let isSig=isSignal(o), form=isForm(o);let out='<button id="closeprops" class="closeprops" aria-label="Auswahl schließen">×</button>'+'<p class="prophead">'+esc(o.type==='track'?'Gleis':form?(o.type==='main'?'Formhauptsignal':'Formvorsignal'):defs[o.type][0])+'</p><div class="note">'+esc(o.name||'Unbenannt')+'</div>';
+if(o.type==='train'){let running=trainRunning.has(o.id);out+='<div class="trainpanel"><div class="trainreadout"><span>'+ (running?'FAHRT':'STAND')+'</span><strong id="traincurrent">'+(running?trainSpeed(o):0)+' <small>km/h</small></strong></div><label class="field" for="trainspeed">Sollgeschwindigkeit (km/h)</label><input id="trainspeed" type="number" min="0" max="300" step="5" value="'+trainSpeed(o)+'"><input id="trainrange" type="range" min="0" max="300" step="5" value="'+trainSpeed(o)+'" aria-label="Geschwindigkeit"><div class="state"><button class="primary" id="trainstart" '+(running?'disabled':'')+'>▶ Fahren</button><button id="trainstop" '+(!running?'disabled':'')+'>■ Stopp</button></div><button class="wide" id="trainreverse">↔ Richtung wechseln</button><p class="note">Zug gedrückt halten und über das Gleis ziehen. Die Bewegung läuft mit 10× Zeitraffung; keine automatische Überwachung von Signalstellung oder Zugabständen.</p></div>'}
+if(o.type==='pzb')out+='<p class="note">Alter, frei gesetzter Magnet ohne geprüfte Signalzuordnung. Nur im Editor sichtbar. Für neue Magnete bitte das zugehörige Signal auswählen.</p>';
+if(isSig&&mode==='edit'){
+ const choices=pzbChoicesFor(o), anchor=pzbAnchorFor(o,data.items,directionOf(o),data.exampleVersion>=10?12:data.exampleVersion>=9?15:8);
+ if(choices.length){
+  out+='<label class="field" for="pzbEquip">PZB am Signal</label><select id="pzbEquip" '+(!anchor?'disabled':'')+'>'+
+    '<option value="">Kein Magnet</option>'+choices.map(v=>'<option value="'+v+'" '+(o.pzbEquip===v?'selected':'')+'>'+v+' Hz</option>').join('')+'</select>';
+  out+='<p class="note">'+(anchor?'Nur eindeutige Signalbeispiele. 500 Hz, Geschwindigkeitsüberwachungen und Sonderfälle sind hier nicht abgebildet.':'Kein passendes gerades Gleis auf der Signal-Seite am selben Standort.')+'</p>';
+ }
+}
+if(isSig)out+='<div class="preview"><svg viewBox="'+(form?'-65 -81 130 188':o.zs3||o.zs2||o.zs6||o.zs13?'-64 -185 128 375':'-43 -55 86 269')+' " width="160" height="240">'+signal(o)+'</svg></div>';if(placeInfo(o))out+='<div class="note">Betriebsstellenname direkt unter Bezeichnung bearbeiten. Prefix Bf, Üst, Abzw, Hp oder Bk bestimmt die Betriebsstellenart.</div>';
+if(isSig&&mode==='edit'&&['main','distant'].includes(o.type))out+='<label class="field" for="construction">Signalbauart</label><select id="construction"><option value="light" '+(!form?'selected':'')+'>Lichtsignal</option><option value="form" '+(form?'selected':'')+'>Formsignal</option></select>';
+if(form)out+='<label class="toggleline"><input type="checkbox" id="formNight" '+(o.formNight?'checked':'')+'> Nachtzeichen anzeigen</label><p class="note">'+(o.type==='main'?'Rot-weiße Mastkennzeichnung zur Erkennbarkeit. Kein Mastschild eines Lichtsignals.':'Dreibegriffiges Beispiel in DS-Darstellung. Ne 2 separat im Baukasten.')+'</p>';
+if(form&&mode==='edit'){
+ out+='<label class="field" for="useRole">Verwendung</label><select id="useRole">'+Object.entries(roles).filter(([v])=>o.type==='distant'?v==='Vsig':v!=='Vsig').map(([v,n])=>'<option value="'+v+'" '+((o.useRole||'')===v?'selected':'')+'>'+n+'</option>').join('')+'</select>';
+ if(o.type==='main')out+='<label class="field" for="formWings">Bauform</label><select id="formWings"><option value="1" '+(o.formWings===1?'selected':'')+'>Einflügelig: Hp 0 / Hp 1</option><option value="2" '+(o.formWings!==1?'selected':'')+'>Zweiflügelig: Hp 0 / Hp 1 / Hp 2</option></select>';
+}
+if(allowedMastPlates(o).length&&mode==='edit'){
+ out+='<label class="field" for="mastPlate">Mastschild</label><select id="mastPlate"><option value="none" '+(mastPlateChoice(o)==='none'?'selected':'')+'>Ohne (nur für Übungsdarstellung)</option>'+allowedMastPlates(o).map(v=>'<option value="'+v+'" '+(mastPlateChoice(o)===v?'selected':'')+'>'+mastPlateNames[v]+'</option>').join('')+'</select>';
+ if(['main','ks'].includes(o.type)&&mastPlateChoice(o)!=='none')out+='<label class="toggleline"><input type="checkbox" id="mastDistant" '+(o.mastDistant?'checked':'')+'> Gelbes Dreieck · zusätzliche Vorsignalfunktion</label>';
+}
+if(states[o.type])out+='<span class="field">Signalbild / Zustand</span><div class="state">'+(o.type==='cross'&&o.crossKind==='none'?['Offen']:(signalStates(o)||states[o.type])).map(a=>'<button data-aspect="'+a+'" class="'+(o.aspect===a?'on':'')+'">'+(o.type==='cross'&&a==='Geschlossen'?'Gesichert':a)+'</button>').join('')+'</div><p class="note">'+esc(o.type==='cross'&&o.aspect==='Geschlossen'?'Gesichert':descriptions[o.aspect]||o.aspect)+'</p>';
+if(!form&&['main','ks'].includes(o.type))out+='<span class="field">Zusatzsignal</span><div class="state">'+['Kein','Zs 1','Zs 7','Zs 8'].map(z=>'<button data-zs="'+z+'" '+(!['Hp 0','Dunkel'].includes(o.aspect)&&z!=='Kein'?'disabled':'')+' class="'+(o.zs===z?'on':'')+'">'+z+'</button>').join('')+'</div><p class="note">'+esc(descriptions[o.zs]||'Zusatzsignal aus')+'</p>';
+if(!form&&['main','ks','distant'].includes(o.type)){
+out+='<div class="configtitle">Signalverwendung und Zusatzanzeiger</div>';if(mode==='edit')out+='<label class="field" for="useRole">Verwendung</label><select id="useRole">'+Object.entries(roles).filter(([v])=>o.type==='distant'?v==='Vsig':v!=='Vsig').map(([v,n])=>'<option value="'+v+'" '+((o.useRole||'')===v?'selected':'')+'>'+n+'</option>').join('')+'</select><label class="field">Mastbauform</label><select id="mastStyle">'+['Standard','Lang','Kurz'].map(v=>'<option '+((o.mastStyle||'Standard')===v?'selected':'')+'>'+v+'</option>').join('')+'</select>';
+for(const [k,n] of [['zs3','Zs 3 · Geschwindigkeitsanzeiger'],['zs3v','Zs 3v · Geschwindigkeitsvoranzeiger']])out+='<label class="field" for="'+k+'">'+n+'</label><select id="'+k+'"><option value="">Aus</option>'+Array.from({length:16},(_,i)=>i+1).map(v=>'<option value="'+v+'" '+(String(o[k])===String(v)?'selected':'')+'>'+v+' · '+v*10+' km/h</option>').join('')+'</select>';
+for(const [k,n] of [['zs2','Zs 2 · Richtungsanzeiger'],['zs2v','Zs 2v · Richtungsvoranzeiger']])out+='<label class="field" for="'+k+'">'+n+'</label><input id="'+k+'" maxlength="2" placeholder="Aus / Buchstabe" value="'+esc(o[k]||'')+'">';
+for(const [k,n] of [['zs6','Zs 6 · Gegengleisanzeiger'],['zs13','Zs 13 · Frühhalt/Stumpfgleis'],['zp9','Zp 9 · Abfahrsignal'],['zp10','Zp 10 · Türschließauftrag']])out+='<label class="toggleline"><input type="checkbox" id="'+k+'" '+(o[k]?'checked':'')+'> '+n+'</label>';
+out+='<p class="note">Signalbilder und Anzeigen sind manuell einstellbar. Nicht jede Kombination ist betrieblich zulässig. Keine automatische Fahrstraßen- oder Zulässigkeitsprüfung.</p>';
+}
+if(o.type==='catalog'){let e=signalCatalog.find(x=>x.code===o.signalCode);out+='<div class="preview"><svg viewBox="-70 -63 140 160" width="145" height="160">'+catalogGraphic(o)+'</svg></div><p class="note">'+esc(names301[o.signalCode]||e?.groupName||'Signalbuch')+' · '+esc(e?.mod||'301')+'</p><p class="note">'+(vectorCodes.has(o.signalCode)?'Schematische Signalzeichnung':'Lernreferenz – keine Signalbildsimulation')+'</p>';if(/^(Hl|Sv|Sk|Bü [01])/.test(o.signalCode)){let g=o.signalCode.split(' ')[0],variants=signalCatalog.filter(x=>x.group===g&&vectorCodes.has(x.code));out+='<label class="field">Signalstellung</label><select id="signalVariant">'+variants.map(x=>'<option '+(x.code===o.signalCode?'selected':'')+'>'+x.code+'</option>').join('')+'</select>'}if(numberCodes.has(o.signalCode)||lettersCodes.has(o.signalCode))out+='<label class="field">Kennziffer / Zeichen</label><input id="signalValue" maxlength="2" value="'+esc(o.signalValue||'')+'">';}
+if(o.type==='catalog'&&['Ne 1','Ne 2'].includes(o.signalCode)){
+ const n=o.signalCode==='Ne 1';
+ out+='<p class="note">'+(n?'Kennzeichnet die Stelle eines betrieblich vorgeschriebenen Halts vor einer Betriebsstelle. Am Gegengleis kann sie ein fehlendes gültiges Haupt- oder Sperrsignal kennzeichnen.':'Kennzeichnet in der Regel ein Vorsignal. Kann in den vorgesehenen Fällen auch allein vor Ne 1 stehen. Keine Fahrtfreigabe.')+'</p>';
+ if(mode==='edit')out+='<label class="toggleline"><input type="checkbox" id="boardCounter" '+(o.boardCounter?'checked':'')+'> Gegengleis-Beispiel</label>';
+ if(n&&o.boardCounter&&mode==='edit')out+='<label class="field" for="boardKm">Kilometer am Standort</label><input id="boardKm" maxlength="12" placeholder="Aus der Muster-Kilometrierung" value="'+esc(o.boardKm||'')+'">';
+}
+if(o.type==='cross'){
+let kind=o.crossKind||'half';out+='<div class="configtitle">BÜ-Ausstattung</div><label class="field" for="crosskind">Sicherungsart</label><select id="crosskind" '+(mode==='edit'?'':'disabled')+'>'+Object.entries(crossingKinds).map(([v,n])=>'<option value="'+v+'" '+(kind===v?'selected':'')+'>'+n+'</option>').join('')+'</select><label class="toggleline"><input type="checkbox" id="crosshet" '+(o.het?'checked':'')+' '+(mode==='edit'?'':'disabled')+'> HET vorhanden</label><label class="toggleline"><input type="checkbox" id="electrified" '+(o.electrified?'checked':'')+' '+(mode==='edit'?'':'disabled')+'> Elektrifiziert (schematisch)</label>';
+if(o.het)out+='<button class="wide '+(o.hetPressed?'primary':'')+'" id="presshet">'+(o.hetPressed?'HET zurücksetzen':'HET betätigen')+'</button><p class="note">HET-Betätigung und BÜ-Sicherung werden getrennt dargestellt.</p>';
+if(mode==='edit')out+='<label class="field" for="roadwidth">Straßenbreite</label><input id="roadwidth" type="number" min="32" max="140" value="'+(o.roadWidth||58)+'"><label class="field" for="roadheight">Übergangslänge</label><input id="roadheight" type="number" min="90" max="520" value="'+(o.roadHeight||240)+'">';
+}
+if(isSig){let dir=directionOf(o),suggestion=suggestedName(o);out+='<div class="configtitle">Signalbezeichnung</div><p class="note">'+(dir==='up'?'→ aufsteigende Kilometrierung':'← absteigende Kilometrierung')+(data.kmAxis?' · km '+kmAt(o.x):'')+(o.station?' · '+esc(o.station):'')+'</p>';
+if(mode==='edit'){out+='<label class="field" for="direction">Fahrtrichtung</label><select id="direction"><option value="up" '+(dir==='up'?'selected':'')+'>→ Aufsteigend</option><option value="down" '+(dir==='down'?'selected':'')+'>← Absteigend</option></select>';
+if(o.type==='distant')out+='<label class="field">Zugehöriges Hauptsignal</label><input id="targetSignal" value="'+esc(o.targetSignal||'A')+'">';
+else{out+='<label class="field">Gleisnummer</label><input id="trackNumber" value="'+esc(o.trackNumber||'1')+'">';if(['Esig','Zsig','Bksig','Sbk'].includes(o.useRole))out+='<label class="field">Laufende Nummer</label><input id="sequence" type="number" min="1" max="999" value="'+(o.sequence||1)+'">';if(o.useRole==='Esig')out+='<label class="toggleline"><input id="counterTrack" type="checkbox" '+(o.counterTrack?'checked':'')+'> Einfahrt am Gegengleis (Doppelbuchstabe)</label>';}
+out+='<button class="wide" id="suggestName">Vorschlag übernehmen: '+esc(suggestion)+'</button><p class="note">Namensschema für diese Übungsstrecke; besondere örtliche Bezeichnungen bleiben frei editierbar.</p>'}}
+if(mode==='edit'){out+='<label class="field">'+(o.type==='label'?'Bezeichnung (z. B. Bf Lindenfeld)':'Bezeichnung')+'</label><input id="propname" value="'+esc(o.name)+'"><label class="field">X-Position</label><input type="number" id="px" value="'+Math.round(o.x)+'"><label class="field">Y-Position</label><input type="number" id="py" value="'+Math.round(o.y)+'">';
+if(o.type==='track')out+='<label class="field">Endpunkt X</label><input type="number" id="px2" value="'+Math.round(o.x2)+'"><label class="field">Endpunkt Y</label><input type="number" id="py2" value="'+Math.round(o.y2)+'">';else if(o.type!=='train')out+=isSig?'<button class="wide" id="flip">Fahrtrichtung wechseln (180°)</button>':'<button class="wide" id="rotate">⟳ 90° drehen</button>';if(o.type==='platform')out+='<label class="field">Bahnsteiglänge</label><input type="number" id="pwidth" min="40" max="1100" value="'+o.width+'">';out+='<button class="wide" id="duplicate">Duplizieren</button><button class="wide danger" id="delete">Element löschen</button>'}
+$('props').innerHTML=out;
+if(o.type==='train'){function speedChange(v){o.speed=Math.max(0,Math.min(300,Number(v)||0));if(!o.speed)trainRunning.delete(o.id);render();persist()}$('trainspeed').onchange=e=>speedChange(e.target.value);$('trainrange').onchange=e=>speedChange(e.target.value);$('trainrange').oninput=e=>$('trainspeed').value=e.target.value;$('trainstart').onclick=()=>startTrain(o);$('trainstop').onclick=()=>stopTrain(o);$('trainreverse').onclick=()=>reverseTrain(o)}
+
+for(const k of ['direction','trackNumber','targetSignal','sequence'])if($(k))$(k).onchange=e=>commit(()=>{o[k]=e.target.value;if(k==='direction')o.rotation=0});
+if($('construction'))$('construction').onchange=e=>commit(()=>{
+ o.construction=e.target.value==='form'?'form':'light';
+ if(isForm(o)&&!signalStates(o).includes(o.aspect))o.aspect=defs[o.type][2];
+});
+if($('formWings'))$('formWings').onchange=e=>commit(()=>{
+ o.formWings=e.target.value==='1'?1:2;
+ if(!signalStates(o).includes(o.aspect))o.aspect='Hp 0';
+});
+if($('mastPlate'))$('mastPlate').onchange=e=>commit(()=>{o.mastPlate=mastPlateChoice(o,e.target.value);if(o.pzbEquip==='1000/2000'&&!pzbChoicesFor(o).includes(o.pzbEquip))o.pzbEquip='2000'});
+for(const k of ['formNight','mastDistant','boardCounter'])if($(k))$(k).onchange=e=>commit(()=>{
+ o[k]=e.target.checked;
+ if(k==='mastDistant'&&o.pzbEquip==='1000/2000'&&!pzbChoicesFor(o).includes(o.pzbEquip))o.pzbEquip='2000';
+});
+if($('pzbEquip'))$('pzbEquip').onchange=e=>commit(()=>o.pzbEquip=pzbChoicesFor(o).includes(e.target.value)?e.target.value:'');
+if($('boardKm'))$('boardKm').onchange=e=>commit(()=>o.boardKm=e.target.value.trim().slice(0,12));
+if($('counterTrack'))$('counterTrack').onchange=e=>commit(()=>o.counterTrack=e.target.checked);
+if($('suggestName'))$('suggestName').onclick=()=>commit(()=>o.name=suggestedName(o));
+if($('signalVariant'))$('signalVariant').onchange=e=>commit(()=>{o.signalCode=e.target.value;o.name=e.target.value});for(const k of ['useRole','mastStyle','zs3','zs3v','zs2','zs2v','signalValue'])if($(k))$(k).onchange=e=>commit(()=>o[k]=['zs2','zs2v'].includes(k)?e.target.value.toUpperCase().replace(/[^A-ZÄÖÜ]/g,'').slice(0,2):e.target.value);
+for(const k of ['zs6','zs13','zp9','zp10'])if($(k))$(k).onchange=e=>commit(()=>o[k]=e.target.checked);
+$('closeprops').onclick=()=>{selected=null;render()};
+if($('crosskind'))$('crosskind').onchange=e=>commit(()=>{o.crossKind=e.target.value;if(o.crossKind==='none')o.aspect='Offen'});
+if($('crosshet'))$('crosshet').onchange=e=>commit(()=>{o.het=e.target.checked;if(!o.het)o.hetPressed=false});
+if($('electrified'))$('electrified').onchange=e=>commit(()=>o.electrified=e.target.checked);
+if($('presshet'))$('presshet').onclick=()=>commit(()=>o.hetPressed=!o.hetPressed);
+for(const [id,k,min,max] of [['roadwidth','roadWidth',32,140],['roadheight','roadHeight',90,520]])if($(id))$(id).onchange=e=>commit(()=>o[k]=Math.max(min,Math.min(max,Number(e.target.value)||min)));
+document.querySelectorAll('[data-aspect]').forEach(b=>b.onclick=()=>commit(()=>{o.aspect=b.dataset.aspect;if(!['Hp 0','Dunkel'].includes(o.aspect))o.zs='Kein'}));document.querySelectorAll('[data-zs]').forEach(b=>b.onclick=()=>commit(()=>o.zs=b.dataset.zs));for(const [id,k] of [['propname','name'],['px','x'],['py','y'],['px2','x2'],['py2','y2'],['pwidth','width']])if($(id))$(id).onchange=e=>commit(()=>{o[k]=k==='name'?e.target.value:Math.max(k==='width'?40:0,Number(e.target.value)||0);if(o.type==='train'&&['x','y'].includes(k)){trainRunning.delete(o.id);setTrainOnRail(o,o)}});if($('flip'))$('flip').onclick=()=>commit(()=>{o.direction=directionOf(o)==='up'?'down':'up';o.rotation=0});if($('rotate'))$('rotate').onclick=()=>commit(()=>{if(isSig){o.direction=directionOf(o)==='up'?'down':'up';o.rotation=0}else o.rotation=(o.rotation+90)%360});if($('duplicate'))$('duplicate').onclick=()=>commit(()=>{let n={...o,id:uid(),x:o.x+20,y:o.y+20};if(o.type==='track'){n.x2+=20;n.y2+=20}if(n.type==='train')setTrainOnRail(n,n);data.items.push(n);selected=n.id});if($('delete'))$('delete').onclick=del}
+function del(){if(mode!=='edit'||!selected)return;commit(()=>{data.items=data.items.filter(o=>o.id!==selected);selected=null})}
+function point(e){let p=$('canvas').createSVGPoint();p.x=e.clientX;p.y=e.clientY;let q=p.matrixTransform($('canvas').getScreenCTM().inverse());return {x:q.x,y:q.y}}
+const snap=v=>$('snap').checked?Math.round(v/20)*20:Math.round(v);
+function canvasDown(e){let p=point(e),id=e.target.closest('[data-id]')?.dataset.id,handle=e.target.dataset.handle;let hit=data.items.find(o=>o.id===id&&o.type==='train');if(hit&&(tool==='select'||mode==='operate')){selected=id;drag={id,p,original:{...hit},train:true,moved:false,clientX:e.clientX,clientY:e.clientY};try{$('canvas').setPointerCapture(e.pointerId)}catch{};return}if(mode==='operate'){selected=id||null;render();return}if(tool==='hand'){drag={hand:true,clientX:e.clientX,clientY:e.clientY,pan,verticalCenter};try{$('canvas').setPointerCapture(e.pointerId)}catch{};return}if(tool==='track'){let q={x:snap(p.x),y:snap(p.y)};if(!first){first=q;$('status').textContent='Zweiten Gleispunkt anklicken'}else{let a=first;first=null;$('temp').innerHTML='';if(a.x!==q.x||a.y!==q.y)commit(()=>{let o=line(a.x,a.y,q.x,q.y,'Gleis');data.items.push(o);selected=o.id});$('status').textContent='Ersten Gleispunkt anklicken'}return}
+if(tool==='pzb'){
+ const o=data.items.find(item=>item.id===id);
+ if(!o||!pzbChoicesFor(o).length){$('status').textContent='Bitte ein Hauptsignal oder Vorsignal auswählen';return}
+ selected=id;setTool('select');render();$('pzbEquip')?.focus();return;
+}
+if(tool==='train'&&!data.items.some(t=>t.type==='track')){$('status').textContent='Zuerst ein Gleis zeichnen';return}
+if(tool!=='select'){commit(()=>{let o;if(tool==='catalog'){let code=pendingCatalog;if(!code)return;let typ=/^Hp [012]$/.test(code)?'main':/^Ks [12]$/.test(code)?'ks':/^Vr [012]$/.test(code)?'distant':/^Sh [01]$/.test(code)?'sh':null;o=typ?mk(typ,snap(p.x),snap(p.y),code,code==='Sh 0'?'Hp 0':code):mk('catalog',snap(p.x),snap(p.y),code,'',{signalCode:code,signalValue:lettersCodes.has(code)?'A':code==='Ne 3'?'3':'6'})}else if(tool==='formMain'||tool==='formDistant')o=mk(formTools[tool],snap(p.x),snap(p.y),defs[tool][0],defs[tool][2],{construction:'form'});else if(tool==='ne1'||tool==='ne2')o=mk('catalog',snap(p.x),snap(p.y),formTools[tool],'',{signalCode:formTools[tool]});else o=mk(tool,snap(p.x),snap(p.y),defs[tool][0],undefined,tool==='platform'?{width:240}:{});if(o.type==='train'){o.name='Zug '+(data.items.filter(t=>t.type==='train').length+1);o.speed=80;o.trainDir='up';setTrainOnRail(o,p)}if(isSignal(o)){o.direction=directionOf(o);o.useRole=o.type==='distant'?'Vsig':o.type==='sh'?'':'Bksig';o.trackNumber=o.direction==='up'?'2':'1';o.sequence=1;while(data.items.some(i=>i.name===suggestedName(o))&&['Bksig','Sbk'].includes(o.useRole))o.sequence++;o.name=suggestedName(o)}data.items.push(o);selected=o.id});setTool('select');return}
+selected=id||null;let o=data.items.find(x=>x.id===id);render();if(o){drag={id,p,original:{...o},handle,moved:false};try{$('canvas').setPointerCapture(e.pointerId)}catch{}}}
+$('canvas').addEventListener('pointerdown',canvasDown);
+$('canvas').addEventListener('pointermove',e=>{let p=point(e);if(first){$('temp').innerHTML='<path d="M'+first.x+' '+first.y+'L'+snap(p.x)+' '+snap(p.y)+'" stroke="#078e83" stroke-width="6" stroke-dasharray="8 5"/>';return}if(!drag)return;if(drag.hand){let scale=$('canvas').getScreenCTM().a;pan=drag.pan-(e.clientX-drag.clientX)/scale;verticalCenter=drag.verticalCenter-(e.clientY-drag.clientY)/scale;setZoom(zoom);return}let o=data.items.find(x=>x.id===drag.id);if(!o)return;let dx=p.x-drag.p.x,dy=p.y-drag.p.y;if(!drag.moved&&Math.hypot(dx,dy)<4)return;if(!drag.moved){record();drag.moved=true}if(drag.train){trainRunning.delete(o.id);if(!trainDragPointer)beginTrainDrag(o,drag.clientX,drag.clientY);updateTrainDrag(e.clientX,e.clientY);return}let a=drag.original;if(drag.handle==='start'){o.x=snap(p.x);o.y=snap(p.y)}else if(drag.handle==='end'){o.x2=snap(p.x);o.y2=snap(p.y)}else{o.x=snap(a.x+dx);o.y=snap(a.y+dy);if(o.type==='track'){o.x2=a.x2+o.x-a.x;o.y2=a.y2+o.y-a.y}}renderScene()});
+function finish(){if(drag?.moved||drag?.train){endTrainDrag();persist();render()}drag=null}$('canvas').addEventListener('pointerup',finish);$('canvas').addEventListener('pointercancel',finish);
+// Defer touch taps until release; drag pans the band and two fingers zoom.
+const touchPoints=new Map();let touchStart=null,pinch=null,wasPinch=false;
+function touchDistance(){let [a,b]=[...touchPoints.values()];return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
+function touchMid(){let [a,b]=[...touchPoints.values()];return {x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
+$('canvas').addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;e.stopImmediatePropagation();e.preventDefault();
+touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});try{$('canvas').setPointerCapture(e.pointerId)}catch{}
+if(touchPoints.size===1){touchStart={x:e.clientX,y:e.clientY,pan,verticalCenter,scale:$('canvas').getScreenCTM().a,target:e.target,train:data.items.find(o=>o.type==='train'&&o.id===e.target.closest('[data-id]')?.dataset.id),moved:false};wasPinch=false}
+else if(touchPoints.size===2){let mid=touchMid();pinch={distance:touchDistance(),zoom,world:point({clientX:mid.x,clientY:mid.y})};wasPinch=true;if(touchStart?.trainDrag){endTrainDrag();persist();render()}touchStart=null;drag=null}
+},true);
+$('canvas').addEventListener('pointermove',e=>{if(e.pointerType!=='touch'||!touchPoints.has(e.pointerId))return;e.stopImmediatePropagation();e.preventDefault();touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});
+if(touchPoints.size>=2&&pinch){let mid=touchMid();setZoom(pinch.zoom*touchDistance()/pinch.distance);let current=point({clientX:mid.x,clientY:mid.y});pan+=pinch.world.x-current.x;verticalCenter+=pinch.world.y-current.y;setZoom(zoom);return}
+if(!touchStart||wasPinch)return;let dx=e.clientX-touchStart.x,dy=e.clientY-touchStart.y;if(Math.hypot(dx,dy)>8&&!touchStart.moved){touchStart.moved=true;if(touchStart.train&&(tool==='select'||mode==='operate')){record();touchStart.trainDrag=true;trainRunning.delete(touchStart.train.id);selected=touchStart.train.id;beginTrainDrag(touchStart.train,touchStart.x,touchStart.y)}}if(touchStart.trainDrag){updateTrainDrag(e.clientX,e.clientY);return}if(touchStart.moved){pan=touchStart.pan-dx/touchStart.scale;verticalCenter=touchStart.verticalCenter-dy/touchStart.scale;setZoom(zoom)}
+},true);
+function touchEnd(e){if(e.pointerType!=='touch'||!touchPoints.has(e.pointerId))return;e.stopImmediatePropagation();touchPoints.delete(e.pointerId);
+if(touchPoints.size<2)pinch=null;if(!touchPoints.size){if(touchStart?.trainDrag){endTrainDrag();persist();render()}if(e.type==='pointerup'&&!wasPinch&&touchStart&&!touchStart.moved){canvasDown({target:touchStart.target,clientX:e.clientX,clientY:e.clientY,pointerId:e.pointerId});finish()}touchStart=null;wasPinch=false}}
+$('canvas').addEventListener('pointerup',touchEnd,true);$('canvas').addEventListener('pointercancel',touchEnd,true);
+function setMode(m){mode=m;setTool('select');document.body.classList.toggle('operate',m==='operate');$('edit').classList.toggle('active',m==='edit');$('operate').classList.toggle('active',m==='operate');$('status').textContent=m==='operate'?'Signal anklicken und Signalbild einstellen':'Bearbeitungsmodus';render()}
+$('edit').onclick=()=>setMode('edit');$('operate').onclick=()=>setMode('operate');$('undo').onclick=undo;$('redo').onclick=redo;$('title').onchange=e=>commit(()=>data.title=e.target.value||'Unbenannt');
+function baseWidth(){let r=$('canvas').getBoundingClientRect();return Math.max(220,Math.min(1200,700*r.width/Math.max(1,r.height)))}
+function setZoom(z){let base=baseWidth(),min=base/worldWidth();zoom=Math.min(5,Math.max(min,z));let w=base/zoom,h=700/zoom;pan=Math.max(0,Math.min(worldWidth()-w,pan));verticalCenter=h>=700?350:Math.max(h/2,Math.min(700-h/2,verticalCenter));$('canvas').setAttribute('viewBox',[pan,verticalCenter-h/2,w,h].join(' '));$('zoomlabel').textContent=Math.round(zoom*100)+'%';$('pan').max=Math.max(0,worldWidth()-w);$('pan').value=pan;$('pan').disabled=w>=worldWidth()-.01}
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>setZoom(zoom)).observe($('canvas'));
+
+$('pan').oninput=e=>{pan=+e.target.value;setZoom(zoom)};$('prev').onclick=()=>{pan-=baseWidth()*.7/zoom;setZoom(zoom)};$('next').onclick=()=>{pan+=baseWidth()*.7/zoom;setZoom(zoom)};$('overview').onclick=()=>{pan=0;verticalCenter=350;setZoom(baseWidth()/worldWidth())};
+$('canvas').addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey){let before=point(e);let old=zoom;zoom=Math.max(baseWidth()/worldWidth(),Math.min(5,zoom*(e.deltaY>0?.88:1.13)));pan=before.x-(before.x-pan)*old/zoom;setZoom(zoom)}else{pan+=(e.deltaX||e.deltaY)*1.5/zoom;setZoom(zoom)}},{passive:false});
+$('minus').onclick=()=>setZoom(zoom-.2);$('plus').onclick=()=>setZoom(zoom+.2);$('fit').onclick=()=>{verticalCenter=350;setZoom(1)};$('gridtoggle').onchange=e=>$('gridrect').style.display=e.target.checked?'':'none';
+$('present').onclick=()=>{let on=document.body.classList.toggle('present');$('present').textContent=on?'Präsentation beenden':'Präsentieren';if(on){setMode('operate');selected=null;setZoom(1);render()}};
+$('loadexample').onclick=()=>{if(confirm('Die Beispielstrecke laden? Speichere eigene Änderungen zuerst bei Bedarf.'))commit(()=>{trainRunning.clear();trainCursor.clear();data=example();selected=null;pan=0;setZoom(1)})};
+$('new').onclick=()=>{if(confirm('Neues leeres Streckenband erstellen? Vorher bei Bedarf speichern.'))commit(()=>{trainRunning.clear();trainCursor.clear();data={title:'Neue Strecke',items:[],kmAxis:true};selected=null;setTool('track')})};
+function download(raw,type,name){let url=URL.createObjectURL(new Blob([raw],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+$('save').onclick=()=>download(JSON.stringify(data,null,2),'application/json',data.title+'.json');$('open').onclick=()=>$('file').click();$('file').onchange=async e=>{try{let file=e.target.files[0];if(!file)return;let d=JSON.parse(await file.text());if(typeof d.title!=='string'||!Array.isArray(d.items)||d.items.some(o=>!o.id||!(o.type==='track'||defs[o.type])||!Number.isFinite(o.x)||!Number.isFinite(o.y)))throw Error();d.items=d.items.map(o=>({id:uid(),type:o.type,x:o.x,y:o.y,x2:Number(o.x2)||0,y2:Number(o.y2)||0,name:String(o.name||''),aspect:(signalStates(o)||states[o.type])?.includes(o.aspect)?o.aspect:(defs[o.type]?.[2]||''),zs:['Zs 1','Zs 7','Zs 8'].includes(o.zs)?o.zs:'Kein',rotation:Number(o.rotation)||0,speed:Math.max(0,Math.min(300,Number(o.speed??80)||0)),trainDir:o.trainDir==='down'?'down':'up',demoTrain:o.type==='train'&&[1,2].includes(o.demoTrain)?o.demoTrain:undefined,width:Math.max(40,Math.min(1100,Number(o.width)||240)),crossKind:Object.hasOwn(crossingKinds,o.crossKind)?o.crossKind:'half',het:!!o.het,hetPressed:!!o.hetPressed,electrified:!!o.electrified,roadWidth:Math.max(32,Math.min(140,Number(o.roadWidth)||58)),roadHeight:Math.max(90,Math.min(520,Number(o.roadHeight)||240)),signalCode:signalCatalog.some(x=>x.code===o.signalCode)?o.signalCode:'?',signalValue:String(o.signalValue||'').slice(0,2),useRole:Object.hasOwn(roles,o.useRole)?o.useRole:'',direction:['up','down'].includes(o.direction)?o.direction:undefined,trackNumber:String(o.trackNumber||''),targetSignal:String(o.targetSignal||''),sequence:Math.max(1,Number(o.sequence)||1),counterTrack:!!o.counterTrack,station:String(o.station||''),construction:isForm(o)?'form':'light',formNight:!!o.formNight,formWings:o.formWings===1?1:2,mastPlate:mastPlateChoice({...o,construction:'light'}),mastDistant:!!o.mastDistant,pzbEquip:pzbChoicesFor(o).includes(o.pzbEquip)?o.pzbEquip:'',boardCounter:!!o.boardCounter,boardKm:String(o.boardKm||'').slice(0,12),mastStyle:['Lang','Kurz','Standard'].includes(o.mastStyle)?o.mastStyle:'Standard',zs3:String(o.zs3||'').slice(0,2),zs3v:String(o.zs3v||'').slice(0,2),zs2:String(o.zs2||'').slice(0,2),zs2v:String(o.zs2v||'').slice(0,2),zs6:!!o.zs6,zs13:!!o.zs13,zp9:!!o.zp9,zp10:!!o.zp10}));commit(()=>{trainRunning.clear();trainCursor.clear();data=d;selected=null})}catch{alert('Diese Datei ist kein gültiges Streckenstudio-Projekt.')}e.target.value=''};
+$('export').onclick=()=>{let svg=$('canvas').cloneNode(true);svg.setAttribute('viewBox','0 0 '+worldWidth()+' 700');svg.setAttribute('width',worldWidth());svg.setAttribute('height','700');svg.querySelectorAll('.selected').forEach(g=>g.removeAttribute('class'));svg.querySelectorAll('[data-handle],[data-legacy-pzb]').forEach(g=>g.remove());svg.querySelector('#temp').innerHTML='';download(new XMLSerializer().serializeToString(svg),'image/svg+xml',data.title+'.svg')};
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='Escape'){if(document.body.classList.contains('present'))$('present').click();else{setTool('select');selected=null;render()}}if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();del()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();$('save').click()}});
+setTool('select');render();setZoom(1);if(innerWidth<=680&&data.exampleVersion>=17){const train=data.items.find(o=>o.type==='train');if(train){pan=train.x-baseWidth()/2;setZoom(1)}}persist();requestAnimationFrame(trainFrame);requestAnimationFrame(trainDragFrame);if(embedded)parent.postMessage({type:'gc-studio-ready'},location.origin);
+
+</script></body></html>

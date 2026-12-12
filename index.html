@@ -1393,6 +1393,16 @@ textarea{min-height:110px}
   .gc-spinner{animation:none}
 }
 </style>
+<style>
+/* Streckenstudio uses the existing learning hub; its iframe only exists when opened. */
+#gcStudioDialog{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#101722;color:#f3f6fa;overflow:hidden;z-index:2147483646}
+#gcStudioDialog::backdrop{background:#101722}
+#gcStudioDialog[open]{display:flex;flex-direction:column}
+#gcStudioFrame{display:block;flex:1;width:100%;height:100%;min-height:0;border:0;background:#101722}
+#gcStudioFallbackClose{position:absolute;top:max(5px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));z-index:2;min-width:44px;min-height:44px;background:#243448;color:#f3f6fa;border:1px solid #34465b;border-radius:8px;font-size:20px}
+#gcStudioFallbackClose[hidden]{display:none!important}
+body.gc-studio-open{overflow:hidden!important}
+</style>
 </head>
 
 <body>
@@ -1631,6 +1641,12 @@ textarea{min-height:110px}
         <span class="gc-hub-card-copy"><strong>Signale lernen</strong><small>Signalbilder, Bezeichnungen und Bedeutungen trainieren.</small><em>Jetzt lernen <b>→</b></em></span>
         <span class="gc-hub-card-status gc-status-live">Verfügbar</span>
       </button>
+      <button type="button" class="gc-hub-card" id="gcOpenStudioCard">
+        <span class="gc-hub-card-icon" aria-hidden="true">▥</span>
+        <span class="gc-hub-card-copy"><strong>Streckenstudio</strong><small>Strecken bauen, Signale stellen und Züge simulieren.</small><em>Streckenstudio öffnen <b>→</b></em></span>
+        <span class="gc-hub-card-status gc-status-live">Verfügbar</span>
+      </button>
+
     </div>
     <div class="gc-hub-coming"><span class="gc-coming-dot"></span> Weitere Lerninhalte folgen.</div>
   </div>
@@ -2374,6 +2390,9 @@ textarea{min-height:110px}
   <button type="button" data-open-menu aria-controls="sidebar" aria-expanded="false"><span class="icon">☰</span><span>Menü</span></button>
 </nav>
 
+<dialog id="gcStudioDialog" aria-label="Streckenstudio">
+  <button type="button" id="gcStudioFallbackClose" aria-label="Zurück zum Lernbereich">←</button>
+</dialog>
 <script>
 (function(){
 "use strict";
@@ -2752,7 +2771,7 @@ function gcRenderSignedOut(message="Erfolgreich abgemeldet."){
   }
 
   baCloseCourseFile();
-  currentUser=null;gcSetProgressOwner(null);gcAccountIsAdmin=false;userRole="user";renderRoleTutorial();
+  gcCloseStudio();currentUser=null;gcSetProgressOwner(null);gcAccountIsAdmin=false;userRole="user";renderRoleTutorial();
   if(friendRefreshTimer){clearInterval(friendRefreshTimer);friendRefreshTimer=null;}
   confirmedFriendEmails=[];
   ++gcSignalsLoadSequence;
@@ -6451,6 +6470,7 @@ function finishExamSession(){
 }
 
 function init(){
+  gcInitStudio();
   initEvents();
   $("startExam").addEventListener("click",startExamSession);
   $("startExamRetry").addEventListener("click",gcStartExamRetry);
@@ -6468,6 +6488,45 @@ function init(){
   installRepair();
   renderLearningStats();
   checkSession();
+}
+
+// Local educational workspace; no database or account data is sent to the simulator.
+function gcCloseStudio(){
+  const dialog=document.getElementById('gcStudioDialog');
+  if(!dialog)return;
+  const frame=document.getElementById('gcStudioFrame');
+  if(frame)frame.remove();
+  delete window.gcStudioStorageKey;
+  document.body.classList.remove('gc-studio-open');
+  if(dialog.open)dialog.close();
+  document.getElementById('gcStudioFallbackClose').hidden=false;
+}
+function gcOpenStudio(){
+  if(!currentUser?.id){notify('Bitte melde dich zuerst an.');return}
+  const dialog=document.getElementById('gcStudioDialog');
+  if(dialog.open)return;
+  window.gcStudioStorageKey='gc-studio-user-v1:'+currentUser.id;
+  const frame=document.createElement('iframe');
+  frame.id='gcStudioFrame';frame.title='Streckenstudio – interaktiver Streckenplan';
+  frame.referrerPolicy='no-referrer';
+  frame.src='./streckenstudio/index.html?v=1';
+  dialog.append(frame);
+  document.body.classList.add('gc-studio-open');
+  dialog.showModal();
+}
+function gcInitStudio(){
+  const dialog=document.getElementById('gcStudioDialog');
+  document.getElementById('gcOpenStudioCard').addEventListener('click',gcOpenStudio);
+  document.getElementById('gcStudioFallbackClose').addEventListener('click',gcCloseStudio);
+  dialog.addEventListener('cancel',e=>{e.preventDefault();gcCloseStudio()});
+  dialog.addEventListener('close',()=>{if(!dialog.open&&document.getElementById('gcStudioFrame'))gcCloseStudio()});
+  window.addEventListener('message',e=>{
+    const frame=document.getElementById('gcStudioFrame');
+    if(!frame||e.source!==frame.contentWindow||e.origin!==location.origin)return;
+    if(e.data?.type==='gc-studio-ready')document.getElementById('gcStudioFallbackClose').hidden=true;
+    if(e.data?.type==='gc-studio-close')gcCloseStudio();
+  });
+  window.addEventListener('pagehide',gcCloseStudio);
 }
 
 if(document.readyState==="loading"){
